@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T22:38:32.961Z",
+  "generatedAt": "2026-12-01T06:41:55.315Z",
   "login": "jhinpan",
   "staleDays": {
     "ready": 14,
@@ -69,7 +69,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 220
+          "days": 221
         }
       ]
     },
@@ -91,7 +91,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 212
+          "days": 213
         }
       ]
     },
@@ -113,7 +113,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 181
+          "days": 183
         }
       ]
     },
@@ -135,7 +135,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 181
+          "days": 183
         }
       ]
     },
@@ -157,7 +157,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 159
+          "days": 160
         }
       ]
     },
@@ -172,17 +172,13 @@
       "draft": false,
       "ci": "failure",
       "createdAt": "2026-08-14T04:56:20Z",
-      "updatedAt": "2026-08-31T21:30:33Z",
+      "updatedAt": "2026-11-30T16:11:37Z",
       "additions": 2464,
       "deletions": 92,
       "lane": "follow-up",
       "reasons": [
         {
           "code": "ci-failing"
-        },
-        {
-          "code": "stale",
-          "days": 90
         }
       ]
     },
@@ -210,7 +206,7 @@
         },
         {
           "code": "stale",
-          "days": 142
+          "days": 143
         }
       ]
     },
@@ -232,7 +228,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 100
+          "days": 102
         }
       ]
     },
@@ -254,7 +250,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 100
+          "days": 102
         }
       ]
     },
@@ -276,7 +272,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 100
+          "days": 102
         }
       ]
     },
@@ -298,7 +294,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 100
+          "days": 102
         }
       ]
     },
@@ -320,7 +316,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 100
+          "days": 102
         }
       ]
     },
@@ -342,7 +338,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 100
+          "days": 102
         }
       ]
     },
@@ -370,7 +366,7 @@
         },
         {
           "code": "stale",
-          "days": 111
+          "days": 113
         }
       ]
     },
@@ -398,7 +394,7 @@
         },
         {
           "code": "stale",
-          "days": 112
+          "days": 113
         }
       ]
     },
@@ -420,7 +416,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 112
+          "days": 113
         }
       ]
     },
@@ -442,7 +438,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 111
+          "days": 113
         }
       ]
     },
@@ -464,7 +460,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 111
+          "days": 113
         }
       ]
     },
@@ -486,7 +482,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 111
+          "days": 113
         }
       ]
     },
@@ -508,7 +504,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 111
+          "days": 113
         }
       ]
     },
@@ -530,7 +526,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 111
+          "days": 113
         }
       ]
     },
@@ -555,7 +551,7 @@
         },
         {
           "code": "stale",
-          "days": 111
+          "days": 113
         }
       ]
     },
@@ -580,7 +576,7 @@
         },
         {
           "code": "stale",
-          "days": 90
+          "days": 91
         }
       ]
     },
@@ -602,7 +598,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 160
+          "days": 161
         }
       ]
     },
@@ -627,7 +623,7 @@
         },
         {
           "code": "stale",
-          "days": 128
+          "days": 130
         }
       ]
     },
@@ -652,7 +648,7 @@
         },
         {
           "code": "stale",
-          "days": 124
+          "days": 125
         }
       ]
     },
@@ -692,17 +688,17 @@
       "draft": false,
       "ci": "none",
       "createdAt": "2026-10-10T04:46:30Z",
-      "updatedAt": "2026-11-23T21:01:33Z",
+      "updatedAt": "2026-11-30T11:29:46Z",
       "additions": 20,
       "deletions": 7,
-      "lane": "in-progress",
+      "lane": "follow-up",
       "reasons": [
         {
-          "code": "waiting-review",
+          "code": "reply-needed",
           "by": [
-            "coderfeli",
             "demonsan"
-          ]
+          ],
+          "days": 0
         }
       ]
     },
@@ -753,7 +749,11 @@
           "by": [
             "zufayu"
           ],
-          "days": 12
+          "days": 14
+        },
+        {
+          "code": "stale",
+          "days": 14
         }
       ]
     },
@@ -779,6 +779,31 @@
       ]
     },
     {
+      "repo": "ROCm/aiter",
+      "number": 8915,
+      "title": "[Config] [Perf] Use non-temporal B loads in twelve Kimi-K3 decode BF16 GEMM rows on gfx950",
+      "url": "https://github.com/ROCm/aiter/pull/8915",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2026-11-30T08:01:08Z",
+      "updatedAt": "2026-12-01T04:37:29Z",
+      "additions": 12,
+      "deletions": 12,
+      "lane": "follow-up",
+      "reasons": [
+        {
+          "code": "reply-needed",
+          "by": [
+            "aiter-bot"
+          ],
+          "days": 0
+        }
+      ]
+    },
+    {
       "repo": "ROCm/FlyDSL",
       "number": 924,
       "title": "Unify benchmark timing contracts and add calibrated CI gates",
@@ -799,7 +824,7 @@
         },
         {
           "code": "stale",
-          "days": 103
+          "days": 104
         }
       ]
     },
@@ -842,7 +867,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 23
+          "days": 24
         }
       ]
     },
@@ -864,7 +889,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 23
+          "days": 24
         }
       ]
     },
@@ -886,7 +911,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 23
+          "days": 24
         }
       ]
     },
@@ -925,27 +950,6 @@
       "updatedAt": "2026-11-18T04:35:02Z",
       "additions": 640,
       "deletions": 58,
-      "lane": "review",
-      "reasons": [
-        {
-          "code": "re-review"
-        }
-      ]
-    },
-    {
-      "repo": "ROCm/FlyDSL",
-      "number": 1396,
-      "title": "[Kernel][Perf] Add a small-M kernel to the FP8 8-wave GEMM",
-      "url": "https://github.com/ROCm/FlyDSL/pull/1396",
-      "author": "Arist12",
-      "role": "reviewer",
-      "importance": "high",
-      "draft": false,
-      "ci": "success",
-      "createdAt": "2026-11-11T22:40:41Z",
-      "updatedAt": "2026-11-18T04:42:09Z",
-      "additions": 264,
-      "deletions": 7,
       "lane": "review",
       "reasons": [
         {
@@ -1030,9 +1034,9 @@
       "draft": false,
       "ci": "failure",
       "createdAt": "2026-11-12T03:30:51Z",
-      "updatedAt": "2026-11-27T02:08:20Z",
-      "additions": 740,
-      "deletions": 263,
+      "updatedAt": "2026-12-01T04:46:47Z",
+      "additions": 1208,
+      "deletions": 389,
       "lane": "review",
       "reasons": [
         {
@@ -1190,13 +1194,20 @@
       "draft": false,
       "ci": "failure",
       "createdAt": "2026-11-23T20:33:39Z",
-      "updatedAt": "2026-11-26T10:46:51Z",
+      "updatedAt": "2026-12-01T03:03:25Z",
       "additions": 31,
       "deletions": 6,
       "lane": "follow-up",
       "reasons": [
         {
           "code": "ci-failing"
+        },
+        {
+          "code": "reply-needed",
+          "by": [
+            "radwivedula"
+          ],
+          "days": 0
         }
       ]
     },
@@ -1285,6 +1296,48 @@
       ]
     },
     {
+      "repo": "sgl-project/sgl-amd-mono",
+      "number": 228,
+      "title": "[Fix] glm53: Read all_greedy from SGLang's SamplingFacts",
+      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/228",
+      "author": "clintg6",
+      "role": "reviewer",
+      "importance": "high",
+      "draft": false,
+      "ci": "failure",
+      "createdAt": "2026-11-30T20:24:18Z",
+      "updatedAt": "2026-12-01T01:31:35Z",
+      "additions": 24,
+      "deletions": 8,
+      "lane": "review",
+      "reasons": [
+        {
+          "code": "review-requested"
+        }
+      ]
+    },
+    {
+      "repo": "sgl-project/sgl-amd-mono",
+      "number": 230,
+      "title": "[Fix] glm53: Read all_greedy from SamplingFacts on current SGLang (Hyperloom)",
+      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/230",
+      "author": "radwivedula",
+      "role": "reviewer",
+      "importance": "high",
+      "draft": false,
+      "ci": "failure",
+      "createdAt": "2026-12-01T02:54:12Z",
+      "updatedAt": "2026-12-01T03:03:23Z",
+      "additions": 25,
+      "deletions": 7,
+      "lane": "review",
+      "reasons": [
+        {
+          "code": "review-requested"
+        }
+      ]
+    },
+    {
       "repo": "sgl-project/sglang",
       "number": 49643,
       "title": "[Doc] [AMD] GLM-5.3-Flash: add the MI355X MXFP4 recipe with the AMD monokernel",
@@ -1325,14 +1378,11 @@
           "code": "ci-failing"
         },
         {
-          "code": "conflict"
-        },
-        {
           "code": "reply-needed",
           "by": [
             "sglang-bot"
           ],
-          "days": 0
+          "days": 2
         }
       ]
     },
@@ -1399,7 +1449,7 @@
         },
         {
           "code": "stale",
-          "days": 22
+          "days": 23
         }
       ]
     },
@@ -1424,7 +1474,7 @@
         },
         {
           "code": "stale",
-          "days": 18
+          "days": 19
         }
       ]
     }
