@@ -5,10 +5,10 @@ type Text = Record<Lang, string>;
 
 // The two Library counts are a snapshot of the cards in public/sources/index.html, taken
 // on this date. Pull request counts come from pr-board.json, which refreshes every night.
-export const AS_OF = "2026-11-23";
+export const AS_OF = "2026-12-02";
 
 export const STATS: { value: number; label: Text }[] = [
-  { value: 43, label: { en: "entries in the Library", zh: "Library 条目" } },
+  { value: 44, label: { en: "entries in the Library", zh: "Library 条目" } },
   {
     value: 8,
     label: { en: "experiments, raw data committed", zh: "个实验， 原始数据随文提交" },
@@ -211,6 +211,7 @@ export type LatestItem =
   | { kind: "post"; shelf: Shelf; label: string; slug: string };
 
 export const LATEST: LatestItem[] = [
+  { kind: "post", shelf: "blog", label: "Blog", slug: "neon-vs-opus-kernel-trajectories" },
   {
     kind: "source",
     shelf: "experiments",
@@ -244,7 +245,6 @@ export const LATEST: LatestItem[] = [
     title: "GLM-5.3 monokernel hill-climbing on MI355X: a retrospective",
     href: "/sources/glm53-agentx-hillclimb-mi355x.html",
   },
-  { kind: "post", shelf: "tutorial", label: "Tutorial", slug: "unit-pass-model-fail" },
 ];
 
 // Start year of each stage; degree names follow the About page.

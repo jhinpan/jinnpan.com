@@ -359,7 +359,7 @@
           <rect x="40" y="152" width="16" height="30" fill="#315d92" /><rect x="60" y="148" width="15" height="34" fill="#315d92" /><rect x="79" y="154" width="17" height="28" fill="#315d92" /><rect x="100" y="150" width="14" height="32" fill="#315d92" /><rect x="118" y="156" width="16" height="26" fill="#315d92" /><rect x="138" y="150" width="15" height="32" fill="#315d92" /><rect x="157" y="153" width="16" height="29" fill="#315d92" /><rect x="177" y="149" width="15" height="33" fill="#315d92" />
           <!-- shelf 4 blog (green) -->
           <line x1="30" y1="226" x2="290" y2="226" stroke="#22231f" stroke-width="3" />
-          <rect x="40" y="198" width="15" height="28" fill="#4e744c" /><rect x="59" y="194" width="17" height="32" fill="#4e744c" /><rect x="80" y="200" width="14" height="26" fill="#4e744c" /><rect x="98" y="196" width="16" height="30" fill="#4e744c" /><rect x="118" y="200" width="15" height="26" fill="#4e744c" /><rect x="137" y="196" width="16" height="30" fill="#4e744c" /><rect x="157" y="199" width="15" height="27" fill="#4e744c" />
+          <rect x="40" y="198" width="15" height="28" fill="#4e744c" /><rect x="59" y="194" width="17" height="32" fill="#4e744c" /><rect x="80" y="200" width="14" height="26" fill="#4e744c" /><rect x="98" y="196" width="16" height="30" fill="#4e744c" /><rect x="118" y="200" width="15" height="26" fill="#4e744c" /><rect x="137" y="196" width="16" height="30" fill="#4e744c" /><rect x="157" y="199" width="15" height="27" fill="#4e744c" /><rect x="176" y="195" width="16" height="31" fill="#4e744c" />
           <!-- shelf 5 experiments (plum) -->
           <line x1="30" y1="274" x2="290" y2="274" stroke="#22231f" stroke-width="3" />
           <rect x="40" y="246" width="16" height="28" fill="#6d3f8c" /><rect x="60" y="242" width="15" height="32" fill="#6d3f8c" /><rect x="79" y="248" width="16" height="26" fill="#6d3f8c" /><rect x="99" y="244" width="15" height="30" fill="#6d3f8c" /><rect x="118" y="247" width="16" height="27" fill="#6d3f8c" /><rect x="138" y="243" width="15" height="31" fill="#6d3f8c" /><rect x="157" y="245" width="16" height="29" fill="#6d3f8c" /><rect x="177" y="243" width="15" height="31" fill="#6d3f8c" />
@@ -368,7 +368,7 @@
           <text x="214" y="74">CODE · 13</text>
           <text x="214" y="122">PAPER · 6</text>
           <text x="214" y="170">TUTORIAL · 8</text>
-          <text x="214" y="218">BLOG · 7</text>
+          <text x="214" y="218">BLOG · 8</text>
           <text x="214" y="266">EXPERIMENTS · 8</text>
         </g>
       </svg>
@@ -392,7 +392,7 @@
     <div class="stat" data-c="code"><span class="num">13</span><span class="label">code readings</span></div>
     <div class="stat" data-c="paper"><span class="num">6</span><span class="label">paper readings</span></div>
     <div class="stat" data-c="tutorial"><span class="num">8</span><span class="label">tutorials</span></div>
-    <div class="stat" data-c="blog"><span class="num">7</span><span class="label">blog posts</span></div>
+    <div class="stat" data-c="blog"><span class="num">8</span><span class="label">blog posts</span></div>
     <div class="stat" data-c="experiments"><span class="num">8</span><span class="label">experiments</span></div>
   </section>
 
@@ -724,9 +724,18 @@
         <h2>Blog</h2>
         <div class="sub"><span class="zh">博客</span> · original writing — benchmarks, framework comparisons, and project notes</div>
       </div>
-      <div class="shelf-count">7 posts</div>
+      <div class="shelf-count">8 posts</div>
     </div>
     <div class="grid">
+      <article class="entry" data-kind="blog" data-search="claude opus 5.5 gemini 4 neon gemini-4-neon coding agents agent trajectory kernel optimization flydsl fp8 gemm row-scale mi355x claude code antigravity cli harness token budget holdout screen xcd remap tile split-k stream-k model comparison analysis">
+        <div class="entry-top"><span class="entry-kind">Analysis</span><span>agents · kernels</span></div>
+        <div class="entry-body">
+          <h3>Measure First or Model First</h3>
+          <p>Claude Opus 5.5 and Gemini 4 Neon on one FlyDSL FP8 GEMM task on MI355X, read request by request: the same first fix, the same headroom, and a different habit of when to measure and when to keep a result.</p>
+          <div class="tags"><span class="tag">coding agents</span><span class="tag">FlyDSL</span><span class="tag">MI355X</span></div>
+        </div>
+        <div class="links"><a class="link primary" href="/en/blog/neon-vs-opus-kernel-trajectories/">EN</a><a class="link" href="/zh/blog/neon-vs-opus-kernel-trajectories/">中文</a></div>
+      </article>
       <article class="entry" data-kind="blog" data-search="pd disaggregation prefill decode 1p1d glm-5.3 glm53 amd monokernel sgl-amd-mono mori mi355x rocm sglang router iso-hardware replicas prefix cache inferencex agentx e2e normalized interactivity tilert coverage lds width analysis">
         <div class="entry-top"><span class="entry-kind">Analysis</span><span>PD · monokernel</span></div>
         <div class="entry-body">
