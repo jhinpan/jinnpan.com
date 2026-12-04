@@ -362,14 +362,14 @@
           <rect x="40" y="198" width="15" height="28" fill="#4e744c" /><rect x="59" y="194" width="17" height="32" fill="#4e744c" /><rect x="80" y="200" width="14" height="26" fill="#4e744c" /><rect x="98" y="196" width="16" height="30" fill="#4e744c" /><rect x="118" y="200" width="15" height="26" fill="#4e744c" /><rect x="137" y="196" width="16" height="30" fill="#4e744c" /><rect x="157" y="199" width="15" height="27" fill="#4e744c" /><rect x="176" y="195" width="16" height="31" fill="#4e744c" />
           <!-- shelf 5 experiments (plum) -->
           <line x1="30" y1="274" x2="290" y2="274" stroke="#22231f" stroke-width="3" />
-          <rect x="40" y="246" width="16" height="28" fill="#6d3f8c" /><rect x="60" y="242" width="15" height="32" fill="#6d3f8c" /><rect x="79" y="248" width="16" height="26" fill="#6d3f8c" /><rect x="99" y="244" width="15" height="30" fill="#6d3f8c" /><rect x="118" y="247" width="16" height="27" fill="#6d3f8c" /><rect x="138" y="243" width="15" height="31" fill="#6d3f8c" /><rect x="157" y="245" width="16" height="29" fill="#6d3f8c" /><rect x="177" y="243" width="15" height="31" fill="#6d3f8c" />
+          <rect x="40" y="246" width="16" height="28" fill="#6d3f8c" /><rect x="60" y="242" width="15" height="32" fill="#6d3f8c" /><rect x="79" y="248" width="16" height="26" fill="#6d3f8c" /><rect x="99" y="244" width="15" height="30" fill="#6d3f8c" /><rect x="118" y="247" width="16" height="27" fill="#6d3f8c" /><rect x="138" y="243" width="15" height="31" fill="#6d3f8c" /><rect x="157" y="245" width="16" height="29" fill="#6d3f8c" /><rect x="177" y="243" width="15" height="31" fill="#6d3f8c" /><rect x="196" y="246" width="14" height="28" fill="#6d3f8c" />
         </g>
         <g font-family="ui-monospace, monospace" font-size="9" fill="#68675f">
           <text x="214" y="74">CODE · 13</text>
           <text x="214" y="122">PAPER · 6</text>
           <text x="214" y="170">TUTORIAL · 8</text>
           <text x="214" y="218">BLOG · 8</text>
-          <text x="214" y="266">EXPERIMENTS · 8</text>
+          <text x="214" y="266">EXPERIMENTS · 9</text>
         </g>
       </svg>
     </figure>
@@ -393,7 +393,7 @@
     <div class="stat" data-c="paper"><span class="num">6</span><span class="label">paper readings</span></div>
     <div class="stat" data-c="tutorial"><span class="num">8</span><span class="label">tutorials</span></div>
     <div class="stat" data-c="blog"><span class="num">8</span><span class="label">blog posts</span></div>
-    <div class="stat" data-c="experiments"><span class="num">8</span><span class="label">experiments</span></div>
+    <div class="stat" data-c="experiments"><span class="num">9</span><span class="label">experiments</span></div>
   </section>
 
   <!-- ============ CODE ============ -->
@@ -814,9 +814,18 @@
         <h2>Experiments</h2>
         <div class="sub"><span class="zh">实验记录</span> · reproducible kernel and system measurements — raw data archived alongside the write-up</div>
       </div>
-      <div class="shelf-count">8 records</div>
+      <div class="shelf-count">9 records</div>
     </div>
     <div class="grid">
+      <article class="entry" data-kind="experiments" data-search="experiment 009 sparse attention dsa deepseek v4.1 flash glm-5.3 glm53 primus-turbo flydsl triton mi355x gfx950 training kernel backward cosine fp32 oracle rope tail topk indices slot order window pooled rows cudnn gb300 agent gemini neon">
+        <div class="entry-top"><span class="entry-kind">Experiment</span><span>No. 009</span></div>
+        <div class="entry-body">
+          <h3>Right kernel, wrong shapes: sparse attention for DeepSeek-V4.1 Flash and GLM-5.3</h3>
+          <p>We had tuned the sparse attention training kernel on a benchmark's shapes, not on those of the two target models. On DeepSeek-V4.1 Flash's own layer mix, two open PRs are 1.17x to 1.26x faster than main, and window-only layers return 127 wrong rows of dkv for the reference model's index order. GLM-5.3 needed a kernel that scores a RoPE tail; an agent wrote it, and its forward is 2.3x faster than Triton. No GB300 number exists yet.</p>
+          <div class="tags"><span class="tag">sparse attention</span><span class="tag">Primus-Turbo</span><span class="tag">FlyDSL</span><span class="tag">MI355X</span></div>
+        </div>
+        <div class="links"><a class="link primary" href="./sparse-attention-v41flash-glm53.html">Deep dive →</a></div>
+      </article>
       <article class="entry" data-kind="experiments" data-search="experiment 008 flydsl compiler redesign plain language glossary first principles mlir llvm amdgpu scheduler machine scheduler post-ra register allocation agpr accumulator pinning s_setprio sched_barrier sched_group_barrier waitcnt race correctness fence ablation headroom amdgpu-sched-strategy max-ilp flybench overlay amd pilot mi355x gfx950 agent kernel dsl kir isa compile time trace jit cache">
         <div class="entry-top"><span class="entry-kind">Experiment</span><span>No. 008</span></div>
         <div class="entry-body">

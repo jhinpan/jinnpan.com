@@ -5,12 +5,12 @@ type Text = Record<Lang, string>;
 
 // The two Library counts are a snapshot of the cards in public/sources/index.html, taken
 // on this date. Pull request counts come from pr-board.json, which refreshes every night.
-export const AS_OF = "2026-12-02";
+export const AS_OF = "2026-12-04";
 
 export const STATS: { value: number; label: Text }[] = [
-  { value: 44, label: { en: "entries in the Library", zh: "Library 条目" } },
+  { value: 45, label: { en: "entries in the Library", zh: "Library 条目" } },
   {
-    value: 8,
+    value: 9,
     label: { en: "experiments, raw data committed", zh: "个实验， 原始数据随文提交" },
   },
   {
@@ -211,6 +211,14 @@ export type LatestItem =
   | { kind: "post"; shelf: Shelf; label: string; slug: string };
 
 export const LATEST: LatestItem[] = [
+  {
+    kind: "source",
+    shelf: "experiments",
+    label: "Experiment 009",
+    date: "2026-12-04",
+    title: "Right kernel, wrong shapes: sparse attention for DeepSeek-V4.1 Flash and GLM-5.3",
+    href: "/sources/sparse-attention-v41flash-glm53.html",
+  },
   { kind: "post", shelf: "blog", label: "Blog", slug: "neon-vs-opus-kernel-trajectories" },
   {
     kind: "source",

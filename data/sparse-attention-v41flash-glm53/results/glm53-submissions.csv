@@ -1,0 +1,13 @@
+submission,at_utc,points_passed,points,score_ms,tokens_used_M,agent_note
+fwd-001,2026-12-04T20:25:51Z,21,21,80.274,0.21,Add 64-col RoPE tail via direct register loads preserving 80KB LDS (2 WGs/CU)
+fwd-002,2026-12-04T20:35:50Z,21,21,7.7081,2.3,Eliminate main-loop register spills: 7.70ms geomean (1.84x triton_ref)
+fwd-003,2026-12-04T20:39:52Z,21,21,6.7669,3.65,"0-spill XOR-folded QK/PV + unconditional DMA vmcnt(9): 6.78ms geomean (937 TFLOPS, 2.09x triton_ref)"
+fwd-004,2026-12-04T20:45:57Z,21,21,6.0173,5.87,"4Hx1D 16x16x32 MFMA + 72KB LDS coalesced 576-col DMA via ds_bpermute (0 spills): 6.02ms (1057 TFLOPS, 2.35x triton)"
+fwd-005,2026-12-04T21:04:56Z,21,21,5.8983,15.17,Grouped-2 PV (depth 2) + snake XCD chunk=128 + DAZ: ~5.90ms geomean (>1080 TFLOPS)
+fwd-006,2026-12-04T21:19:20Z,21,21,5.8791,23.31,0-bank-conflict CDNA4 64-bank RoPE swizzle + NT streaming Q/O/LSE + unrolled Q/O + PV_EARLY=2 + adaptive XCD chunk + O(1) cache key
+fwd-007,2026-12-04T21:43:23Z,21,21,5.8668,28.87,"True int aux flags (sc0+nt Q DMA, sc0 L1-bypass KV DMA) + early ds_bpermute hidden behind 8 KV DMAs + adaptive snake XCD chunk (32 for <=8K, 128 for >8K)"
+bwd-001,2026-12-04T20:33:28Z,21,21,37.9233,0.39,"V1: full 64-col RoPE tail across dq, dkv_interm (160KB LDS), segmented gather, and cast"
+bwd-002,2026-12-04T21:12:22Z,21,21,34.9334,9.08,V4: async 128b buffer_load_lds ping-pong K + ds_bpermute in dq; reg-resident Q_rope + 16KB epi_lds + 2-stage tr_atom pipeline in dkv; 122-VGPR U8 gather; i16 sort<=32768
+bwd-003,2026-12-04T21:20:23Z,21,21,34.0922,12.26,"V5: direct reg-to-HBM P/dS NT stores (no epi_lds, 1 barrier/tile in dq), linear dS/P load + tr_atom in dkv, 1-chunk 64K (136M), shifted i16 sort<=65535"
+bwd-004,2026-12-04T22:23:01Z,21,21,32.5565,30.17,"V7: reverse-grid launch across dq/dkv/gather, aux=2 NT KV load + post-DMA sched_barrier in dq, sched_barrier + packed v_cvt_pk_bf16_f32 + full_t branchless epilogue + split Interm_nope/rope in dkv, U8 readlane + direct i16/clamped-65536 sort in gather"
+bwd-005,2026-12-04T22:36:01Z,21,21,32.4576,35.36,"V8: forward grid for gather_i16_cz, XCD-128 swizzled dq for num_kv>49152, ovl_dkv stream schedule at 16K-32K, fx.fma softmax"

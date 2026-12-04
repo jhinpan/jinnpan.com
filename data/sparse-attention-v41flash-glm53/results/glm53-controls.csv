@@ -1,0 +1,70 @@
+op,kernel,workload,T,topk,passes_check,ms_median,reason
+fwd,triton_has_rope,glm53,1024,1024,True,0.374,
+fwd,triton_has_rope,glm53,4096,2048,True,2.5399,
+fwd,triton_has_rope,glm53,8192,2048,True,5.0245,
+fwd,triton_has_rope,glm53,16384,2048,True,9.9973,
+fwd,triton_has_rope,glm53,32768,2048,True,19.9814,
+fwd,triton_has_rope,glm53,65536,2048,True,39.9988,
+fwd,triton_has_rope,glm53,131072,2048,True,79.7271,
+fwd,triton_has_rope,glm53-sink,1024,1024,True,0.3822,
+fwd,triton_has_rope,glm53-sink,4096,2048,True,2.5319,
+fwd,triton_has_rope,glm53-sink,8192,2048,True,5.0079,
+fwd,triton_has_rope,glm53-sink,16384,2048,True,9.9735,
+fwd,triton_has_rope,glm53-sink,32768,2048,True,20.863,
+fwd,triton_has_rope,glm53-sink,65536,2048,True,41.7742,
+fwd,triton_has_rope,glm53-sink,131072,2048,True,83.7618,
+fwd,triton_has_rope,glm53-mixed,1024,640,True,0.2797,
+fwd,triton_has_rope,glm53-mixed,4096,640,True,0.9437,
+fwd,triton_has_rope,glm53-mixed,8192,640,True,1.8314,
+fwd,triton_has_rope,glm53-mixed,16384,640,True,3.6072,
+fwd,triton_has_rope,glm53-mixed,32768,640,True,7.1328,
+fwd,triton_has_rope,glm53-mixed,65536,640,True,14.1799,
+fwd,triton_has_rope,glm53-mixed,131072,640,True,28.3363,
+fwd,zero_tail_start,glm53,1024,1024,False,0.1457,o one_minus_cos 0.03587 > 1e-05
+fwd,zero_tail_start,glm53,4096,2048,False,1.0155,o one_minus_cos 0.03121 > 1e-05
+fwd,zero_tail_start,glm53,8192,2048,False,2.2137,o one_minus_cos 0.02903 > 1e-05
+fwd,zero_tail_start,glm53,16384,2048,False,4.6559,o one_minus_cos 0.02667 > 1e-05
+fwd,zero_tail_start,glm53,32768,2048,False,9.9122,o one_minus_cos 0.02541 > 1e-05
+fwd,zero_tail_start,glm53,65536,2048,False,20.3538,o one_minus_cos 0.02415 > 1e-05
+fwd,zero_tail_start,glm53,131072,2048,False,40.7444,o one_minus_cos 0.02361 > 1e-05
+fwd,zero_tail_start,glm53-sink,1024,1024,False,0.1458,o one_minus_cos 0.03874 > 1e-05
+fwd,zero_tail_start,glm53-sink,4096,2048,False,1.0209,o one_minus_cos 0.03316 > 1e-05
+fwd,zero_tail_start,glm53-sink,8192,2048,False,2.2258,o one_minus_cos 0.02939 > 1e-05
+fwd,zero_tail_start,glm53-sink,16384,2048,False,4.6454,o one_minus_cos 0.02695 > 1e-05
+fwd,zero_tail_start,glm53-sink,32768,2048,False,9.9026,o one_minus_cos 0.02523 > 1e-05
+fwd,zero_tail_start,glm53-sink,65536,2048,False,20.283,o one_minus_cos 0.02424 > 1e-05
+fwd,zero_tail_start,glm53-sink,131072,2048,False,41.0382,o one_minus_cos 0.02358 > 1e-05
+fwd,zero_tail_start,glm53-mixed,1024,640,False,0.1417,o one_minus_cos 0.04027 > 1e-05
+fwd,zero_tail_start,glm53-mixed,4096,640,False,0.4609,o one_minus_cos 0.03841 > 1e-05
+fwd,zero_tail_start,glm53-mixed,8192,640,False,0.872,o one_minus_cos 0.03805 > 1e-05
+fwd,zero_tail_start,glm53-mixed,16384,640,False,1.7178,o one_minus_cos 0.03777 > 1e-05
+fwd,zero_tail_start,glm53-mixed,32768,640,False,3.4427,o one_minus_cos 0.0376 > 1e-05
+fwd,zero_tail_start,glm53-mixed,65536,640,False,7.0541,o one_minus_cos 0.03752 > 1e-05
+fwd,zero_tail_start,glm53-mixed,131072,640,False,14.277,o one_minus_cos 0.03757 > 1e-05
+bwd,zero_tail_start,glm53,1024,1024,False,0.6627,dq one_minus_cos 0.09345 > 1e-05
+bwd,zero_tail_start,glm53,4096,2048,False,4.8369,dq one_minus_cos 0.07201 > 1e-05
+bwd,zero_tail_start,glm53,8192,2048,False,10.7564,dq one_minus_cos 0.06343 > 1e-05
+bwd,zero_tail_start,glm53,16384,2048,False,22.4317,dq one_minus_cos 0.05646 > 1e-05
+bwd,zero_tail_start,glm53,32768,2048,False,46.5637,dq one_minus_cos 0.05192 > 1e-05
+bwd,zero_tail_start,glm53,65536,2048,False,96.324,dq one_minus_cos 0.04869 > 1e-05
+bwd,zero_tail_start,glm53,131072,2048,False,192.0765,dq one_minus_cos 0.04718 > 1e-05
+bwd,zero_tail_start,glm53-sink,1024,1024,False,0.6743,dq one_minus_cos 0.09226 > 1e-05
+bwd,zero_tail_start,glm53-sink,4096,2048,False,4.8138,dq one_minus_cos 0.07407 > 1e-05
+bwd,zero_tail_start,glm53-sink,8192,2048,False,10.8223,dq one_minus_cos 0.06245 > 1e-05
+bwd,zero_tail_start,glm53-sink,16384,2048,False,22.5198,dq one_minus_cos 0.05586 > 1e-05
+bwd,zero_tail_start,glm53-sink,32768,2048,False,46.3295,dq one_minus_cos 0.05115 > 1e-05
+bwd,zero_tail_start,glm53-sink,65536,2048,False,94.5299,dq one_minus_cos 0.0485 > 1e-05
+bwd,zero_tail_start,glm53-sink,131072,2048,False,192.5591,dq one_minus_cos 0.04696 > 1e-05
+bwd,zero_tail_start,glm53-mixed,1024,640,False,0.6622,dq one_minus_cos 0.09159 > 1e-05
+bwd,zero_tail_start,glm53-mixed,4096,640,False,2.2004,dq one_minus_cos 0.08182 > 1e-05
+bwd,zero_tail_start,glm53-mixed,8192,640,False,4.2742,dq one_minus_cos 0.07874 > 1e-05
+bwd,zero_tail_start,glm53-mixed,16384,640,False,8.3905,dq one_minus_cos 0.07706 > 1e-05
+bwd,zero_tail_start,glm53-mixed,32768,640,False,16.8149,dq one_minus_cos 0.07633 > 1e-05
+bwd,zero_tail_start,glm53-mixed,65536,640,False,33.5291,dq one_minus_cos 0.07567 > 1e-05
+bwd,zero_tail_start,glm53-mixed,131072,640,False,67.182,dq one_minus_cos 0.07557 > 1e-05
+bwd,triton_has_rope,glm53,1024,1024,False,,"OutOfResources: out of resource: shared memory, Required: 172032, Hardware limit: 163840. Reducing block sizes or `num_stages` may help."
+bwd,triton_has_rope,glm53,8192,2048,False,,"OutOfResources: out of resource: shared memory, Required: 172032, Hardware limit: 163840. Reducing block sizes or `num_stages` may help."
+bwd,triton_has_rope,glm53-sink,1024,1024,False,,"OutOfResources: out of resource: shared memory, Required: 172032, Hardware limit: 163840. Reducing block sizes or `num_stages` may help."
+bwd,triton_has_rope,glm53-sink,8192,2048,False,,"OutOfResources: out of resource: shared memory, Required: 172032, Hardware limit: 163840. Reducing block sizes or `num_stages` may help."
+bwd,triton_has_rope,glm53-mixed,1024,640,False,,"OutOfResources: out of resource: shared memory, Required: 172032, Hardware limit: 163840. Reducing block sizes or `num_stages` may help."
+bwd,triton_has_rope,glm53-mixed,8192,640,False,,"OutOfResources: out of resource: shared memory, Required: 172032, Hardware limit: 163840. Reducing block sizes or `num_stages` may help."
