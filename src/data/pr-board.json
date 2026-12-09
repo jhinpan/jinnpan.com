@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T04:56:48.747Z",
+  "generatedAt": "2026-12-09T01:46:49.879Z",
   "login": "jhinpan",
   "staleDays": {
     "ready": 14,
@@ -39,9 +39,9 @@
     "NVIDIA-NeMo/RL": 1,
     "radixark/miles": 1,
     "ROCm/aiter": 7,
-    "ROCm/FlyDSL": 49,
+    "ROCm/FlyDSL": 50,
     "SemiAnalysisAI/InferenceX": 1,
-    "sgl-project/sgl-amd-mono": 10,
+    "sgl-project/sgl-amd-mono": 11,
     "sgl-project/sgl-project.github.io": 1,
     "sgl-project/sglang": 11,
     "sgl-project/SpecForge": 2,
@@ -60,16 +60,24 @@
       "author": "jhinpan",
       "role": "author",
       "importance": "medium",
-      "draft": true,
+      "draft": false,
       "ci": "none",
       "createdAt": "2026-12-04T07:12:29Z",
-      "updatedAt": "2026-12-08T02:45:41Z",
+      "updatedAt": "2026-12-08T06:07:21Z",
       "additions": 678,
       "deletions": 1,
       "lane": "in-progress",
       "reasons": [
         {
-          "code": "draft"
+          "code": "waiting-review",
+          "by": [
+            "RuibinCheung",
+            "Xiaoming-AMD",
+            "lhzhang333",
+            "lorri-rao",
+            "wenxie-amd",
+            "xiaobochen-amd"
+          ]
         }
       ]
     },
@@ -81,16 +89,24 @@
       "author": "jhinpan",
       "role": "author",
       "importance": "medium",
-      "draft": true,
+      "draft": false,
       "ci": "none",
       "createdAt": "2026-12-04T07:12:32Z",
-      "updatedAt": "2026-12-08T02:45:59Z",
+      "updatedAt": "2026-12-08T06:07:22Z",
       "additions": 2955,
       "deletions": 17,
       "lane": "in-progress",
       "reasons": [
         {
-          "code": "draft"
+          "code": "waiting-review",
+          "by": [
+            "RuibinCheung",
+            "Xiaoming-AMD",
+            "lhzhang333",
+            "lorri-rao",
+            "wenxie-amd",
+            "xiaobochen-amd"
+          ]
         }
       ]
     },
@@ -160,7 +176,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 228
+          "days": 229
         }
       ]
     },
@@ -182,7 +198,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 220
+          "days": 221
         }
       ]
     },
@@ -248,7 +264,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 167
+          "days": 168
         }
       ]
     },
@@ -270,9 +286,6 @@
       "reasons": [
         {
           "code": "ci-failing"
-        },
-        {
-          "code": "conflict"
         }
       ]
     },
@@ -300,7 +313,7 @@
         },
         {
           "code": "stale",
-          "days": 150
+          "days": 151
         }
       ]
     },
@@ -488,7 +501,7 @@
         },
         {
           "code": "stale",
-          "days": 120
+          "days": 121
         }
       ]
     },
@@ -510,7 +523,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 120
+          "days": 121
         }
       ]
     },
@@ -670,7 +683,7 @@
         },
         {
           "code": "stale",
-          "days": 98
+          "days": 99
         }
       ]
     },
@@ -692,7 +705,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 168
+          "days": 169
         }
       ]
     },
@@ -742,7 +755,7 @@
         },
         {
           "code": "stale",
-          "days": 132
+          "days": 133
         }
       ]
     },
@@ -757,7 +770,7 @@
       "draft": false,
       "ci": "failure",
       "createdAt": "2026-10-10T04:26:07Z",
-      "updatedAt": "2026-12-08T02:03:54Z",
+      "updatedAt": "2026-12-08T06:51:19Z",
       "additions": 179,
       "deletions": 7,
       "lane": "follow-up",
@@ -785,7 +798,7 @@
       "draft": false,
       "ci": "failure",
       "createdAt": "2026-10-10T04:46:30Z",
-      "updatedAt": "2026-12-08T02:02:58Z",
+      "updatedAt": "2026-12-08T06:51:39Z",
       "additions": 20,
       "deletions": 7,
       "lane": "follow-up",
@@ -806,7 +819,7 @@
       "draft": false,
       "ci": "failure",
       "createdAt": "2026-10-11T09:11:15Z",
-      "updatedAt": "2026-12-08T02:03:01Z",
+      "updatedAt": "2026-12-08T06:51:59Z",
       "additions": 171,
       "deletions": 2,
       "lane": "follow-up",
@@ -848,20 +861,13 @@
       "draft": false,
       "ci": "failure",
       "createdAt": "2026-12-07T23:58:49Z",
-      "updatedAt": "2026-12-08T00:08:17Z",
+      "updatedAt": "2026-12-08T06:51:07Z",
       "additions": 1,
       "deletions": 1,
       "lane": "follow-up",
       "reasons": [
         {
           "code": "ci-failing"
-        },
-        {
-          "code": "reply-needed",
-          "by": [
-            "aiter-bot"
-          ],
-          "days": 0
         }
       ]
     },
@@ -886,7 +892,7 @@
         },
         {
           "code": "stale",
-          "days": 111
+          "days": 112
         }
       ]
     },
@@ -929,30 +935,6 @@
       "reasons": [
         {
           "code": "ci-failing"
-        }
-      ]
-    },
-    {
-      "repo": "ROCm/FlyDSL",
-      "number": 1264,
-      "title": "[Bugfix][gfx1250] Reject FP8 and A8W4 GEMM tiles that issue no WMMA",
-      "url": "https://github.com/ROCm/FlyDSL/pull/1264",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "high",
-      "draft": false,
-      "ci": "success",
-      "createdAt": "2026-10-11T09:12:14Z",
-      "updatedAt": "2026-12-08T02:50:14Z",
-      "additions": 14,
-      "deletions": 0,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "approved",
-          "by": [
-            "aoli26"
-          ]
         }
       ]
     },
@@ -1058,15 +1040,14 @@
       "draft": false,
       "ci": "success",
       "createdAt": "2026-12-04T20:14:20Z",
-      "updatedAt": "2026-12-07T22:45:37Z",
+      "updatedAt": "2026-12-08T21:05:21Z",
       "additions": 99,
       "deletions": 9,
-      "lane": "in-progress",
+      "lane": "follow-up",
       "reasons": [
         {
-          "code": "waiting-review",
+          "code": "approved",
           "by": [
-            "coderfeli",
             "jli-melchior"
           ]
         }
@@ -1094,6 +1075,30 @@
       ]
     },
     {
+      "repo": "ROCm/FlyDSL",
+      "number": 1604,
+      "title": "[ROCDL] Move cvt_pk_bf16_f32 from inline_asm.py to universal.py",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1604",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2026-12-08T21:05:09Z",
+      "updatedAt": "2026-12-08T21:05:20Z",
+      "additions": 25,
+      "deletions": 22,
+      "lane": "in-progress",
+      "reasons": [
+        {
+          "code": "waiting-review",
+          "by": [
+            "jli-melchior"
+          ]
+        }
+      ]
+    },
+    {
       "repo": "SemiAnalysisAI/InferenceX",
       "number": 4989,
       "title": "[AMD][AgentX] Add GLM-5.3-Flash MXFP4 MI355X SGLang MTP AgentX recipe with the AMD monokernel / [AMD][AgentX] 新增 GLM-5.3-Flash MXFP4 MI355X SGLang MTP AgentX 配方（启用 AMD monokernel）",
@@ -1107,10 +1112,10 @@
       "updatedAt": "2026-11-10T22:09:13Z",
       "additions": 143,
       "deletions": 0,
-      "lane": "follow-up",
+      "lane": "in-progress",
       "reasons": [
         {
-          "code": "conflict"
+          "code": "draft"
         }
       ]
     },
@@ -1156,7 +1161,7 @@
         },
         {
           "code": "stale",
-          "days": 18
+          "days": 19
         }
       ]
     },
@@ -1178,7 +1183,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 20
+          "days": 21
         }
       ]
     },
@@ -1203,7 +1208,7 @@
         },
         {
           "code": "stale",
-          "days": 18
+          "days": 19
         }
       ]
     },
@@ -1225,50 +1230,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 19
-        }
-      ]
-    },
-    {
-      "repo": "sgl-project/sgl-amd-mono",
-      "number": 183,
-      "title": "[Fix] [MI355X] glm53: Run a draft extend between kernel widths at the next width",
-      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/183",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "high",
-      "draft": false,
-      "ci": "success",
-      "createdAt": "2026-11-23T20:33:39Z",
-      "updatedAt": "2026-12-08T02:55:55Z",
-      "additions": 36,
-      "deletions": 13,
-      "lane": "in-progress",
-      "reasons": [
-        {
-          "code": "waiting-review",
-          "by": []
-        }
-      ]
-    },
-    {
-      "repo": "sgl-project/sgl-amd-mono",
-      "number": 186,
-      "title": "[Feat] [MI355X] glm53_flash: Run wide MTP verify steps on one launch a layer",
-      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/186",
-      "author": "Jacob0226",
-      "role": "reviewer",
-      "importance": "high",
-      "draft": false,
-      "ci": "failure",
-      "createdAt": "2026-11-24T05:41:55Z",
-      "updatedAt": "2026-12-08T03:30:46Z",
-      "additions": 5015,
-      "deletions": 146,
-      "lane": "review",
-      "reasons": [
-        {
-          "code": "review-requested"
+          "days": 20
         }
       ]
     },
@@ -1286,6 +1248,27 @@
       "updatedAt": "2026-11-26T23:26:02Z",
       "additions": 195,
       "deletions": 104,
+      "lane": "review",
+      "reasons": [
+        {
+          "code": "review-requested"
+        }
+      ]
+    },
+    {
+      "repo": "sgl-project/sgl-amd-mono",
+      "number": 268,
+      "title": "[Feat] [MI355X] glm53_flash: Serve the block-FP8 checkpoint on the monokernel",
+      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/268",
+      "author": "Jacob0226",
+      "role": "reviewer",
+      "importance": "high",
+      "draft": false,
+      "ci": "failure",
+      "createdAt": "2026-12-04T15:18:31Z",
+      "updatedAt": "2026-12-08T10:50:20Z",
+      "additions": 785,
+      "deletions": 181,
       "lane": "review",
       "reasons": [
         {
@@ -1346,7 +1329,7 @@
       "draft": false,
       "ci": "failure",
       "createdAt": "2026-11-16T00:50:13Z",
-      "updatedAt": "2026-12-07T23:39:27Z",
+      "updatedAt": "2026-12-08T23:51:36Z",
       "additions": 56,
       "deletions": 1,
       "lane": "follow-up",
@@ -1398,7 +1381,7 @@
         },
         {
           "code": "stale",
-          "days": 30
+          "days": 31
         }
       ]
     },
@@ -1423,7 +1406,7 @@
         },
         {
           "code": "stale",
-          "days": 26
+          "days": 27
         }
       ]
     }
