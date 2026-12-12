@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T08:00:20.559Z",
+  "generatedAt": "2026-12-12T08:09:46.534Z",
   "login": "jhinpan",
   "staleDays": {
     "ready": 14,
@@ -142,7 +142,7 @@
       "draft": false,
       "ci": "none",
       "createdAt": "2026-12-08T02:45:00Z",
-      "updatedAt": "2026-12-08T02:46:14Z",
+      "updatedAt": "2026-12-11T08:44:07Z",
       "additions": 168,
       "deletions": 15,
       "lane": "in-progress",
@@ -159,610 +159,6 @@
       ]
     },
     {
-      "repo": "amdpilot-org/AMD-Skills",
-      "number": 12,
-      "title": "feat(flydsl): add core 7 FlyDSL skill pack",
-      "url": "https://github.com/amdpilot-org/AMD-Skills/pull/12",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "medium",
-      "draft": false,
-      "ci": "none",
-      "createdAt": "2026-04-23T06:56:46Z",
-      "updatedAt": "2026-04-23T06:58:22Z",
-      "additions": 1259,
-      "deletions": 0,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "stale",
-          "days": 232
-        }
-      ]
-    },
-    {
-      "repo": "amdpilot-org/AMD-Skills",
-      "number": 18,
-      "title": "feat: add AMDPilot issue probe skill",
-      "url": "https://github.com/amdpilot-org/AMD-Skills/pull/18",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "medium",
-      "draft": false,
-      "ci": "none",
-      "createdAt": "2026-05-01T20:50:47Z",
-      "updatedAt": "2026-05-01T20:50:47Z",
-      "additions": 373,
-      "deletions": 0,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "stale",
-          "days": 223
-        }
-      ]
-    },
-    {
-      "repo": "carlushuang/gcnasm",
-      "number": 30,
-      "title": "opus_attn_gfx1201: pure-HIP FA-fwd beyond #24 (v153, 94.8 TFLOPS, bit-exact)",
-      "url": "https://github.com/carlushuang/gcnasm/pull/30",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "medium",
-      "draft": false,
-      "ci": "none",
-      "createdAt": "2026-06-01T04:29:03Z",
-      "updatedAt": "2026-06-01T04:29:03Z",
-      "additions": 308,
-      "deletions": 3,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "stale",
-          "days": 193
-        }
-      ]
-    },
-    {
-      "repo": "carlushuang/gcnasm",
-      "number": 31,
-      "title": "opus_attn_gfx1201: pure-HIP FA-fwd beyond #24 (v139, 93.5 TFLOPS, bit-exact)",
-      "url": "https://github.com/carlushuang/gcnasm/pull/31",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "medium",
-      "draft": false,
-      "ci": "none",
-      "createdAt": "2026-06-01T04:30:46Z",
-      "updatedAt": "2026-06-01T04:30:46Z",
-      "additions": 271,
-      "deletions": 3,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "stale",
-          "days": 193
-        }
-      ]
-    },
-    {
-      "repo": "carlushuang/gcnasm",
-      "number": 32,
-      "title": "opus_attn_gfx1201 v201: hand-tuned gfx1201 ASM beyond #24's v88 (bit-exact, WIP/auto-updated)",
-      "url": "https://github.com/carlushuang/gcnasm/pull/32",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "medium",
-      "draft": false,
-      "ci": "none",
-      "createdAt": "2026-06-02T03:52:44Z",
-      "updatedAt": "2026-06-23T08:27:08Z",
-      "additions": 1115,
-      "deletions": 0,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "stale",
-          "days": 170
-        }
-      ]
-    },
-    {
-      "repo": "Dao-AILab/quack",
-      "number": 190,
-      "title": "feat(rmsnorm): add a FlyDSL forward backend for ROCm gfx950",
-      "url": "https://github.com/Dao-AILab/quack/pull/190",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "medium",
-      "draft": false,
-      "ci": "failure",
-      "createdAt": "2026-08-14T04:56:20Z",
-      "updatedAt": "2026-11-30T16:11:37Z",
-      "additions": 2464,
-      "deletions": 92,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "ci-failing"
-        },
-        {
-          "code": "conflict"
-        }
-      ]
-    },
-    {
-      "repo": "jhinpan/FlyDSL-lab",
-      "number": 2,
-      "title": "[Feature] Extract reusable event-based benchmarking helper",
-      "url": "https://github.com/jhinpan/FlyDSL-lab/pull/2",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "low",
-      "draft": true,
-      "ci": "failure",
-      "createdAt": "2026-07-10T15:31:25Z",
-      "updatedAt": "2026-07-10T15:33:13Z",
-      "additions": 233,
-      "deletions": 26,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "ci-failing"
-        },
-        {
-          "code": "conflict"
-        },
-        {
-          "code": "stale",
-          "days": 153
-        }
-      ]
-    },
-    {
-      "repo": "jhinpan/FlyDSL-lab",
-      "number": 3,
-      "title": "[Feat] softmax bwd: optional per-row dot debug buffer",
-      "url": "https://github.com/jhinpan/FlyDSL-lab/pull/3",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "low",
-      "draft": false,
-      "ci": "success",
-      "createdAt": "2026-08-21T02:54:18Z",
-      "updatedAt": "2026-08-21T02:55:11Z",
-      "additions": 4,
-      "deletions": 1,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "stale",
-          "days": 112
-        }
-      ]
-    },
-    {
-      "repo": "jhinpan/FlyDSL-lab",
-      "number": 4,
-      "title": "[Refactor] add softmax_bwd_operand_count accessor",
-      "url": "https://github.com/jhinpan/FlyDSL-lab/pull/4",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "low",
-      "draft": false,
-      "ci": "success",
-      "createdAt": "2026-08-21T02:54:20Z",
-      "updatedAt": "2026-08-21T02:55:08Z",
-      "additions": 20,
-      "deletions": 0,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "stale",
-          "days": 112
-        }
-      ]
-    },
-    {
-      "repo": "jhinpan/FlyDSL-lab",
-      "number": 5,
-      "title": "[Perf] softmax bwd: shape-based tile selection",
-      "url": "https://github.com/jhinpan/FlyDSL-lab/pull/5",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "low",
-      "draft": false,
-      "ci": "success",
-      "createdAt": "2026-08-21T02:54:21Z",
-      "updatedAt": "2026-08-21T02:55:23Z",
-      "additions": 13,
-      "deletions": 0,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "stale",
-          "days": 112
-        }
-      ]
-    },
-    {
-      "repo": "jhinpan/FlyDSL-lab",
-      "number": 6,
-      "title": "[Test] softmax bwd: add unaligned shape coverage",
-      "url": "https://github.com/jhinpan/FlyDSL-lab/pull/6",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "low",
-      "draft": false,
-      "ci": "success",
-      "createdAt": "2026-08-21T02:54:23Z",
-      "updatedAt": "2026-08-21T02:55:13Z",
-      "additions": 7,
-      "deletions": 0,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "stale",
-          "days": 112
-        }
-      ]
-    },
-    {
-      "repo": "jhinpan/FlyDSL-lab",
-      "number": 7,
-      "title": "[Fix] softmax bwd: normalize row count for grid launch",
-      "url": "https://github.com/jhinpan/FlyDSL-lab/pull/7",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "low",
-      "draft": false,
-      "ci": "success",
-      "createdAt": "2026-08-21T02:54:24Z",
-      "updatedAt": "2026-08-21T02:55:19Z",
-      "additions": 2,
-      "deletions": 1,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "stale",
-          "days": 112
-        }
-      ]
-    },
-    {
-      "repo": "jhinpan/FlyDSL-lab",
-      "number": 8,
-      "title": "[Docs] softmax bwd: document the module builder",
-      "url": "https://github.com/jhinpan/FlyDSL-lab/pull/8",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "low",
-      "draft": false,
-      "ci": "success",
-      "createdAt": "2026-08-21T02:55:07Z",
-      "updatedAt": "2026-08-21T02:55:31Z",
-      "additions": 1,
-      "deletions": 0,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "stale",
-          "days": 112
-        }
-      ]
-    },
-    {
-      "repo": "jhinpan/quack-FlyDSL",
-      "number": 5,
-      "title": "feat(rmsnorm): FlyDSL RMSNorm backend for ROCm (gfx950)",
-      "url": "https://github.com/jhinpan/quack-FlyDSL/pull/5",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "low",
-      "draft": false,
-      "ci": "failure",
-      "createdAt": "2026-08-03T00:25:25Z",
-      "updatedAt": "2026-08-10T02:49:17Z",
-      "additions": 15051,
-      "deletions": 30,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "ci-failing"
-        },
-        {
-          "code": "conflict"
-        },
-        {
-          "code": "stale",
-          "days": 123
-        }
-      ]
-    },
-    {
-      "repo": "jhinpan/quack-FlyDSL",
-      "number": 9,
-      "title": "[1/7] feat(flydsl): add ROCm layout and import foundation",
-      "url": "https://github.com/jhinpan/quack-FlyDSL/pull/9",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "low",
-      "draft": true,
-      "ci": "failure",
-      "createdAt": "2026-08-05T21:55:25Z",
-      "updatedAt": "2026-08-09T07:16:58Z",
-      "additions": 1497,
-      "deletions": 30,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "ci-failing"
-        },
-        {
-          "code": "conflict"
-        },
-        {
-          "code": "stale",
-          "days": 124
-        }
-      ]
-    },
-    {
-      "repo": "jhinpan/quack-FlyDSL",
-      "number": 10,
-      "title": "[2/7] feat(flydsl): add RMSNorm forward kernel",
-      "url": "https://github.com/jhinpan/quack-FlyDSL/pull/10",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "low",
-      "draft": true,
-      "ci": "none",
-      "createdAt": "2026-08-05T22:04:03Z",
-      "updatedAt": "2026-08-09T07:16:59Z",
-      "additions": 1204,
-      "deletions": 0,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "stale",
-          "days": 124
-        }
-      ]
-    },
-    {
-      "repo": "jhinpan/quack-FlyDSL",
-      "number": 11,
-      "title": "[3/7] feat(flydsl): add RMSNorm forward autotuning",
-      "url": "https://github.com/jhinpan/quack-FlyDSL/pull/11",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "low",
-      "draft": true,
-      "ci": "none",
-      "createdAt": "2026-08-05T22:13:53Z",
-      "updatedAt": "2026-08-10T02:48:02Z",
-      "additions": 1973,
-      "deletions": 0,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "stale",
-          "days": 123
-        }
-      ]
-    },
-    {
-      "repo": "jhinpan/quack-FlyDSL",
-      "number": 12,
-      "title": "[4/7] feat(flydsl): add deterministic RMSNorm backward kernel",
-      "url": "https://github.com/jhinpan/quack-FlyDSL/pull/12",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "low",
-      "draft": true,
-      "ci": "none",
-      "createdAt": "2026-08-05T22:23:37Z",
-      "updatedAt": "2026-08-10T02:48:02Z",
-      "additions": 1603,
-      "deletions": 0,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "stale",
-          "days": 123
-        }
-      ]
-    },
-    {
-      "repo": "jhinpan/quack-FlyDSL",
-      "number": 13,
-      "title": "[5/7] feat(flydsl): add RMSNorm backward autotuning",
-      "url": "https://github.com/jhinpan/quack-FlyDSL/pull/13",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "low",
-      "draft": true,
-      "ci": "none",
-      "createdAt": "2026-08-05T22:40:44Z",
-      "updatedAt": "2026-08-10T02:48:02Z",
-      "additions": 932,
-      "deletions": 0,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "stale",
-          "days": 123
-        }
-      ]
-    },
-    {
-      "repo": "jhinpan/quack-FlyDSL",
-      "number": 14,
-      "title": "[6/7] feat(rmsnorm): expose the FlyDSL ROCm backend",
-      "url": "https://github.com/jhinpan/quack-FlyDSL/pull/14",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "low",
-      "draft": true,
-      "ci": "success",
-      "createdAt": "2026-08-05T22:52:01Z",
-      "updatedAt": "2026-08-10T02:48:02Z",
-      "additions": 2304,
-      "deletions": 0,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "stale",
-          "days": 123
-        }
-      ]
-    },
-    {
-      "repo": "jhinpan/quack-FlyDSL",
-      "number": 15,
-      "title": "[7/7] feat(bench): add reproducible FlyDSL RMSNorm comparison",
-      "url": "https://github.com/jhinpan/quack-FlyDSL/pull/15",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "low",
-      "draft": true,
-      "ci": "success",
-      "createdAt": "2026-08-05T23:00:41Z",
-      "updatedAt": "2026-08-10T02:49:17Z",
-      "additions": 1677,
-      "deletions": 0,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "stale",
-          "days": 123
-        }
-      ]
-    },
-    {
-      "repo": "jhinpan/quack-FlyDSL",
-      "number": 16,
-      "title": "[8/8] refactor(rmsnorm): consolidate FlyDSL backend boundaries",
-      "url": "https://github.com/jhinpan/quack-FlyDSL/pull/16",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "low",
-      "draft": true,
-      "ci": "success",
-      "createdAt": "2026-08-09T07:17:31Z",
-      "updatedAt": "2026-08-10T02:48:50Z",
-      "additions": 1864,
-      "deletions": 854,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "conflict"
-        },
-        {
-          "code": "stale",
-          "days": 123
-        }
-      ]
-    },
-    {
-      "repo": "jhinpan/quack-FlyDSL",
-      "number": 17,
-      "title": "feat(rmsnorm): add a FlyDSL forward backend for ROCm gfx950",
-      "url": "https://github.com/jhinpan/quack-FlyDSL/pull/17",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "low",
-      "draft": false,
-      "ci": "failure",
-      "createdAt": "2026-08-10T06:10:12Z",
-      "updatedAt": "2026-08-31T21:30:11Z",
-      "additions": 2508,
-      "deletions": 106,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "ci-failing"
-        },
-        {
-          "code": "stale",
-          "days": 101
-        }
-      ]
-    },
-    {
-      "repo": "jhinpan/rocm-KDA-pilot",
-      "number": 9,
-      "title": "docs(model-policy): pin frontier model defaults (issue #5 slice)",
-      "url": "https://github.com/jhinpan/rocm-KDA-pilot/pull/9",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "low",
-      "draft": false,
-      "ci": "success",
-      "createdAt": "2026-06-22T07:22:58Z",
-      "updatedAt": "2026-06-22T07:24:25Z",
-      "additions": 100,
-      "deletions": 0,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "stale",
-          "days": 172
-        }
-      ]
-    },
-    {
-      "repo": "jhinpan/ROCmKernelWiki",
-      "number": 13,
-      "title": "chore(wiki): evidence refresh 2026-07-24",
-      "url": "https://github.com/jhinpan/ROCmKernelWiki/pull/13",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "low",
-      "draft": true,
-      "ci": "success",
-      "createdAt": "2026-07-24T03:16:18Z",
-      "updatedAt": "2026-07-24T03:16:24Z",
-      "additions": 7679,
-      "deletions": 35,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "conflict"
-        },
-        {
-          "code": "stale",
-          "days": 140
-        }
-      ]
-    },
-    {
-      "repo": "jhinpan/sglang-fork",
-      "number": 1,
-      "title": "fix(dspark): make verify-time top-k/top-p renorm work off CUDA",
-      "url": "https://github.com/jhinpan/sglang-fork/pull/1",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "low",
-      "draft": false,
-      "ci": "failure",
-      "createdAt": "2026-07-28T18:44:31Z",
-      "updatedAt": "2026-07-28T18:45:50Z",
-      "additions": 32,
-      "deletions": 4,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "ci-failing"
-        },
-        {
-          "code": "stale",
-          "days": 135
-        }
-      ]
-    },
-    {
       "repo": "ROCm/aiter",
       "number": 6356,
       "title": "[CK] [CI] [Bugfix] Fix gfx1250 grouped MoE tuning and re-tune 6 A8W4 and A4W4 rows",
@@ -773,7 +169,7 @@
       "draft": false,
       "ci": "failure",
       "createdAt": "2026-10-10T04:26:07Z",
-      "updatedAt": "2026-12-08T06:51:19Z",
+      "updatedAt": "2026-12-11T08:45:10Z",
       "additions": 179,
       "deletions": 7,
       "lane": "follow-up",
@@ -786,7 +182,7 @@
           "by": [
             "valar-cop"
           ],
-          "days": 3
+          "days": 0
         }
       ]
     },
@@ -814,7 +210,7 @@
           "by": [
             "ZLkanyo009"
           ],
-          "days": 0
+          "days": 1
         }
       ]
     },
@@ -878,31 +274,6 @@
       "reasons": [
         {
           "code": "ci-failing"
-        }
-      ]
-    },
-    {
-      "repo": "ROCm/FlyDSL",
-      "number": 924,
-      "title": "Unify benchmark timing contracts and add calibrated CI gates",
-      "url": "https://github.com/ROCm/FlyDSL/pull/924",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "high",
-      "draft": false,
-      "ci": "success",
-      "createdAt": "2026-07-30T00:34:52Z",
-      "updatedAt": "2026-08-18T19:27:57Z",
-      "additions": 1892,
-      "deletions": 402,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "conflict"
-        },
-        {
-          "code": "stale",
-          "days": 114
         }
       ]
     },
@@ -983,13 +354,11 @@
       "updatedAt": "2026-11-27T21:58:35Z",
       "additions": 413,
       "deletions": 0,
-      "lane": "in-progress",
+      "lane": "follow-up",
       "reasons": [
         {
-          "code": "waiting-review",
-          "by": [
-            "sjfeng1999"
-          ]
+          "code": "stale",
+          "days": 14
         }
       ]
     },
@@ -1025,15 +394,15 @@
       "draft": false,
       "ci": "success",
       "createdAt": "2026-12-04T20:14:18Z",
-      "updatedAt": "2026-12-09T02:55:44Z",
+      "updatedAt": "2026-12-11T08:44:04Z",
       "additions": 58,
       "deletions": 1,
-      "lane": "follow-up",
+      "lane": "in-progress",
       "reasons": [
         {
-          "code": "approved",
+          "code": "waiting-review",
           "by": [
-            "jli-melchior"
+            "coderfeli"
           ]
         }
       ]
@@ -1070,7 +439,7 @@
       "draft": false,
       "ci": "failure",
       "createdAt": "2026-12-08T21:05:09Z",
-      "updatedAt": "2026-12-11T05:41:14Z",
+      "updatedAt": "2026-12-11T08:45:25Z",
       "additions": 25,
       "deletions": 22,
       "lane": "follow-up",
@@ -1101,7 +470,7 @@
         },
         {
           "code": "stale",
-          "days": 30
+          "days": 31
         }
       ]
     },
@@ -1119,10 +488,10 @@
       "updatedAt": "2026-11-14T23:18:25Z",
       "additions": 45,
       "deletions": 8,
-      "lane": "in-progress",
+      "lane": "follow-up",
       "reasons": [
         {
-          "code": "draft"
+          "code": "conflict"
         }
       ]
     },
@@ -1147,7 +516,7 @@
         },
         {
           "code": "stale",
-          "days": 22
+          "days": 23
         }
       ]
     },
@@ -1169,7 +538,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 23
+          "days": 24
         }
       ]
     },
@@ -1194,7 +563,7 @@
         },
         {
           "code": "stale",
-          "days": 21
+          "days": 22
         }
       ]
     },
@@ -1216,28 +585,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 22
-        }
-      ]
-    },
-    {
-      "repo": "sgl-project/sgl-amd-mono",
-      "number": 209,
-      "title": "[CI] ci: Fit a PR test into about an hour: smoke by default, a serve tier for broad changes",
-      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/209",
-      "author": "michaelzhang-ai",
-      "role": "reviewer",
-      "importance": "high",
-      "draft": true,
-      "ci": "failure",
-      "createdAt": "2026-11-25T22:30:22Z",
-      "updatedAt": "2026-11-26T23:26:02Z",
-      "additions": 195,
-      "deletions": 104,
-      "lane": "review",
-      "reasons": [
-        {
-          "code": "review-requested"
+          "days": 23
         }
       ]
     },
@@ -1252,13 +600,13 @@
       "draft": false,
       "ci": "success",
       "createdAt": "2026-12-04T15:18:31Z",
-      "updatedAt": "2026-12-09T06:18:27Z",
-      "additions": 785,
-      "deletions": 181,
+      "updatedAt": "2026-12-12T05:21:25Z",
+      "additions": 960,
+      "deletions": 197,
       "lane": "review",
       "reasons": [
         {
-          "code": "review-requested"
+          "code": "re-review"
         }
       ]
     },
@@ -1285,18 +633,18 @@
     },
     {
       "repo": "sgl-project/sgl-amd-mono",
-      "number": 311,
-      "title": "[Feat] [MI355X] glm53: Enable TP2 MTP target verification up to 12 rows",
-      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/311",
-      "author": "clintg6",
+      "number": 329,
+      "title": "[Feat] [MI355X] glm53_flash: Run the wide launch on the block-FP8 checkpoint",
+      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/329",
+      "author": "Raiden-Makoto",
       "role": "reviewer",
       "importance": "high",
       "draft": false,
       "ci": "failure",
-      "createdAt": "2026-12-09T23:44:29Z",
-      "updatedAt": "2026-12-09T23:44:31Z",
-      "additions": 1166,
-      "deletions": 318,
+      "createdAt": "2026-12-11T22:37:11Z",
+      "updatedAt": "2026-12-12T01:46:29Z",
+      "additions": 5922,
+      "deletions": 326,
       "lane": "review",
       "reasons": [
         {
@@ -1325,7 +673,7 @@
         },
         {
           "code": "stale",
-          "days": 30
+          "days": 31
         }
       ]
     },
@@ -1392,7 +740,7 @@
         },
         {
           "code": "stale",
-          "days": 33
+          "days": 34
         }
       ]
     },
@@ -1417,7 +765,7 @@
         },
         {
           "code": "stale",
-          "days": 29
+          "days": 30
         }
       ]
     }
