@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T08:09:46.534Z",
+  "generatedAt": "2026-12-13T06:22:01.221Z",
   "login": "jhinpan",
   "staleDays": {
     "ready": 14,
@@ -39,7 +39,7 @@
     "NVIDIA-NeMo/RL": 1,
     "radixark/miles": 1,
     "ROCm/aiter": 7,
-    "ROCm/FlyDSL": 51,
+    "ROCm/FlyDSL": 52,
     "SemiAnalysisAI/InferenceX": 1,
     "sgl-project/sgl-amd-mono": 11,
     "sgl-project/sgl-project.github.io": 1,
@@ -182,7 +182,7 @@
           "by": [
             "valar-cop"
           ],
-          "days": 0
+          "days": 1
         }
       ]
     },
@@ -210,7 +210,7 @@
           "by": [
             "ZLkanyo009"
           ],
-          "days": 1
+          "days": 2
         }
       ]
     },
@@ -358,7 +358,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 14
+          "days": 15
         }
       ]
     },
@@ -429,27 +429,6 @@
       ]
     },
     {
-      "repo": "ROCm/FlyDSL",
-      "number": 1604,
-      "title": "[ROCDL] Move cvt_pk_bf16_f32 from inline_asm.py to universal.py",
-      "url": "https://github.com/ROCm/FlyDSL/pull/1604",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "high",
-      "draft": false,
-      "ci": "failure",
-      "createdAt": "2026-12-08T21:05:09Z",
-      "updatedAt": "2026-12-11T08:45:25Z",
-      "additions": 25,
-      "deletions": 22,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "ci-failing"
-        }
-      ]
-    },
-    {
       "repo": "SemiAnalysisAI/InferenceX",
       "number": 4989,
       "title": "[AMD][AgentX] Add GLM-5.3-Flash MXFP4 MI355X SGLang MTP AgentX recipe with the AMD monokernel / [AMD][AgentX] 新增 GLM-5.3-Flash MXFP4 MI355X SGLang MTP AgentX 配方（启用 AMD monokernel）",
@@ -470,7 +449,7 @@
         },
         {
           "code": "stale",
-          "days": 31
+          "days": 32
         }
       ]
     },
@@ -538,7 +517,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 24
+          "days": 25
         }
       ]
     },
@@ -563,7 +542,7 @@
         },
         {
           "code": "stale",
-          "days": 22
+          "days": 23
         }
       ]
     },
@@ -585,7 +564,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 23
+          "days": 24
         }
       ]
     },
@@ -654,31 +633,6 @@
     },
     {
       "repo": "sgl-project/sglang",
-      "number": 49643,
-      "title": "[Doc] [AMD] GLM-5.3-Flash: add the MI355X MXFP4 recipe with the AMD monokernel",
-      "url": "https://github.com/sgl-project/sglang/pull/49643",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "high",
-      "draft": true,
-      "ci": "failure",
-      "createdAt": "2026-11-10T22:08:53Z",
-      "updatedAt": "2026-11-10T22:17:58Z",
-      "additions": 48,
-      "deletions": 0,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "ci-failing"
-        },
-        {
-          "code": "stale",
-          "days": 31
-        }
-      ]
-    },
-    {
-      "repo": "sgl-project/sglang",
       "number": 50665,
       "title": "[Perf] [AMD] minimax: Let decode and verify steps run without host seq_lens on ROCm",
       "url": "https://github.com/sgl-project/sglang/pull/50665",
@@ -740,7 +694,7 @@
         },
         {
           "code": "stale",
-          "days": 34
+          "days": 35
         }
       ]
     },
@@ -765,7 +719,7 @@
         },
         {
           "code": "stale",
-          "days": 30
+          "days": 31
         }
       ]
     }
