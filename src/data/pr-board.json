@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T06:20:13.774Z",
+  "generatedAt": "2026-12-15T12:35:09.847Z",
   "login": "jhinpan",
   "staleDays": {
     "ready": 14,
@@ -19,7 +19,7 @@
   },
   "merged": {
     "AMD-AGI/AgentKernelArena": 2,
-    "AMD-AGI/Primus-Turbo": 1,
+    "AMD-AGI/Primus-Turbo": 2,
     "amdpilot-org/AMD-Skills": 10,
     "amdpilot-org/amdpilot-evals": 7,
     "amdpilot-org/kimi-cli": 9,
@@ -61,23 +61,22 @@
       "role": "author",
       "importance": "medium",
       "draft": false,
-      "ci": "none",
+      "ci": "success",
       "createdAt": "2026-12-04T07:12:29Z",
-      "updatedAt": "2026-12-08T06:07:21Z",
+      "updatedAt": "2026-12-15T07:48:01Z",
       "additions": 678,
       "deletions": 1,
-      "lane": "in-progress",
+      "lane": "follow-up",
       "reasons": [
         {
-          "code": "waiting-review",
+          "code": "conflict"
+        },
+        {
+          "code": "reply-needed",
           "by": [
-            "RuibinCheung",
-            "Xiaoming-AMD",
-            "lhzhang333",
-            "lorri-rao",
-            "wenxie-amd",
-            "xiaobochen-amd"
-          ]
+            "lhzhang333"
+          ],
+          "days": 0
         }
       ]
     },
@@ -90,23 +89,22 @@
       "role": "author",
       "importance": "medium",
       "draft": false,
-      "ci": "none",
+      "ci": "success",
       "createdAt": "2026-12-04T07:12:32Z",
-      "updatedAt": "2026-12-08T06:07:22Z",
+      "updatedAt": "2026-12-15T07:47:11Z",
       "additions": 2955,
       "deletions": 17,
-      "lane": "in-progress",
+      "lane": "follow-up",
       "reasons": [
         {
-          "code": "waiting-review",
+          "code": "conflict"
+        },
+        {
+          "code": "reply-needed",
           "by": [
-            "RuibinCheung",
-            "Xiaoming-AMD",
-            "lhzhang333",
-            "lorri-rao",
-            "wenxie-amd",
-            "xiaobochen-amd"
-          ]
+            "lhzhang333"
+          ],
+          "days": 0
         }
       ]
     },
@@ -119,42 +117,15 @@
       "role": "author",
       "importance": "medium",
       "draft": true,
-      "ci": "none",
+      "ci": "success",
       "createdAt": "2026-12-04T23:22:41Z",
-      "updatedAt": "2026-12-08T02:45:45Z",
+      "updatedAt": "2026-12-14T10:09:19Z",
       "additions": 2868,
       "deletions": 24,
       "lane": "in-progress",
       "reasons": [
         {
           "code": "draft"
-        }
-      ]
-    },
-    {
-      "repo": "AMD-AGI/Primus-Turbo",
-      "number": 791,
-      "title": "fix(attention): put the window slots in band order before the closed-form sparse-MLA gathers",
-      "url": "https://github.com/AMD-AGI/Primus-Turbo/pull/791",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "medium",
-      "draft": false,
-      "ci": "none",
-      "createdAt": "2026-12-08T02:45:00Z",
-      "updatedAt": "2026-12-11T08:44:07Z",
-      "additions": 168,
-      "deletions": 15,
-      "lane": "in-progress",
-      "reasons": [
-        {
-          "code": "waiting-review",
-          "by": [
-            "RuibinCheung",
-            "Xiaoming-AMD",
-            "wenxie-amd",
-            "xiaobochen-amd"
-          ]
         }
       ]
     },
@@ -182,7 +153,7 @@
           "by": [
             "valar-cop"
           ],
-          "days": 2
+          "days": 4
         }
       ]
     },
@@ -210,7 +181,7 @@
           "by": [
             "ZLkanyo009"
           ],
-          "days": 3
+          "days": 4
         }
       ]
     },
@@ -225,13 +196,17 @@
       "draft": false,
       "ci": "pending",
       "createdAt": "2026-10-11T09:11:15Z",
-      "updatedAt": "2026-12-11T05:53:33Z",
+      "updatedAt": "2026-12-15T07:00:43Z",
       "additions": 399,
       "deletions": 2,
-      "lane": "in-progress",
+      "lane": "follow-up",
       "reasons": [
         {
-          "code": "ci-running"
+          "code": "reply-needed",
+          "by": [
+            "junhaha666"
+          ],
+          "days": 0
         }
       ]
     },
@@ -358,7 +333,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 16
+          "days": 17
         }
       ]
     },
@@ -439,7 +414,7 @@
       "draft": false,
       "ci": "success",
       "createdAt": "2026-12-07T21:20:10Z",
-      "updatedAt": "2026-12-14T03:23:48Z",
+      "updatedAt": "2026-12-15T03:16:43Z",
       "additions": 2,
       "deletions": 2,
       "lane": "review",
@@ -481,7 +456,7 @@
       "draft": false,
       "ci": "success",
       "createdAt": "2026-12-10T03:20:12Z",
-      "updatedAt": "2026-12-14T03:24:56Z",
+      "updatedAt": "2026-12-15T09:58:13Z",
       "additions": 88,
       "deletions": 88,
       "lane": "review",
@@ -513,27 +488,23 @@
       ]
     },
     {
-      "repo": "SemiAnalysisAI/InferenceX",
-      "number": 4989,
-      "title": "[AMD][AgentX] Add GLM-5.3-Flash MXFP4 MI355X SGLang MTP AgentX recipe with the AMD monokernel / [AMD][AgentX] 新增 GLM-5.3-Flash MXFP4 MI355X SGLang MTP AgentX 配方（启用 AMD monokernel）",
-      "url": "https://github.com/SemiAnalysisAI/InferenceX/pull/4989",
-      "author": "jhinpan",
-      "role": "author",
+      "repo": "ROCm/FlyDSL",
+      "number": 1620,
+      "title": "[Bugfix] Avoid MLIR library file name clashes with other packages",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1620",
+      "author": "ehsantn",
+      "role": "reviewer",
       "importance": "high",
-      "draft": true,
+      "draft": false,
       "ci": "success",
-      "createdAt": "2026-11-10T22:07:04Z",
-      "updatedAt": "2026-11-10T22:09:13Z",
-      "additions": 143,
-      "deletions": 0,
-      "lane": "follow-up",
+      "createdAt": "2026-12-14T16:59:22Z",
+      "updatedAt": "2026-12-15T06:55:37Z",
+      "additions": 3,
+      "deletions": 3,
+      "lane": "review",
       "reasons": [
         {
-          "code": "conflict"
-        },
-        {
-          "code": "stale",
-          "days": 33
+          "code": "review-requested"
         }
       ]
     },
@@ -555,6 +526,10 @@
       "reasons": [
         {
           "code": "conflict"
+        },
+        {
+          "code": "stale",
+          "days": 30
         }
       ]
     },
@@ -575,11 +550,8 @@
       "lane": "follow-up",
       "reasons": [
         {
-          "code": "conflict"
-        },
-        {
           "code": "stale",
-          "days": 24
+          "days": 26
         }
       ]
     },
@@ -601,7 +573,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 26
+          "days": 27
         }
       ]
     },
@@ -622,11 +594,8 @@
       "lane": "follow-up",
       "reasons": [
         {
-          "code": "conflict"
-        },
-        {
           "code": "stale",
-          "days": 24
+          "days": 25
         }
       ]
     },
@@ -648,7 +617,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 25
+          "days": 26
         }
       ]
     },
@@ -708,6 +677,27 @@
       "updatedAt": "2026-12-14T03:34:20Z",
       "additions": 5922,
       "deletions": 326,
+      "lane": "review",
+      "reasons": [
+        {
+          "code": "review-requested"
+        }
+      ]
+    },
+    {
+      "repo": "sgl-project/sgl-amd-mono",
+      "number": 335,
+      "title": "[Fix] glm53_flash: Follow SGLang #57182's accept_count and refuse MTP on unified memory",
+      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/335",
+      "author": "bingxche",
+      "role": "reviewer",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2026-12-14T15:23:20Z",
+      "updatedAt": "2026-12-14T21:39:56Z",
+      "additions": 35,
+      "deletions": 2,
       "lane": "review",
       "reasons": [
         {
@@ -778,7 +768,7 @@
         },
         {
           "code": "stale",
-          "days": 36
+          "days": 38
         }
       ]
     },
@@ -803,7 +793,7 @@
         },
         {
           "code": "stale",
-          "days": 32
+          "days": 33
         }
       ]
     }
