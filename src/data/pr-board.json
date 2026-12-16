@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T12:35:09.847Z",
+  "generatedAt": "2026-12-16T07:40:24.430Z",
   "login": "jhinpan",
   "staleDays": {
     "ready": 14,
@@ -69,9 +69,6 @@
       "lane": "follow-up",
       "reasons": [
         {
-          "code": "conflict"
-        },
-        {
           "code": "reply-needed",
           "by": [
             "lhzhang333"
@@ -96,9 +93,6 @@
       "deletions": 17,
       "lane": "follow-up",
       "reasons": [
-        {
-          "code": "conflict"
-        },
         {
           "code": "reply-needed",
           "by": [
@@ -181,7 +175,7 @@
           "by": [
             "ZLkanyo009"
           ],
-          "days": 4
+          "days": 5
         }
       ]
     },
@@ -206,7 +200,7 @@
           "by": [
             "junhaha666"
           ],
-          "days": 0
+          "days": 1
         }
       ]
     },
@@ -333,7 +327,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 17
+          "days": 18
         }
       ]
     },
@@ -412,9 +406,9 @@
       "role": "reviewer",
       "importance": "high",
       "draft": false,
-      "ci": "success",
+      "ci": "pending",
       "createdAt": "2026-12-07T21:20:10Z",
-      "updatedAt": "2026-12-15T03:16:43Z",
+      "updatedAt": "2026-12-16T07:18:04Z",
       "additions": 2,
       "deletions": 2,
       "lane": "review",
@@ -447,18 +441,18 @@
     },
     {
       "repo": "ROCm/FlyDSL",
-      "number": 1609,
-      "title": "Bump the github-actions group across 1 directory with 11 updates",
-      "url": "https://github.com/ROCm/FlyDSL/pull/1609",
-      "author": "dependabot",
+      "number": 1603,
+      "title": "[Kernel][Perf] Launch rmsnorm_autotuned through a cached compiled handle",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1603",
+      "author": "menglcai-amd",
       "role": "reviewer",
       "importance": "high",
       "draft": false,
-      "ci": "success",
-      "createdAt": "2026-12-10T03:20:12Z",
-      "updatedAt": "2026-12-15T09:58:13Z",
-      "additions": 88,
-      "deletions": 88,
+      "ci": "failure",
+      "createdAt": "2026-12-08T17:19:41Z",
+      "updatedAt": "2026-12-15T20:58:36Z",
+      "additions": 126,
+      "deletions": 7,
       "lane": "review",
       "reasons": [
         {
@@ -496,9 +490,9 @@
       "role": "reviewer",
       "importance": "high",
       "draft": false,
-      "ci": "success",
+      "ci": "pending",
       "createdAt": "2026-12-14T16:59:22Z",
-      "updatedAt": "2026-12-15T06:55:37Z",
+      "updatedAt": "2026-12-16T07:02:53Z",
       "additions": 3,
       "deletions": 3,
       "lane": "review",
@@ -529,7 +523,7 @@
         },
         {
           "code": "stale",
-          "days": 30
+          "days": 31
         }
       ]
     },
@@ -550,8 +544,11 @@
       "lane": "follow-up",
       "reasons": [
         {
+          "code": "conflict"
+        },
+        {
           "code": "stale",
-          "days": 26
+          "days": 27
         }
       ]
     },
@@ -573,7 +570,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 27
+          "days": 28
         }
       ]
     },
@@ -594,8 +591,11 @@
       "lane": "follow-up",
       "reasons": [
         {
+          "code": "conflict"
+        },
+        {
           "code": "stale",
-          "days": 25
+          "days": 26
         }
       ]
     },
@@ -617,7 +617,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 26
+          "days": 27
         }
       ]
     },
@@ -651,15 +651,19 @@
       "role": "author",
       "importance": "high",
       "draft": false,
-      "ci": "failure",
+      "ci": "pending",
       "createdAt": "2026-12-07T23:25:15Z",
-      "updatedAt": "2026-12-08T00:39:38Z",
+      "updatedAt": "2026-12-16T06:37:32Z",
       "additions": 41,
       "deletions": 101,
       "lane": "follow-up",
       "reasons": [
         {
-          "code": "ci-failing"
+          "code": "reply-needed",
+          "by": [
+            "zx3xyy"
+          ],
+          "days": 0
         }
       ]
     },
@@ -674,8 +678,8 @@
       "draft": false,
       "ci": "failure",
       "createdAt": "2026-12-11T22:37:11Z",
-      "updatedAt": "2026-12-14T03:34:20Z",
-      "additions": 5922,
+      "updatedAt": "2026-12-16T00:07:56Z",
+      "additions": 6483,
       "deletions": 326,
       "lane": "review",
       "reasons": [
@@ -695,7 +699,7 @@
       "draft": false,
       "ci": "success",
       "createdAt": "2026-12-14T15:23:20Z",
-      "updatedAt": "2026-12-14T21:39:56Z",
+      "updatedAt": "2026-12-16T01:27:06Z",
       "additions": 35,
       "deletions": 2,
       "lane": "review",
@@ -793,7 +797,7 @@
         },
         {
           "code": "stale",
-          "days": 33
+          "days": 34
         }
       ]
     }
