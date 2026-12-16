@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T07:40:24.430Z",
+  "generatedAt": "2026-12-16T22:59:49.247Z",
   "login": "jhinpan",
   "staleDays": {
     "ready": 14,
@@ -69,11 +69,14 @@
       "lane": "follow-up",
       "reasons": [
         {
+          "code": "conflict"
+        },
+        {
           "code": "reply-needed",
           "by": [
             "lhzhang333"
           ],
-          "days": 0
+          "days": 1
         }
       ]
     },
@@ -94,11 +97,14 @@
       "lane": "follow-up",
       "reasons": [
         {
+          "code": "conflict"
+        },
+        {
           "code": "reply-needed",
           "by": [
             "lhzhang333"
           ],
-          "days": 0
+          "days": 1
         }
       ]
     },
@@ -116,10 +122,10 @@
       "updatedAt": "2026-12-14T10:09:19Z",
       "additions": 2868,
       "deletions": 24,
-      "lane": "in-progress",
+      "lane": "follow-up",
       "reasons": [
         {
-          "code": "draft"
+          "code": "conflict"
         }
       ]
     },
@@ -147,7 +153,7 @@
           "by": [
             "valar-cop"
           ],
-          "days": 4
+          "days": 5
         }
       ]
     },
@@ -243,6 +249,9 @@
       "reasons": [
         {
           "code": "ci-failing"
+        },
+        {
+          "code": "conflict"
         }
       ]
     },
@@ -327,7 +336,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 18
+          "days": 19
         }
       ]
     },
@@ -406,7 +415,7 @@
       "role": "reviewer",
       "importance": "high",
       "draft": false,
-      "ci": "pending",
+      "ci": "success",
       "createdAt": "2026-12-07T21:20:10Z",
       "updatedAt": "2026-12-16T07:18:04Z",
       "additions": 2,
@@ -482,27 +491,6 @@
       ]
     },
     {
-      "repo": "ROCm/FlyDSL",
-      "number": 1620,
-      "title": "[Bugfix] Avoid MLIR library file name clashes with other packages",
-      "url": "https://github.com/ROCm/FlyDSL/pull/1620",
-      "author": "ehsantn",
-      "role": "reviewer",
-      "importance": "high",
-      "draft": false,
-      "ci": "pending",
-      "createdAt": "2026-12-14T16:59:22Z",
-      "updatedAt": "2026-12-16T07:02:53Z",
-      "additions": 3,
-      "deletions": 3,
-      "lane": "review",
-      "reasons": [
-        {
-          "code": "review-requested"
-        }
-      ]
-    },
-    {
       "repo": "sgl-project/sgl-amd-mono",
       "number": 136,
       "title": "[Feat] glm53: Enable monokernels for MoRI PD decode",
@@ -518,9 +506,6 @@
       "deletions": 8,
       "lane": "follow-up",
       "reasons": [
-        {
-          "code": "conflict"
-        },
         {
           "code": "stale",
           "days": 31
@@ -543,9 +528,6 @@
       "deletions": 153,
       "lane": "follow-up",
       "reasons": [
-        {
-          "code": "conflict"
-        },
         {
           "code": "stale",
           "days": 27
@@ -570,7 +552,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 28
+          "days": 29
         }
       ]
     },
@@ -591,11 +573,8 @@
       "lane": "follow-up",
       "reasons": [
         {
-          "code": "conflict"
-        },
-        {
           "code": "stale",
-          "days": 26
+          "days": 27
         }
       ]
     },
@@ -617,7 +596,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 27
+          "days": 28
         }
       ]
     },
@@ -651,13 +630,16 @@
       "role": "author",
       "importance": "high",
       "draft": false,
-      "ci": "pending",
+      "ci": "failure",
       "createdAt": "2026-12-07T23:25:15Z",
-      "updatedAt": "2026-12-16T06:37:32Z",
+      "updatedAt": "2026-12-16T10:24:47Z",
       "additions": 41,
       "deletions": 101,
       "lane": "follow-up",
       "reasons": [
+        {
+          "code": "ci-failing"
+        },
         {
           "code": "reply-needed",
           "by": [
@@ -681,27 +663,6 @@
       "updatedAt": "2026-12-16T00:07:56Z",
       "additions": 6483,
       "deletions": 326,
-      "lane": "review",
-      "reasons": [
-        {
-          "code": "review-requested"
-        }
-      ]
-    },
-    {
-      "repo": "sgl-project/sgl-amd-mono",
-      "number": 335,
-      "title": "[Fix] glm53_flash: Follow SGLang #57182's accept_count and refuse MTP on unified memory",
-      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/335",
-      "author": "bingxche",
-      "role": "reviewer",
-      "importance": "high",
-      "draft": false,
-      "ci": "success",
-      "createdAt": "2026-12-14T15:23:20Z",
-      "updatedAt": "2026-12-16T01:27:06Z",
-      "additions": 35,
-      "deletions": 2,
       "lane": "review",
       "reasons": [
         {
@@ -772,7 +733,7 @@
         },
         {
           "code": "stale",
-          "days": 38
+          "days": 39
         }
       ]
     },
@@ -797,7 +758,7 @@
         },
         {
           "code": "stale",
-          "days": 34
+          "days": 35
         }
       ]
     }
