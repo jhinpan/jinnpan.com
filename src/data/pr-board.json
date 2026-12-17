@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T22:59:49.247Z",
+  "generatedAt": "2026-12-17T20:29:00.939Z",
   "login": "jhinpan",
   "staleDays": {
     "ready": 14,
@@ -61,22 +61,23 @@
       "role": "author",
       "importance": "medium",
       "draft": false,
-      "ci": "success",
+      "ci": "none",
       "createdAt": "2026-12-04T07:12:29Z",
-      "updatedAt": "2026-12-15T07:48:01Z",
+      "updatedAt": "2026-12-17T12:43:33Z",
       "additions": 678,
       "deletions": 1,
-      "lane": "follow-up",
+      "lane": "in-progress",
       "reasons": [
         {
-          "code": "conflict"
-        },
-        {
-          "code": "reply-needed",
+          "code": "waiting-review",
           "by": [
-            "lhzhang333"
-          ],
-          "days": 1
+            "RuibinCheung",
+            "Xiaoming-AMD",
+            "lhzhang333",
+            "lorri-rao",
+            "wenxie-amd",
+            "xiaobochen-amd"
+          ]
         }
       ]
     },
@@ -89,22 +90,23 @@
       "role": "author",
       "importance": "medium",
       "draft": false,
-      "ci": "success",
+      "ci": "none",
       "createdAt": "2026-12-04T07:12:32Z",
-      "updatedAt": "2026-12-15T07:47:11Z",
-      "additions": 2955,
+      "updatedAt": "2026-12-17T12:43:56Z",
+      "additions": 2945,
       "deletions": 17,
-      "lane": "follow-up",
+      "lane": "in-progress",
       "reasons": [
         {
-          "code": "conflict"
-        },
-        {
-          "code": "reply-needed",
+          "code": "waiting-review",
           "by": [
-            "lhzhang333"
-          ],
-          "days": 1
+            "RuibinCheung",
+            "Xiaoming-AMD",
+            "lhzhang333",
+            "lorri-rao",
+            "wenxie-amd",
+            "xiaobochen-amd"
+          ]
         }
       ]
     },
@@ -122,10 +124,10 @@
       "updatedAt": "2026-12-14T10:09:19Z",
       "additions": 2868,
       "deletions": 24,
-      "lane": "follow-up",
+      "lane": "in-progress",
       "reasons": [
         {
-          "code": "conflict"
+          "code": "draft"
         }
       ]
     },
@@ -140,7 +142,7 @@
       "draft": false,
       "ci": "failure",
       "createdAt": "2026-10-10T04:26:07Z",
-      "updatedAt": "2026-12-11T08:45:10Z",
+      "updatedAt": "2026-12-17T09:27:20Z",
       "additions": 179,
       "deletions": 7,
       "lane": "follow-up",
@@ -153,7 +155,7 @@
           "by": [
             "valar-cop"
           ],
-          "days": 5
+          "days": 0
         }
       ]
     },
@@ -181,7 +183,7 @@
           "by": [
             "ZLkanyo009"
           ],
-          "days": 5
+          "days": 6
         }
       ]
     },
@@ -196,17 +198,13 @@
       "draft": false,
       "ci": "pending",
       "createdAt": "2026-10-11T09:11:15Z",
-      "updatedAt": "2026-12-15T07:00:43Z",
-      "additions": 399,
-      "deletions": 2,
-      "lane": "follow-up",
+      "updatedAt": "2026-12-17T12:44:22Z",
+      "additions": 520,
+      "deletions": 5,
+      "lane": "in-progress",
       "reasons": [
         {
-          "code": "reply-needed",
-          "by": [
-            "junhaha666"
-          ],
-          "days": 1
+          "code": "ci-running"
         }
       ]
     },
@@ -240,18 +238,15 @@
       "role": "author",
       "importance": "high",
       "draft": false,
-      "ci": "failure",
+      "ci": "pending",
       "createdAt": "2026-12-07T23:58:49Z",
-      "updatedAt": "2026-12-08T06:51:07Z",
+      "updatedAt": "2026-12-17T09:26:54Z",
       "additions": 1,
       "deletions": 1,
-      "lane": "follow-up",
+      "lane": "in-progress",
       "reasons": [
         {
-          "code": "ci-failing"
-        },
-        {
-          "code": "conflict"
+          "code": "ci-running"
         }
       ]
     },
@@ -329,14 +324,16 @@
       "draft": false,
       "ci": "success",
       "createdAt": "2026-11-27T00:20:38Z",
-      "updatedAt": "2026-11-27T21:58:35Z",
+      "updatedAt": "2026-12-17T09:24:12Z",
       "additions": 413,
       "deletions": 0,
-      "lane": "follow-up",
+      "lane": "in-progress",
       "reasons": [
         {
-          "code": "stale",
-          "days": 19
+          "code": "waiting-review",
+          "by": [
+            "sjfeng1999"
+          ]
         }
       ]
     },
@@ -372,7 +369,7 @@
       "draft": false,
       "ci": "success",
       "createdAt": "2026-12-04T20:14:18Z",
-      "updatedAt": "2026-12-11T08:44:04Z",
+      "updatedAt": "2026-12-17T09:24:20Z",
       "additions": 58,
       "deletions": 1,
       "lane": "in-progress",
@@ -408,69 +405,6 @@
     },
     {
       "repo": "ROCm/FlyDSL",
-      "number": 1596,
-      "title": "Bump ROCm/rocm-security-gh/.github/workflows/security-baseline.yml from 1.0.8 to 1.0.9 in the rocm-security-gh group across 1 directory",
-      "url": "https://github.com/ROCm/FlyDSL/pull/1596",
-      "author": "dependabot",
-      "role": "reviewer",
-      "importance": "high",
-      "draft": false,
-      "ci": "success",
-      "createdAt": "2026-12-07T21:20:10Z",
-      "updatedAt": "2026-12-16T07:18:04Z",
-      "additions": 2,
-      "deletions": 2,
-      "lane": "review",
-      "reasons": [
-        {
-          "code": "review-requested"
-        }
-      ]
-    },
-    {
-      "repo": "ROCm/FlyDSL",
-      "number": 1600,
-      "title": "[DSL][LLT] Introduce a framework for low-level tuning in FlyDSL",
-      "url": "https://github.com/ROCm/FlyDSL/pull/1600",
-      "author": "Phil-amd",
-      "role": "reviewer",
-      "importance": "high",
-      "draft": false,
-      "ci": "success",
-      "createdAt": "2026-12-08T02:54:34Z",
-      "updatedAt": "2026-12-14T00:26:22Z",
-      "additions": 9529,
-      "deletions": 114,
-      "lane": "review",
-      "reasons": [
-        {
-          "code": "review-requested"
-        }
-      ]
-    },
-    {
-      "repo": "ROCm/FlyDSL",
-      "number": 1603,
-      "title": "[Kernel][Perf] Launch rmsnorm_autotuned through a cached compiled handle",
-      "url": "https://github.com/ROCm/FlyDSL/pull/1603",
-      "author": "menglcai-amd",
-      "role": "reviewer",
-      "importance": "high",
-      "draft": false,
-      "ci": "failure",
-      "createdAt": "2026-12-08T17:19:41Z",
-      "updatedAt": "2026-12-15T20:58:36Z",
-      "additions": 126,
-      "deletions": 7,
-      "lane": "review",
-      "reasons": [
-        {
-          "code": "review-requested"
-        }
-      ]
-    },
-    {
-      "repo": "ROCm/FlyDSL",
       "number": 1615,
       "title": "[Bugfix] Preserve full benchmark keys in the table parsed by CI",
       "url": "https://github.com/ROCm/FlyDSL/pull/1615",
@@ -480,13 +414,13 @@
       "draft": false,
       "ci": "success",
       "createdAt": "2026-12-13T17:13:24Z",
-      "updatedAt": "2026-12-13T17:13:26Z",
-      "additions": 52,
+      "updatedAt": "2026-12-17T15:19:58Z",
+      "additions": 53,
       "deletions": 5,
       "lane": "review",
       "reasons": [
         {
-          "code": "review-requested"
+          "code": "re-review"
         }
       ]
     },
@@ -508,7 +442,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 31
+          "days": 32
         }
       ]
     },
@@ -529,8 +463,11 @@
       "lane": "follow-up",
       "reasons": [
         {
+          "code": "conflict"
+        },
+        {
           "code": "stale",
-          "days": 27
+          "days": 28
         }
       ]
     },
@@ -574,7 +511,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 27
+          "days": 28
         }
       ]
     },
@@ -596,28 +533,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 28
-        }
-      ]
-    },
-    {
-      "repo": "sgl-project/sgl-amd-mono",
-      "number": 268,
-      "title": "[Feat] [MI355X] glm53_flash: Serve the block-FP8 checkpoint on the monokernel",
-      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/268",
-      "author": "Jacob0226",
-      "role": "reviewer",
-      "importance": "high",
-      "draft": false,
-      "ci": "success",
-      "createdAt": "2026-12-04T15:18:31Z",
-      "updatedAt": "2026-12-12T05:21:25Z",
-      "additions": 960,
-      "deletions": 197,
-      "lane": "review",
-      "reasons": [
-        {
-          "code": "re-review"
+          "days": 29
         }
       ]
     },
@@ -632,41 +548,13 @@
       "draft": false,
       "ci": "failure",
       "createdAt": "2026-12-07T23:25:15Z",
-      "updatedAt": "2026-12-16T10:24:47Z",
-      "additions": 41,
-      "deletions": 101,
+      "updatedAt": "2026-12-17T15:55:53Z",
+      "additions": 92,
+      "deletions": 103,
       "lane": "follow-up",
       "reasons": [
         {
           "code": "ci-failing"
-        },
-        {
-          "code": "reply-needed",
-          "by": [
-            "zx3xyy"
-          ],
-          "days": 0
-        }
-      ]
-    },
-    {
-      "repo": "sgl-project/sgl-amd-mono",
-      "number": 329,
-      "title": "[Feat] [MI355X] glm53_flash: Run the wide launch on the block-FP8 checkpoint",
-      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/329",
-      "author": "Raiden-Makoto",
-      "role": "reviewer",
-      "importance": "high",
-      "draft": false,
-      "ci": "failure",
-      "createdAt": "2026-12-11T22:37:11Z",
-      "updatedAt": "2026-12-16T00:07:56Z",
-      "additions": 6483,
-      "deletions": 326,
-      "lane": "review",
-      "reasons": [
-        {
-          "code": "review-requested"
         }
       ]
     },
@@ -733,7 +621,7 @@
         },
         {
           "code": "stale",
-          "days": 39
+          "days": 40
         }
       ]
     },
@@ -758,7 +646,7 @@
         },
         {
           "code": "stale",
-          "days": 35
+          "days": 36
         }
       ]
     }
