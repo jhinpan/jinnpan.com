@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-label="Five mathematical reductions that make GPU kernel formal verification tractable">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#68675F"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="438" rx="8" fill="#FFFAF0" stroke="#C7C0AD" stroke-width="2"/>
+  <rect x="18" y="16" width="924" height="38" rx="5" fill="#171714"/>
+  <text x="480" y="40" text-anchor="middle" fill="#F6F3EA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="14" font-weight="600">Why GPU Kernel Proofs Work: Five Reductions That Break State-Space Explosion</text>
+
+  <text x="134" y="76" text-anchor="middle" fill="#A24036" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">Source of Intractability</text>
+  <text x="478" y="76" text-anchor="middle" fill="#315D92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">Mathematical Reduction (How It Finishes)</text>
+  <text x="814" y="76" text-anchor="middle" fill="#126B68" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">Representative Tools</text>
+
+  <!-- Row 1 -->
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="20" y="88" width="228" height="58" rx="6" fill="#FDF2EE" stroke="#D4876F" stroke-width="1.3"/>
+    <text x="32" y="110" font-size="12.5" font-weight="700" fill="#7D2920">1. Thread Interleavings &amp; Async</text>
+    <text x="32" y="131" font-size="11" fill="#68675F">TMA, DMA, weak memory, mbarriers</text>
+
+    <line x1="248" y1="117" x2="280" y2="117" stroke="#68675F" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="284" y="88" width="388" height="58" rx="6" fill="#F0F5FA" stroke="#7A9EC4" stroke-width="1.3"/>
+    <text x="296" y="110" font-size="12.5" font-weight="700" fill="#1F4068">Confluence + Static-Count / Min-Cut HB Graph</text>
+    <text x="296" y="131" font-size="11" fill="#3A3934">DRF reduces weak memory to SC; no runtime phase enumeration</text>
+
+    <line x1="672" y1="117" x2="704" y2="117" stroke="#68675F" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="708" y="88" width="232" height="58" rx="6" fill="#EEF6F5" stroke="#6BA9A5" stroke-width="1.3"/>
+    <text x="720" y="110" font-size="11.5" font-weight="600" fill="#0E4F4D">Volta · TensorRace · TensorLean</text>
+    <text x="720" y="131" font-size="11" fill="#3A3934">SentryWard · Revolta · MegaVerify</text>
+  </g>
+
+  <!-- Row 2 -->
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="20" y="156" width="228" height="58" rx="6" fill="#FDF2EE" stroke="#D4876F" stroke-width="1.3"/>
+    <text x="32" y="178" font-size="12.5" font-weight="700" fill="#7D2920">2. Dynamic Shapes &amp; Deep Loops</text>
+    <text x="32" y="199" font-size="11" fill="#68675F">K = 8192, trillions of threads, tails</text>
+
+    <line x1="248" y1="185" x2="280" y2="185" stroke="#68675F" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="284" y="156" width="388" height="58" rx="6" fill="#F0F5FA" stroke="#7A9EC4" stroke-width="1.3"/>
+    <text x="296" y="178" font-size="12.5" font-weight="700" fill="#1F4068">Semiring Invariants / Structural Induction / Slices</text>
+    <text x="296" y="199" font-size="11" fill="#3A3934">Prove once on scf.for (3 ms check), or evaluate small concrete shapes</text>
+
+    <line x1="672" y1="185" x2="704" y2="185" stroke="#68675F" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="708" y="156" width="232" height="58" rx="6" fill="#EEF6F5" stroke="#6BA9A5" stroke-width="1.3"/>
+    <text x="720" y="178" font-size="11.5" font-weight="600" fill="#0E4F4D">KCert · TensorLean · Halide TV</text>
+    <text x="720" y="199" font-size="11" fill="#3A3934">Meta LKV · Faial</text>
+  </g>
+
+  <!-- Row 3 -->
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="20" y="224" width="228" height="58" rx="6" fill="#FDF2EE" stroke="#D4876F" stroke-width="1.3"/>
+    <text x="32" y="246" font-size="12.5" font-weight="700" fill="#7D2920">3. IEEE-754 Bit-Blasting</text>
+    <text x="32" y="267" font-size="11" fill="#68675F">Reordering, .approx ops, bit-packing</text>
+
+    <line x1="248" y1="253" x2="280" y2="253" stroke="#68675F" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="284" y="224" width="388" height="58" rx="6" fill="#F0F5FA" stroke="#7A9EC4" stroke-width="1.3"/>
+    <text x="296" y="246" font-size="12.5" font-weight="700" fill="#1F4068">Real Equiv + Rounding Bounds / Flocq / Finite Fields</text>
+    <text x="296" y="267" font-size="11" fill="#3A3934">Separate algebraic identity from error propagation or dual-field PIT</text>
+
+    <line x1="672" y1="253" x2="704" y2="253" stroke="#68675F" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="708" y="224" width="232" height="58" rx="6" fill="#EEF6F5" stroke="#6BA9A5" stroke-width="1.3"/>
+    <text x="720" y="246" font-size="11.5" font-weight="600" fill="#0E4F4D">KCert (Flocq) · TensorLean</text>
+    <text x="720" y="267" font-size="11" fill="#3A3934">Revolta · Mirage · VeriTile</text>
+  </g>
+
+  <!-- Row 4 -->
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="20" y="292" width="228" height="58" rx="6" fill="#FDF2EE" stroke="#D4876F" stroke-width="1.3"/>
+    <text x="32" y="314" font-size="12.5" font-weight="700" fill="#7D2920">4. Per-Kernel Spec Authoring Cost</text>
+    <text x="32" y="335" font-size="11" fill="#68675F">51–76% of TensorLean manual effort</text>
+
+    <line x1="248" y1="321" x2="280" y2="321" stroke="#68675F" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="284" y="292" width="388" height="58" rx="6" fill="#F0F5FA" stroke="#7A9EC4" stroke-width="1.3"/>
+    <text x="296" y="314" font-size="12.5" font-weight="700" fill="#1F4068">Zero-Spec Universal Invariants + Backward Slicing</text>
+    <text x="296" y="335" font-size="11" fill="#3A3934">Drop float math; verify addresses, masks, barriers, bank conflicts</text>
+
+    <line x1="672" y1="321" x2="704" y2="321" stroke="#68675F" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="708" y="292" width="232" height="58" rx="6" fill="#EEF6F5" stroke="#6BA9A5" stroke-width="1.3"/>
+    <text x="720" y="314" font-size="11.5" font-weight="600" fill="#0E4F4D">TileCert · Meta LKV · Pico</text>
+    <text x="720" y="335" font-size="11" fill="#3A3934">KernelArmor · rj_waitcheck</text>
+  </g>
+
+  <!-- Row 5 -->
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="20" y="360" width="228" height="58" rx="6" fill="#FDF2EE" stroke="#D4876F" stroke-width="1.3"/>
+    <text x="32" y="382" font-size="12.5" font-weight="700" fill="#7D2920">5. Vague Manuals &amp; Untrusted LLMs</text>
+    <text x="32" y="403" font-size="11" fill="#68675F">ISA grey areas; hallucinated proofs</text>
+
+    <line x1="248" y1="389" x2="280" y2="389" stroke="#68675F" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="284" y="360" width="388" height="58" rx="6" fill="#F0F5FA" stroke="#7A9EC4" stroke-width="1.3"/>
+    <text x="296" y="382" font-size="12.5" font-weight="700" fill="#1F4068">Core/Assumption Split + Silicon Counter Calibration</text>
+    <text x="296" y="403" font-size="11" fill="#3A3934">Agents propose, locked kernel checks; validate ISA on live counters</text>
+
+    <line x1="672" y1="389" x2="704" y2="389" stroke="#68675F" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="708" y="360" width="232" height="58" rx="6" fill="#EEF6F5" stroke="#6BA9A5" stroke-width="1.3"/>
+    <text x="720" y="382" font-size="11.5" font-weight="600" fill="#0E4F4D">TxVerify · TileCert (170/170)</text>
+    <text x="720" y="403" font-size="11" fill="#3A3934">LARK · KCert · MegaVerify</text>
+  </g>
+</svg>

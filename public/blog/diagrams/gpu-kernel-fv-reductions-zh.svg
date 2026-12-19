@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-label="GPU kernel 形式化证明打破组合爆炸的五个数学归约">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#68675F"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="438" rx="8" fill="#FFFAF0" stroke="#C7C0AD" stroke-width="2"/>
+  <rect x="18" y="16" width="924" height="38" rx="5" fill="#171714"/>
+  <text x="480" y="40" text-anchor="middle" fill="#F6F3EA" font-family="PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="14.5" font-weight="600">为什么 GPU Kernel 能被形式化证明： 用五个数学归约切开状态爆炸</text>
+
+  <!-- Column headers -->
+  <text x="134" y="76" text-anchor="middle" fill="#A24036" font-family="PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12.5" font-weight="700">不可判定 / 爆炸源头</text>
+  <text x="478" y="76" text-anchor="middle" fill="#315D92" font-family="PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12.5" font-weight="700">核心数学归约（为什么能算完）</text>
+  <text x="814" y="76" text-anchor="middle" fill="#126B68" font-family="PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12.5" font-weight="700">代表系统</text>
+
+  <!-- Row 1 -->
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif">
+    <rect x="20" y="88" width="228" height="58" rx="6" fill="#FDF2EE" stroke="#D4876F" stroke-width="1.3"/>
+    <text x="32" y="110" font-size="13" font-weight="700" fill="#7D2920">1. 千线程交错与弱内存</text>
+    <text x="32" y="131" font-size="11.5" fill="#68675F">异步 TMA / DMA 与 mbarrier 乱序</text>
+
+    <line x1="248" y1="117" x2="280" y2="117" stroke="#68675F" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="284" y="88" width="388" height="58" rx="6" fill="#F0F5FA" stroke="#7A9EC4" stroke-width="1.3"/>
+    <text x="296" y="110" font-size="13" font-weight="700" fill="#1F4068">单迹合流 + 静态计数 / 最小割 HB 图</text>
+    <text x="296" y="131" font-size="11.5" fill="#3A3934">无数据竞争 ⇒ 弱内存退回顺序一致； 不枚举运行态相位</text>
+
+    <line x1="672" y1="117" x2="704" y2="117" stroke="#68675F" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="708" y="88" width="232" height="58" rx="6" fill="#EEF6F5" stroke="#6BA9A5" stroke-width="1.3"/>
+    <text x="720" y="110" font-size="12" font-weight="600" fill="#0E4F4D">Volta · TensorRace · TensorLean</text>
+    <text x="720" y="131" font-size="11.5" fill="#3A3934">SentryWard · Revolta · MegaVerify</text>
+  </g>
+
+  <!-- Row 2 -->
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif">
+    <rect x="20" y="156" width="228" height="58" rx="6" fill="#FDF2EE" stroke="#D4876F" stroke-width="1.3"/>
+    <text x="32" y="178" font-size="13" font-weight="700" fill="#7D2920">2. 动态形状与大循环展开</text>
+    <text x="32" y="199" font-size="11.5" fill="#68675F">K = 8192、 数万亿线程、 非对齐 tail</text>
+
+    <line x1="248" y1="185" x2="280" y2="185" stroke="#68675F" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="284" y="156" width="388" height="58" rx="6" fill="#F0F5FA" stroke="#7A9EC4" stroke-width="1.3"/>
+    <text x="296" y="178" font-size="13" font-weight="700" fill="#1F4068">半环闭式不变量 / 结构归纳 / 代表小例求值</text>
+    <text x="296" y="199" font-size="11.5" fill="#3A3934">在 scf.for 上一次证任意规模（3 ms）， 或小 shape 切片</text>
+
+    <line x1="672" y1="185" x2="704" y2="185" stroke="#68675F" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="708" y="156" width="232" height="58" rx="6" fill="#EEF6F5" stroke="#6BA9A5" stroke-width="1.3"/>
+    <text x="720" y="178" font-size="12" font-weight="600" fill="#0E4F4D">KCert · TensorLean · Halide TV</text>
+    <text x="720" y="199" font-size="11.5" fill="#3A3934">Meta LKV · Faial</text>
+  </g>
+
+  <!-- Row 3 -->
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif">
+    <rect x="20" y="224" width="228" height="58" rx="6" fill="#FDF2EE" stroke="#D4876F" stroke-width="1.3"/>
+    <text x="32" y="246" font-size="13" font-weight="700" fill="#7D2920">3. IEEE-754 浮点位爆破</text>
+    <text x="32" y="267" font-size="11.5" fill="#68675F">重排不逐位相同、 .approx、 量化解包</text>
+
+    <line x1="248" y1="253" x2="280" y2="253" stroke="#68675F" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="284" y="224" width="388" height="58" rx="6" fill="#F0F5FA" stroke="#7A9EC4" stroke-width="1.3"/>
+    <text x="296" y="246" font-size="13" font-weight="700" fill="#1F4068">实数等价与舍入界拆解 / Flocq / 有限域 PIT</text>
+    <text x="296" y="267" font-size="11.5" fill="#3A3934">代数规范化先证数学等价， 再独立传播误差界或双域抽检</text>
+
+    <line x1="672" y1="253" x2="704" y2="253" stroke="#68675F" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="708" y="224" width="232" height="58" rx="6" fill="#EEF6F5" stroke="#6BA9A5" stroke-width="1.3"/>
+    <text x="720" y="246" font-size="12" font-weight="600" fill="#0E4F4D">KCert (Flocq) · TensorLean</text>
+    <text x="720" y="267" font-size="11.5" fill="#3A3934">Revolta · Mirage · VeriTile</text>
+  </g>
+
+  <!-- Row 4 -->
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif">
+    <rect x="20" y="292" width="228" height="58" rx="6" fill="#FDF2EE" stroke="#D4876F" stroke-width="1.3"/>
+    <text x="32" y="314" font-size="13" font-weight="700" fill="#7D2920">4. 手写数学规范成本太高</text>
+    <text x="32" y="335" font-size="11.5" fill="#68675F">TensorLean 51%–76% 人工花在布局规范</text>
+
+    <line x1="248" y1="321" x2="280" y2="321" stroke="#68675F" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="284" y="292" width="388" height="58" rx="6" fill="#F0F5FA" stroke="#7A9EC4" stroke-width="1.3"/>
+    <text x="296" y="314" font-size="13" font-weight="700" fill="#1F4068">零规范 (Zero-Spec) 通用属性 + 后向切片</text>
+    <text x="296" y="335" font-size="11.5" fill="#3A3934">扔掉浮点计算流， 只查地址、 mask、 barrier、 bank conflict</text>
+
+    <line x1="672" y1="321" x2="704" y2="321" stroke="#68675F" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="708" y="292" width="232" height="58" rx="6" fill="#EEF6F5" stroke="#6BA9A5" stroke-width="1.3"/>
+    <text x="720" y="314" font-size="12" font-weight="600" fill="#0E4F4D">TileCert · Meta LKV · Pico</text>
+    <text x="720" y="335" font-size="11.5" fill="#3A3934">KernelArmor · rj_waitcheck</text>
+  </g>
+
+  <!-- Row 5 -->
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif">
+    <rect x="20" y="360" width="228" height="58" rx="6" fill="#FDF2EE" stroke="#D4876F" stroke-width="1.3"/>
+    <text x="32" y="382" font-size="13" font-weight="700" fill="#7D2920">5. 手册模糊与 LLM 不可信</text>
+    <text x="32" y="403" font-size="11.5" fill="#68675F">ISA 存在灰区； Agent 可能编造证明</text>
+
+    <line x1="248" y1="389" x2="280" y2="389" stroke="#68675F" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="284" y="360" width="388" height="58" rx="6" fill="#F0F5FA" stroke="#7A9EC4" stroke-width="1.3"/>
+    <text x="296" y="382" font-size="13" font-weight="700" fill="#1F4068">Core/Assumption 拆分 + 硬件计数器校准</text>
+    <text x="296" y="403" font-size="11.5" fill="#3A3934">Agent 只提议、 内核锁定校验； 用真卡计数器核对模型</text>
+
+    <line x1="672" y1="389" x2="704" y2="389" stroke="#68675F" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+    <rect x="708" y="360" width="232" height="58" rx="6" fill="#EEF6F5" stroke="#6BA9A5" stroke-width="1.3"/>
+    <text x="720" y="382" font-size="12" font-weight="600" fill="#0E4F4D">TxVerify · TileCert (170/170)</text>
+    <text x="720" y="403" font-size="11.5" fill="#3A3934">LARK · KCert · MegaVerify</text>
+  </g>
+</svg>
