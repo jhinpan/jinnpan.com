@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T20:27:49.097Z",
+  "generatedAt": "2026-12-19T19:44:05.762Z",
   "login": "jhinpan",
   "staleDays": {
     "ready": 14,
@@ -90,7 +90,7 @@
       "role": "author",
       "importance": "medium",
       "draft": false,
-      "ci": "pending",
+      "ci": "success",
       "createdAt": "2026-12-04T07:12:32Z",
       "updatedAt": "2026-12-17T12:43:56Z",
       "additions": 2945,
@@ -98,7 +98,15 @@
       "lane": "in-progress",
       "reasons": [
         {
-          "code": "ci-running"
+          "code": "waiting-review",
+          "by": [
+            "RuibinCheung",
+            "Xiaoming-AMD",
+            "lhzhang333",
+            "lorri-rao",
+            "wenxie-amd",
+            "xiaobochen-amd"
+          ]
         }
       ]
     },
@@ -147,7 +155,7 @@
           "by": [
             "valar-cop"
           ],
-          "days": 1
+          "days": 2
         }
       ]
     },
@@ -175,7 +183,7 @@
           "by": [
             "ZLkanyo009"
           ],
-          "days": 7
+          "days": 8
         }
       ]
     },
@@ -438,6 +446,101 @@
       ]
     },
     {
+      "repo": "ROCm/FlyDSL",
+      "number": 1632,
+      "title": "[Kernel][Bugfix] Use K_SWZ_ROWMASK for FlashAttention K LDS DMA swizzle",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1632",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "failure",
+      "createdAt": "2026-12-19T10:32:03Z",
+      "updatedAt": "2026-12-19T10:35:59Z",
+      "additions": 36,
+      "deletions": 1,
+      "lane": "follow-up",
+      "reasons": [
+        {
+          "code": "ci-failing"
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1633,
+      "title": "[Kernel][Bugfix] Lower block_m=256 FlashAttention K/V row guards to scf.if",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1633",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "failure",
+      "createdAt": "2026-12-19T10:32:08Z",
+      "updatedAt": "2026-12-19T10:35:31Z",
+      "additions": 109,
+      "deletions": 7,
+      "lane": "follow-up",
+      "reasons": [
+        {
+          "code": "ci-failing"
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1634,
+      "title": "[DSL][Bugfix] Use arith and vector bitcasts for narrow-float experimental.inst operands",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1634",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2026-12-19T10:32:13Z",
+      "updatedAt": "2026-12-19T10:36:03Z",
+      "additions": 108,
+      "deletions": 7,
+      "lane": "in-progress",
+      "reasons": [
+        {
+          "code": "waiting-review",
+          "by": [
+            "coderfeli",
+            "sjfeng1999",
+            "xudoyuan"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1635,
+      "title": "[Bugfix] Load CompiledArtifact GPU module per active device",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1635",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2026-12-19T15:00:46Z",
+      "updatedAt": "2026-12-19T15:04:59Z",
+      "additions": 201,
+      "deletions": 22,
+      "lane": "in-progress",
+      "reasons": [
+        {
+          "code": "waiting-review",
+          "by": [
+            "coderfeli",
+            "jli-melchior",
+            "sjfeng1999",
+            "xudoyuan"
+          ]
+        }
+      ]
+    },
+    {
       "repo": "sgl-project/sgl-amd-mono",
       "number": 136,
       "title": "[Feat] glm53: Enable monokernels for MoRI PD decode",
@@ -454,11 +557,8 @@
       "lane": "follow-up",
       "reasons": [
         {
-          "code": "conflict"
-        },
-        {
           "code": "stale",
-          "days": 33
+          "days": 34
         }
       ]
     },
@@ -483,7 +583,7 @@
         },
         {
           "code": "stale",
-          "days": 29
+          "days": 30
         }
       ]
     },
@@ -505,7 +605,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 30
+          "days": 31
         }
       ]
     },
@@ -525,9 +625,6 @@
       "deletions": 185,
       "lane": "follow-up",
       "reasons": [
-        {
-          "code": "conflict"
-        },
         {
           "code": "stale",
           "days": 29
@@ -552,7 +649,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 30
+          "days": 31
         }
       ]
     },
@@ -664,7 +761,7 @@
         },
         {
           "code": "stale",
-          "days": 41
+          "days": 42
         }
       ]
     },
@@ -689,7 +786,7 @@
         },
         {
           "code": "stale",
-          "days": 37
+          "days": 38
         }
       ]
     }
