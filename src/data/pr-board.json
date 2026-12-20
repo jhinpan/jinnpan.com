@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T19:44:05.762Z",
+  "generatedAt": "2026-12-20T19:56:40.377Z",
   "login": "jhinpan",
   "staleDays": {
     "ready": 14,
@@ -155,7 +155,7 @@
           "by": [
             "valar-cop"
           ],
-          "days": 2
+          "days": 3
         }
       ]
     },
@@ -183,7 +183,7 @@
           "by": [
             "ZLkanyo009"
           ],
-          "days": 8
+          "days": 9
         }
       ]
     },
@@ -541,6 +541,84 @@
       ]
     },
     {
+      "repo": "ROCm/FlyDSL",
+      "number": 1640,
+      "title": "[ROCDL][Bugfix] Harden ScheduleRegion against competing ops, broken VALU walls, and single-statement force loops",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1640",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2026-12-20T11:41:22Z",
+      "updatedAt": "2026-12-20T11:44:10Z",
+      "additions": 681,
+      "deletions": 43,
+      "lane": "in-progress",
+      "reasons": [
+        {
+          "code": "waiting-review",
+          "by": [
+            "coderfeli",
+            "sjfeng1999",
+            "xudoyuan"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1641,
+      "title": "[ROCDL][Bugfix] Guard experimental.inst wrappers against mismatched compile target arch",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1641",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2026-12-20T11:41:24Z",
+      "updatedAt": "2026-12-20T11:45:20Z",
+      "additions": 234,
+      "deletions": 1,
+      "lane": "in-progress",
+      "reasons": [
+        {
+          "code": "waiting-review",
+          "by": [
+            "coderfeli",
+            "sjfeng1999",
+            "xudoyuan"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1642,
+      "title": "[ROCDL] Add transcendental and V_CVT_PK_BF16_F32 wrappers to experimental.inst with full ISA codegen tests",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1642",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2026-12-20T11:41:26Z",
+      "updatedAt": "2026-12-20T11:44:23Z",
+      "additions": 357,
+      "deletions": 2,
+      "lane": "in-progress",
+      "reasons": [
+        {
+          "code": "waiting-review",
+          "by": [
+            "coderfeli",
+            "sjfeng1999",
+            "xudoyuan"
+          ]
+        }
+      ]
+    },
+    {
       "repo": "sgl-project/sgl-amd-mono",
       "number": 136,
       "title": "[Feat] glm53: Enable monokernels for MoRI PD decode",
@@ -557,8 +635,11 @@
       "lane": "follow-up",
       "reasons": [
         {
+          "code": "conflict"
+        },
+        {
           "code": "stale",
-          "days": 34
+          "days": 35
         }
       ]
     },
@@ -583,7 +664,7 @@
         },
         {
           "code": "stale",
-          "days": 30
+          "days": 31
         }
       ]
     },
@@ -605,7 +686,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 31
+          "days": 32
         }
       ]
     },
@@ -626,8 +707,11 @@
       "lane": "follow-up",
       "reasons": [
         {
+          "code": "conflict"
+        },
+        {
           "code": "stale",
-          "days": 29
+          "days": 31
         }
       ]
     },
@@ -649,7 +733,28 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 31
+          "days": 32
+        }
+      ]
+    },
+    {
+      "repo": "sgl-project/sgl-amd-mono",
+      "number": 268,
+      "title": "[Feat] [MI355X] glm53_flash: Serve the block-FP8 checkpoint on the monokernel",
+      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/268",
+      "author": "Jacob0226",
+      "role": "reviewer",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2026-12-04T15:18:31Z",
+      "updatedAt": "2026-12-20T12:26:21Z",
+      "additions": 960,
+      "deletions": 197,
+      "lane": "review",
+      "reasons": [
+        {
+          "code": "review-requested"
         }
       ]
     },
@@ -761,7 +866,7 @@
         },
         {
           "code": "stale",
-          "days": 42
+          "days": 43
         }
       ]
     },
@@ -786,7 +891,7 @@
         },
         {
           "code": "stale",
-          "days": 38
+          "days": 39
         }
       ]
     }
