@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formal verification for GPU kernels: why the proofs finish, how they speed up code, and what fits FlyDSL on MI355X</title>
+<meta name="description" content="A first-principles map of 2025–2026 GPU kernel formal verification: five reductions that make proofs finish, five ways NVIDIA-side tools turn proofs into speedups, and a four-layer verification plan for FlyDSL on MI355X (gfx950) grounded in FlyDSL's real bug history.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Ubuntu+Sans+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Theorem and counterexample: chalk paper, indigo ink, viridian proof, raspberry counterexample, ochre assumption */
+  --paper: #f2f1eb;
+  --paper-2: #e9e7df;
+  --paper-3: #dedbd0;
+  --card: #fbfaf5;
+  --ink: #17192b;
+  --ink-2: #34374f;
+  --ink-3: #5f6278;
+  --ink-4: #9295a6;
+  --rule: #d0cdc1;
+  --rule-2: #b2ae9f;
+  --dot: rgba(23, 25, 43, 0.11);
+
+  --proof: #1d6b57;
+  --proof-soft: #dcebe4;
+  --cex: #b3124e;
+  --cex-soft: #f6dee7;
+  --assume: #a2670f;
+  --assume-soft: #f4e7cf;
+  --link: #2b3a94;
+  --link-soft: #e2e5f3;
+
+  --display: 'Gloock', 'Noto Serif SC', Georgia, serif;
+  --serif: 'STIX Two Text', 'Noto Serif SC', Georgia, serif;
+  --mono: 'Ubuntu Sans Mono', 'Noto Sans SC', ui-monospace, Menlo, Consolas, monospace;
+
+  --max-content: 720px;
+  --rail-w: 224px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  padding-left: var(--rail-w);
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { color: var(--cex); }
+code {
+  font-family: var(--mono);
+  font-size: 0.8em;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 0 4px;
+  overflow-wrap: anywhere;
+}
+a code { color: var(--link); }
+strong { font-weight: 700; }
+em { font-style: italic; }
+.sc { font-variant: small-caps; letter-spacing: 0.04em; }
+.math { white-space: nowrap; }
+sub, sup { line-height: 0; }
+
+/* ============ LANGUAGE TOGGLE ============ */
+body[data-lang="en"] [lang="zh"]:not(html) { display: none !important; }
+body[data-lang="zh"] [lang="en"]:not(html) { display: none !important; }
+.lang-toggle {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 300;
+  display: flex;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  border: 1px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: 2px;
+  background: var(--card);
+}
+.lang-toggle button {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--ink);
+  color: var(--ink-2);
+  padding: 6px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+}
+.lang-toggle button:last-child { border-right: none; }
+.lang-toggle button:hover { color: var(--proof); }
+body[data-lang="en"] .lang-toggle button[data-set="en"],
+body[data-lang="zh"] .lang-toggle button[data-set="zh"] {
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+}
+
+/* ============ NAV RAIL ============ */
+.rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--rail-w);
+  height: 100vh;
+  overflow-y: auto;
+  padding: 26px 18px 40px;
+  background: var(--ink);
+  color: #e9e7df;
+  z-index: 5;
+}
+.rail .rail-home {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #b9bbcc;
+  text-decoration: none;
+  margin-bottom: 26px;
+}
+.rail .rail-home:hover { color: #8fd3bd; }
+.rail .brand {
+  font-family: var(--display);
+  font-size: 23px;
+  line-height: 1.12;
+  margin-bottom: 10px;
+  color: #f2f1eb;
+}
+.rail .brand .ts { color: #8fd3bd; }
+.rail .ref {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: #9ea1b5;
+  margin-bottom: 22px;
+  text-transform: uppercase;
+}
+.rail ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  counter-reset: sec -1;
+}
+.rail li {
+  counter-increment: sec;
+  margin: 0 0 4px;
+}
+.rail li a {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  font-family: var(--serif);
+  font-size: 14px;
+  line-height: 1.35;
+  color: #d9d8d0;
+  text-decoration: none;
+  padding: 3px 0;
+}
+.rail li a::before {
+  content: counter(sec, decimal-leading-zero);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: #7f8399;
+  padding-top: 2px;
+}
+.rail li a:hover { color: #8fd3bd; }
+.rail .divider { height: 1px; background: #3a3d57; margin: 12px 0; }
+
+/* ============ MASTHEAD ============ */
+.masthead {
+  position: relative;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 70px 40px 38px;
+  border-bottom: 1px solid var(--ink);
+}
+.kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 18px;
+}
+.kicker .tomb { width: 9px; height: 9px; background: var(--proof); display: inline-block; }
+.kicker .chip { border: 1px solid var(--rule-2); padding: 1px 7px; background: var(--card); }
+.masthead h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 60px;
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  margin: 0 0 22px;
+  max-width: 720px;
+}
+.masthead h1 .ts { color: var(--proof); }
+.masthead .subtitle {
+  font-size: 20px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  max-width: 700px;
+  margin: 0 0 30px;
+}
+.obligation {
+  position: absolute;
+  top: 76px;
+  right: 40px;
+  width: 238px;
+  background: var(--card);
+  border: 1px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: 3px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.obligation .hd {
+  border-bottom: 1px solid var(--ink);
+  padding: 5px 10px;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  background: var(--paper-2);
+}
+.obligation .bd { padding: 9px 11px 10px; }
+.obligation .goal { color: var(--proof); font-weight: 600; }
+.obligation .hyp { color: var(--assume); }
+.obligation .cx { color: var(--cex); }
+.masthead .meta {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border-top: 1px solid var(--rule-2);
+  border-left: 1px solid var(--rule-2);
+}
+.masthead .meta .item {
+  border-right: 1px solid var(--rule-2);
+  border-bottom: 1px solid var(--rule-2);
+  padding: 10px 12px;
+  background: rgba(251, 250, 245, 0.75);
+}
+.masthead .meta .label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 4px;
+}
+.masthead .meta .value {
+  font-family: var(--display);
+  font-size: 28px;
+  line-height: 1.1;
+}
+.masthead .meta .value .unit {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-3);
+  margin-left: 6px;
+}
+
+/* ============ ARTICLE ============ */
+.shell { max-width: 1000px; margin: 0 auto; padding: 0 40px 80px; }
+.article { max-width: var(--max-content); margin: 0 auto; }
+section { padding-top: 36px; }
+h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 36px;
+  line-height: 1.12;
+  margin: 26px 0 16px;
+}
+h2 .num {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--proof);
+  margin-bottom: 9px;
+}
+h3 {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 21px;
+  line-height: 1.3;
+  margin: 30px 0 10px;
+}
+h3 .thm {
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--proof);
+  margin-right: 8px;
+}
+p { margin: 0 0 15px; }
+.dropcap::first-letter {
+  font-family: var(--display);
+  float: left;
+  font-size: 64px;
+  line-height: 0.85;
+  padding: 6px 10px 0 0;
+  color: var(--proof);
+}
+ul.tight, ol.tight { padding-left: 22px; margin: 0 0 16px; }
+ul.tight li, ol.tight li { margin: 0 0 9px; }
+.qed { font-family: var(--mono); color: var(--proof); margin-left: 4px; }
+.section-end { text-align: right; color: var(--ink-3); font-size: 18px; margin-top: 4px; }
+
+/* labelled paragraphs inside a reduction */
+.reduction {
+  margin: 26px 0 30px;
+  padding: 2px 0 4px 18px;
+  border-left: 2px solid var(--ink);
+}
+.reduction h3 { margin-top: 6px; }
+.lab {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  margin-right: 6px;
+  border: 1px solid currentColor;
+  vertical-align: 1px;
+}
+.lab.prob { color: var(--cex); }
+.lab.mech { color: var(--proof); }
+.lab.price { color: var(--assume); }
+.lab.why { color: var(--link); }
+
+/* callouts: lemma, counterexample, assumption, note */
+.callout {
+  margin: 24px 0;
+  padding: 14px 18px 4px;
+  background: var(--card);
+  border: 1px solid var(--ink);
+  border-left: 6px solid var(--proof);
+}
+.callout.cex { border-left-color: var(--cex); }
+.callout.assume { border-left-color: var(--assume); }
+.callout.note { border-left-color: var(--link); }
+.callout .ctag {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--proof);
+  margin-bottom: 6px;
+}
+.callout.cex .ctag { color: var(--cex); }
+.callout.assume .ctag { color: var(--assume); }
+.callout.note .ctag { color: var(--link); }
+
+/* evidence cards */
+.evidence-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0 22px; }
+.ev {
+  background: var(--card);
+  border: 1px solid var(--rule-2);
+  border-top: 3px solid var(--cex);
+  padding: 12px 14px 6px;
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+.ev .big {
+  font-family: var(--display);
+  font-size: 30px;
+  line-height: 1;
+  color: var(--cex);
+  margin-bottom: 4px;
+}
+.ev .big small { font-family: var(--mono); font-size: 11px; color: var(--ink-3); margin-left: 6px; }
+.ev h4 { font-family: var(--serif); font-size: 16px; margin: 4px 0 6px; }
+.ev p { margin: 0 0 8px; }
+
+/* ============ PLATES ============ */
+.plate {
+  margin: 36px 0;
+  background: var(--card);
+  border: 1px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: 3px;
+}
+.plate.wide {
+  width: min(980px, calc(100vw - var(--rail-w) - 70px));
+  max-width: none;
+  margin-left: 50%;
+  transform: translateX(-50%);
+}
+.plate-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  border-bottom: 1px solid var(--ink);
+  padding: 7px 12px;
+  background: var(--paper-2);
+}
+.plate-meta .pn { color: var(--proof); font-weight: 700; }
+.plate svg { display: block; width: 100%; height: auto; }
+.plate .caption {
+  font-style: italic;
+  font-size: 15px;
+  color: var(--ink-2);
+  border-top: 1px solid var(--rule);
+  padding: 9px 14px 11px;
+  margin: 0;
+}
+svg text { font-family: var(--serif); fill: var(--ink); }
+svg .t { font-size: 14.5px; font-weight: 600; }
+svg .ts { font-size: 13px; fill: var(--ink-3); }
+svg .tb { font-size: 13px; fill: var(--ink-2); }
+svg .tm { font-family: var(--mono); font-size: 12px; fill: var(--ink-3); }
+svg .tmk { font-family: var(--mono); font-size: 12px; fill: var(--ink); font-weight: 600; }
+svg .th { font-size: 16px; font-weight: 700; }
+svg .tl { font-family: var(--mono); font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; fill: var(--proof); }
+svg .tp { fill: var(--proof); }
+svg .tc { fill: var(--cex); }
+svg .ta { fill: var(--assume); }
+svg .tk { fill: var(--link); }
+svg .tw { fill: #f2f1eb; }
+svg .box { fill: #fffefa; stroke: var(--ink); stroke-width: 1.2; }
+svg .box-p { fill: var(--proof-soft); stroke: var(--proof); stroke-width: 1.4; }
+svg .box-c { fill: var(--cex-soft); stroke: var(--cex); stroke-width: 1.4; }
+svg .box-a { fill: var(--assume-soft); stroke: var(--assume); stroke-width: 1.4; }
+svg .box-l { fill: var(--link-soft); stroke: var(--link); stroke-width: 1.4; }
+svg .box-ink { fill: var(--ink); }
+svg .cell { fill: #fffefa; stroke: var(--rule); stroke-width: 1; }
+svg .cell-p { fill: var(--proof-soft); stroke: #b9d6ca; stroke-width: 1; }
+svg .cell-c { fill: var(--cex-soft); stroke: #e5b3c6; stroke-width: 1; }
+svg .band { fill: var(--assume-soft); opacity: 0.85; }
+svg .edge { stroke: var(--ink); stroke-width: 1.4; fill: none; }
+svg .edge-p { stroke: var(--proof); stroke-width: 1.8; fill: none; }
+svg .edge-c { stroke: var(--cex); stroke-width: 1.8; fill: none; }
+svg .edge-l { stroke: var(--link); stroke-width: 1.6; fill: none; }
+svg .edge-d { stroke: var(--ink-3); stroke-width: 1.2; stroke-dasharray: 4 3; fill: none; }
+svg .rule { stroke: var(--rule-2); stroke-width: 1; }
+svg .dot-test { fill: var(--ink); }
+svg .dot-p { fill: var(--proof); }
+svg .dot-c { fill: var(--cex); }
+
+/* ============ TABLES ============ */
+.table-wrap { overflow-x: auto; margin: 14px 0 22px; }
+.table-wrap.wide {
+  width: min(980px, calc(100vw - var(--rail-w) - 70px));
+  margin-left: 50%;
+  transform: translateX(-50%);
+}
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.5; background: rgba(251, 250, 245, 0.8); }
+th, td { border-bottom: 1px solid var(--rule); padding: 8px 9px; vertical-align: top; text-align: left; }
+th {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  border-bottom: 1.5px solid var(--ink);
+  border-top: 1.5px solid var(--ink);
+  background: var(--paper-2);
+}
+td.k { font-weight: 700; }
+td.n { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.tag {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+.tag.l0 { color: var(--link); }
+.tag.l1 { color: var(--proof); }
+.tag.l2 { color: var(--cex); }
+.tag.l3 { color: var(--assume); }
+.filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; font-family: var(--mono); font-size: 12px; }
+.filter button {
+  appearance: none;
+  border: 1px solid var(--ink);
+  background: var(--card);
+  color: var(--ink-2);
+  padding: 4px 11px;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: 0.05em;
+}
+.filter button:hover { color: var(--proof); }
+.filter button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+table.bugs[data-filter="l0"] tbody tr:not([data-layer="l0"]) { display: none; }
+table.bugs[data-filter="l1"] tbody tr:not([data-layer="l1"]) { display: none; }
+table.bugs[data-filter="l2"] tbody tr:not([data-layer="l2"]) { display: none; }
+table.bugs[data-filter="l3"] tbody tr:not([data-layer="l3"]) { display: none; }
+.share { display: flex; align-items: center; gap: 8px; }
+.share .bar { height: 9px; background: var(--cex); display: inline-block; }
+.share .bar.l0 { background: var(--link); }
+.share .bar.l1 { background: var(--proof); }
+.share .bar.l3 { background: var(--assume); }
+.share .v { font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
+
+/* layer cards */
+.layer {
+  margin: 22px 0;
+  background: var(--card);
+  border: 1px solid var(--ink);
+}
+.layer .lh {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--ink);
+  background: var(--paper-2);
+}
+.layer .lh .tag { font-size: 12px; }
+.layer .lh h3 { margin: 0; font-size: 18.5px; }
+.layer .lb { padding: 12px 16px 4px; font-size: 16px; }
+.layer .lb p { margin: 0 0 11px; }
+
+/* phase timeline */
+.phases { position: relative; margin: 20px 0 26px; padding-left: 26px; }
+.phases::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 2px; background: var(--ink); }
+.phase { position: relative; margin: 0 0 22px; }
+.phase::before {
+  content: "";
+  position: absolute;
+  left: -25px;
+  top: 6px;
+  width: 14px;
+  height: 14px;
+  background: var(--card);
+  border: 2px solid var(--ink);
+}
+.phase:last-child::before { background: var(--proof); border-color: var(--proof); }
+.phase .when { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+.phase h4 { font-family: var(--serif); font-size: 19px; margin: 2px 0 6px; }
+.phase p { margin: 0 0 8px; font-size: 16px; }
+.gate {
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.55;
+  background: var(--proof-soft);
+  border-left: 3px solid var(--proof);
+  padding: 7px 11px;
+  color: var(--ink);
+}
+.gate b { color: var(--proof); letter-spacing: 0.08em; }
+
+/* ============ REFERENCES / COLOPHON ============ */
+.refs { padding-left: 20px; font-size: 15px; }
+.refs li { margin: 0 0 7px; }
+.refs-h { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin: 18px 0 6px; }
+.colophon {
+  max-width: 1000px;
+  margin: 40px auto 0;
+  padding: 26px 40px 60px;
+  border-top: 1px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+.colophon .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.colophon .k { text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-4); margin-bottom: 4px; }
+
+@media (min-width: 1181px) {
+  .masthead h1, .masthead .kicker { max-width: calc(100% - 280px); }
+}
+@media (max-width: 1180px) {
+  .obligation { display: none; }
+}
+@media (max-width: 900px) {
+  body { padding-left: 0; font-size: 16px; }
+  .rail { position: relative; width: 100%; height: auto; }
+  .rail ol { display: none; }
+  .masthead { padding: 56px 20px 30px; }
+  .masthead h1 { font-size: 42px; }
+  .masthead .meta { grid-template-columns: repeat(2, 1fr); }
+  .shell { padding: 0 18px 60px; }
+  .plate.wide, .table-wrap.wide { width: 100%; margin-left: 0; transform: none; }
+  .evidence-grid { grid-template-columns: 1fr; }
+  .colophon .grid { grid-template-columns: 1fr 1fr; }
+  .lang-toggle { top: 10px; right: 10px; font-size: 10.5px; }
+}
+</style>
+</head>
+<body data-lang="en">
+
+<!-- shared SVG markers; kept outside any [lang] block so they never get display:none -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="ar-ink" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#17192b"/></marker>
+    <marker id="ar-p" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#1d6b57"/></marker>
+    <marker id="ar-c" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#b3124e"/></marker>
+    <marker id="ar-l" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#2b3a94"/></marker>
+    <marker id="ar-g" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#5f6278"/></marker>
+  </defs>
+</svg>
+
+<!-- ============ LANGUAGE TOGGLE ============ -->
+<div class="lang-toggle" role="group" aria-label="Language">
+  <button type="button" data-set="en" aria-label="English">EN</button>
+  <button type="button" data-set="zh" aria-label="中文">中文</button>
+</div>
+
+<!-- ============ NAV RAIL ============ -->
+<nav class="rail">
+  <a class="rail-home" href="/sources/"><span lang="en">← The Library</span><span lang="zh">← 文库</span></a>
+  <div class="brand"><span class="ts">⊢</span> Proofs for<br>GPU kernels</div>
+  <div class="ref"><span lang="en">Survey &amp; design</span><span lang="zh">综述与设计</span> · gfx950 · 2026.12</div>
+  <ol>
+    <li><a href="#prologue"><span lang="en">Prologue</span><span lang="zh">序言</span></a></li>
+    <li><a href="#testing"><span lang="en">Where tests stop</span><span lang="zh">测试的天花板</span></a></li>
+    <li><a href="#reductions"><span lang="en">Five reductions</span><span lang="zh">五个归约</span></a></li>
+    <li><a href="#paradigms"><span lang="en">Paradigm map</span><span lang="zh">五类路线</span></a></li>
+    <li><a href="#speedups"><span lang="en">Proofs into speedups</span><span lang="zh">证明变成加速</span></a></li>
+    <div class="divider"></div>
+    <li><a href="#mi355x"><span lang="en">What MI355X changes</span><span lang="zh">MI355X 的不同</span></a></li>
+    <li><a href="#bugs"><span lang="en">FlyDSL bug history</span><span lang="zh">FlyDSL bug 史</span></a></li>
+    <li><a href="#layers"><span lang="en">Four layers</span><span lang="zh">四层架构</span></a></li>
+    <li><a href="#roi"><span lang="en">ROI and traps</span><span lang="zh">投入产出与陷阱</span></a></li>
+    <li><a href="#plan"><span lang="en">Iteration plan</span><span lang="zh">迭代计划</span></a></li>
+    <div class="divider"></div>
+    <li><a href="#limits"><span lang="en">Limits of evidence</span><span lang="zh">证据边界</span></a></li>
+    <li><a href="#epilogue"><span lang="en">Epilogue</span><span lang="zh">尾声</span></a></li>
+    <li><a href="#references"><span lang="en">References</span><span lang="zh">参考资料</span></a></li>
+  </ol>
+</nav>
+
+<!-- ============ MASTHEAD ============ -->
+<header class="masthead">
+  <div class="obligation" aria-hidden="true">
+    <div class="hd">proof obligation</div>
+    <div class="bd">
+      <div class="hyp">h : assumptions</div>
+      <div class="goal">⊢ ∀ input, ∀ schedule,</div>
+      <div class="goal">&nbsp;&nbsp;kernel ≡ spec</div>
+      <div style="margin-top:6px">-- or</div>
+      <div class="cx">✕ counterexample @ line</div>
+    </div>
+  </div>
+  <div class="kicker">
+    <span lang="en">Blog · Survey &amp; design</span><span lang="zh">博客 · 综述与设计</span>
+    <span class="tomb"></span>
+    <span>2026.12.19</span>
+    <span class="chip">formal verification</span>
+    <span class="chip">FlyDSL · MI355X · gfx950</span>
+  </div>
+  <h1><span class="ts">⊢</span> Formal Verification for GPU Kernels</h1>
+  <p class="subtitle" lang="en">Why proofs now finish on production GPU kernels, how NVIDIA-side tools turn them into speedups, and where each piece should attach in FlyDSL on MI355X (gfx950), with the ROI and an iteration plan grounded in FlyDSL's real bug history.</p>
+  <p class="subtitle" lang="zh">形式化证明为什么现在能在生产级 GPU kernel 上跑完， NVIDIA 生态的工具怎样把证明变成加速， 以及在 FlyDSL + MI355X（gfx950） 上每一块验证该挂在哪一层。 投入产出和迭代计划都以 FlyDSL 真实的 bug 历史为依据。</p>
+  <div class="meta">
+    <div class="item">
+      <div class="label" lang="en">Reductions</div>
+      <div class="label" lang="zh">归约</div>
+      <div class="value">5<span class="unit" lang="en">why proofs finish</span><span class="unit" lang="zh">证明能算完的原因</span></div>
+    </div>
+    <div class="item">
+      <div class="label" lang="en">Speedup paths</div>
+      <div class="label" lang="zh">提速路径</div>
+      <div class="value">5<span class="unit" lang="en">proof → faster</span><span class="unit" lang="zh">证明 → 更快</span></div>
+    </div>
+    <div class="item">
+      <div class="label" lang="en">FlyDSL fixes</div>
+      <div class="label" lang="zh">FlyDSL 修复</div>
+      <div class="value">15<span class="unit">gfx950 PRs</span></div>
+    </div>
+    <div class="item">
+      <div class="label" lang="en">Layers</div>
+      <div class="label" lang="zh">验证层</div>
+      <div class="value">4<span class="unit" lang="en">CPU-only</span><span class="unit" lang="zh">纯 CPU</span></div>
+    </div>
+    <div class="item">
+      <div class="label" lang="en">Plates</div>
+      <div class="label" lang="zh">图</div>
+      <div class="value">7<span class="unit" lang="en">hand-drawn</span><span class="unit" lang="zh">手绘</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+<main class="article">
+
+<!-- ============ § 00 PROLOGUE ============ -->
+<section id="prologue">
+<h2 lang="en"><span class="num">§ 00 · the question</span>Prologue</h2>
+<h2 lang="zh"><span class="num">§ 00 · 问题</span>序言</h2>
+
+<p class="dropcap" lang="en">A unit test checks a handful of points. It runs a few shapes with a few random inputs, on whatever schedule the hardware happened to choose that day. In <a href="/sources/unit-pass-model-fail.html">Green Test, Red Model</a> I traced seven gaps between a passing test and a failing model run. Async data races, unaligned tails, 32-bit address wraparound and extreme values all live in those gaps. Now coding agents rewrite GPU kernels faster than people can review them (see <a href="/en/blog/neon-vs-opus-kernel-trajectories/">Measure First or Model First</a>), so a test can no longer be the only judge.</p>
+<p lang="zh">单测只检查少数几个点： 几个形状、 几组随机输入， 外加硬件那天恰好选中的一条调度。 在 <a href="/sources/unit-pass-model-fail.html">单测通过， 模型出错</a> 里， 我梳理了通过的单测和出错的模型运行之间的七道缺口。 异步数据竞争、 非对齐尾块、 32 位地址回绕和极端数值， 都藏在这些缺口里。 现在 coding agent 重写 GPU kernel 的速度已经超过人工 review 的速度（见 <a href="/zh/blog/neon-vs-opus-kernel-trajectories/">先测量还是先建模</a>）， 只靠测试做裁判已经不够。</p>
+
+<p lang="en">Between late 2025 and December 2026, formal verification for GPU kernels moved from toy programs into production code: FlashAttention-4, DeepGEMM, Liger Kernel, vLLM, AITER and FlyDSL. This page does not list papers. It answers three questions:</p>
+<p lang="zh">2025 年底到 2026 年底， GPU kernel 的形式化验证第一次跨过玩具程序， 跑进了 FlashAttention-4、 DeepGEMM、 Liger Kernel、 vLLM、 AITER 和 FlyDSL 这些生产代码库。 本文不罗列论文目录， 只回答三个问题：</p>
+
+<ol class="tight" lang="en">
+  <li><strong>Why do proofs help, and what mathematics lets them finish on real kernels?</strong> (§01–§03)</li>
+  <li><strong>How do NVIDIA-side tools turn proofs into faster kernels?</strong> (§04)</li>
+  <li><strong>If we add verification to FlyDSL on MI355X (<code>gfx950</code>, CDNA4), where does each piece attach, what does it return, and how do we iterate?</strong> (§05–§09)</li>
+</ol>
+<ol class="tight" lang="zh">
+  <li><strong>形式化证明为什么有用， 靠什么数学办法能在真实 kernel 上算完？</strong>（§01–§03）</li>
+  <li><strong>NVIDIA 生态的工具怎样把证明直接变成 kernel 加速？</strong>（§04）</li>
+  <li><strong>如果给 FlyDSL + MI355X（<code>gfx950</code> / CDNA4） 加上形式化验证， 每一块该挂在哪一层、 回报是什么、 怎样迭代？</strong>（§05–§09）</li>
+</ol>
+
+<div class="callout">
+  <span class="ctag" lang="en">⊢ The one-line version</span>
+  <span class="ctag" lang="zh">⊢ 一句话版本</span>
+  <p lang="en">A test can show that one counterexample exists. It cannot show that none exists. A verifier can, but only for the properties it states and under the assumptions it lists. The rest of this page is about making that trade cheap enough to run on every kernel change, and then using it to go faster.</p>
+  <p lang="zh">测试能证明「存在一个反例」， 却不能证明「不存在反例」。 验证器可以， 但只对它声明的性质成立， 并且只在它列出的假设之下成立。 本文剩下的部分讲两件事： 怎样让这笔交易便宜到每次改 kernel 都能跑， 以及怎样再用它来提速。</p>
+</div>
+</section>
+
+<!-- ============ § 01 TESTING + PLATE I ============ -->
+<section id="testing">
+<h2 lang="en"><span class="num">§ 01 · a test is a sample</span>Where testing runs out of road</h2>
+<h2 lang="zh"><span class="num">§ 01 · 测试只是采样</span>测试为什么会碰到天花板</h2>
+
+<p lang="en">Start from what any kernel's output depends on. There are five independent dimensions: <strong>input values</strong> (including NaN and <code>-inf</code>), <strong>shapes and launch configurations</strong> (including unaligned tails), <strong>hardware interleavings</strong> (async DMA and the timing between waves), <strong>memory layout and alignment</strong> (bank conflicts and swizzles), and <strong>floating-point rounding</strong>. The behavior space is their product. A test samples a few points in it, and at each point it sees only the one schedule the hardware happened to take.</p>
+<p lang="zh">先从任何 kernel 的输出都依赖什么出发。 一共有五个相互独立的维度： <strong>输入值域</strong>（含 NaN 与 <code>-inf</code>）、 <strong>形状与启动配置</strong>（含非整除尾块）、 <strong>硬件交错调度</strong>（异步 DMA 与多个 wave 之间的时序）、 <strong>内存布局与对齐</strong>（bank conflict 与 swizzle）， 以及 <strong>浮点舍入</strong>。 kernel 的行为空间是这五个维度的乘积。 测试只在其中采样几个点， 而且在每个点上只看到硬件恰好走出的那一条调度。</p>
+
+<p lang="en">Why not just test more? The space grows multiplicatively, and one of its axes, the schedule, is not a parameter you can set. Running the same test a thousand more times explores schedules only by luck. Plate I shows the consequence: the bugs sit in regions that the samples never touch, and a verifier turns those regions into concrete counterexamples instead of silence.</p>
+<p lang="zh">为什么不多测一些？ 因为这个空间按乘法增长， 而其中一个维度， 也就是调度， 根本不是一个能设置的参数。 同一个测试再跑一千次， 能不能碰到某条调度全靠运气。 图 I 画出了后果： bug 藏在采样点碰不到的区域里； 验证器则把这些区域变成具体的反例， 而不是一片沉默。</p>
+
+<figure class="plate wide">
+  <div class="plate-meta"><span lang="en">Plate <span class="pn">I</span> · what a test samples, what a proof covers</span><span lang="zh">图 <span class="pn">I</span> · 测试采样了什么， 证明覆盖了什么</span><span>∃ vs ∀</span></div>
+  <svg viewBox="0 0 960 474" role="img" aria-label="Left: a test samples a few input points on one hardware schedule and misses bug regions. Right: a proof covers the whole region under its assumptions and returns the bug regions as counterexamples.">
+    <!-- LEFT PANEL grid: 10 cols x 6 rows, origin (70,96), cell 36 -->
+    <g>
+      <rect x="70" y="96" width="360" height="216" class="cell"/>
+      <path d="M106,96 V312 M142,96 V312 M178,96 V312 M214,96 V312 M250,96 V312 M286,96 V312 M322,96 V312 M358,96 V312 M394,96 V312 M70,132 H430 M70,168 H430 M70,204 H430 M70,240 H430 M70,276 H430" class="rule"/>
+      <!-- observed schedule band (row 2) -->
+      <rect x="70" y="132" width="360" height="36" class="band"/>
+      <!-- bug regions -->
+      <rect x="358" y="96" width="36" height="216" class="cell-c" opacity="0.95"/>
+      <rect x="394" y="96" width="36" height="216" class="cell-c" opacity="0.95"/>
+      <rect x="178" y="240" width="144" height="36" class="cell-c" opacity="0.95"/>
+      <!-- test dots on the observed schedule -->
+      <circle cx="88" cy="150" r="6" class="dot-test"/>
+      <circle cx="124" cy="150" r="6" class="dot-test"/>
+      <circle cx="160" cy="150" r="6" class="dot-test"/>
+      <circle cx="232" cy="150" r="6" class="dot-test"/>
+      <circle cx="304" cy="150" r="6" class="dot-test"/>
+      <!-- region tags -->
+      <text x="376" y="335" text-anchor="middle" class="tmk tc">A</text>
+      <text x="412" y="335" text-anchor="middle" class="tmk tc">B</text>
+      <text x="250" y="263" text-anchor="middle" class="tmk tc">C</text>
+      <line x1="70" y1="318" x2="430" y2="318" class="edge" marker-end="url(#ar-ink)"/>
+      <line x1="60" y1="312" x2="60" y2="96" class="edge" marker-end="url(#ar-ink)"/>
+    </g>
+    <!-- RIGHT PANEL grid: origin (550,96) -->
+    <g>
+      <rect x="550" y="96" width="360" height="216" class="cell-p"/>
+      <path d="M586,96 V312 M622,96 V312 M658,96 V312 M694,96 V312 M730,96 V312 M766,96 V312 M802,96 V312 M838,96 V312 M874,96 V312 M550,132 H910 M550,168 H910 M550,204 H910 M550,240 H910 M550,276 H910" stroke="#b9d6ca" stroke-width="1"/>
+      <rect x="544" y="90" width="372" height="228" fill="none" stroke="#a2670f" stroke-width="1.6" stroke-dasharray="6 4"/>
+      <rect x="838" y="96" width="36" height="216" class="cell-c"/>
+      <rect x="874" y="96" width="36" height="216" class="cell-c"/>
+      <rect x="658" y="240" width="144" height="36" class="cell-c"/>
+      <g class="tc" style="font-family:var(--mono);font-size:15px;font-weight:700">
+        <text x="856" y="210" text-anchor="middle" class="tc">✕</text>
+        <text x="892" y="210" text-anchor="middle" class="tc">✕</text>
+        <text x="730" y="264" text-anchor="middle" class="tc">✕</text>
+      </g>
+      <line x1="550" y1="328" x2="910" y2="328" class="edge" marker-end="url(#ar-ink)"/>
+    </g>
+    <line x1="490" y1="80" x2="490" y2="350" class="rule"/>
+    <!-- legend swatches (language neutral) -->
+    <g>
+      <circle cx="76" cy="451" r="6" class="dot-test"/>
+      <rect x="226" y="443" width="26" height="16" class="band"/>
+      <rect x="446" y="443" width="26" height="16" class="cell-c"/>
+      <text x="649" y="456" text-anchor="middle" class="tc" style="font-family:var(--mono);font-size:15px;font-weight:700">✕</text>
+    </g>
+
+    <g lang="en">
+      <text x="70" y="40" class="th">A test: a few points, one schedule</text>
+      <text x="70" y="62" class="ts">∃: it finds a counterexample only if it lands on one</text>
+      <text x="550" y="40" class="th">A proof: every point, every schedule</text>
+      <text x="550" y="62" class="ts">∀: all of it inside the assumptions, or a counterexample</text>
+      <text x="250" y="352" text-anchor="middle" class="tm">inputs × shapes × layouts →</text>
+      <text x="48" y="204" text-anchor="middle" class="tm" transform="rotate(-90 48 204)">schedules →</text>
+      <text x="70" y="388" class="tmk tc">A</text><text x="88" y="388" class="tb">tail shapes: DeepGEMM overwrote rows when M % 128 ≠ 0; tests used only M = 4096</text>
+      <text x="70" y="407" class="tmk tc">B</text><text x="88" y="407" class="tb">extreme values: a fully masked −inf block gives −inf − (−inf) = NaN in Liger</text>
+      <text x="70" y="426" class="tmk tc">C</text><text x="88" y="426" class="tb">rare interleaving: FlyDSL #1269 corrupted 324–397 of 1,000 runs, only under side-stream traffic</text>
+      <text x="550" y="350" class="tm ta">dashed = the stated assumptions:</text>
+      <text x="550" y="366" class="tm ta">shape class, DRF conditions, hardware model</text>
+      <text x="88" y="456" class="ts">test points</text>
+      <text x="260" y="456" class="ts">the one schedule the GPU took</text>
+      <text x="480" y="456" class="ts">bug region</text>
+      <text x="662" y="456" class="ts">counterexample returned by the checker</text>
+    </g>
+    <g lang="zh">
+      <text x="70" y="40" class="th">测试： 几个点， 一条调度</text>
+      <text x="70" y="62" class="ts">∃： 只有恰好落在反例上， 才能把它找出来</text>
+      <text x="550" y="40" class="th">证明： 所有点， 所有调度</text>
+      <text x="550" y="62" class="ts">∀： 假设之内全部成立， 否则给出反例</text>
+      <text x="250" y="352" text-anchor="middle" class="tm">输入 × 形状 × 布局 →</text>
+      <text x="48" y="204" text-anchor="middle" class="tm" transform="rotate(-90 48 204)">调度 →</text>
+      <text x="70" y="388" class="tmk tc">A</text><text x="88" y="388" class="tb">尾块形状： M 不是 128 的倍数时 DeepGEMM 覆盖相邻行； 测试只测了 M = 4096</text>
+      <text x="70" y="407" class="tmk tc">B</text><text x="88" y="407" class="tb">极端数值： 整块 −inf mask 下， Liger 算出 −inf − (−inf) = NaN</text>
+      <text x="70" y="426" class="tmk tc">C</text><text x="88" y="426" class="tb">罕见交错： FlyDSL #1269 只在 side-stream 扰动下出错， 1,000 次里坏 324–397 次</text>
+      <text x="550" y="350" class="tm ta">虚线 = 声明的假设：</text>
+      <text x="550" y="366" class="tm ta">形状类别、 DRF 条件、 硬件模型</text>
+      <text x="88" y="456" class="ts">测试点</text>
+      <text x="260" y="456" class="ts">GPU 恰好走的那条调度</text>
+      <text x="480" y="456" class="ts">bug 区域</text>
+      <text x="662" y="456" class="ts">检查器返回的反例</text>
+    </g>
+  </svg>
+  <p class="caption" lang="en">A test samples a few points on the one schedule the hardware took, so regions A, B and C stay silent. A proof quantifies over everything inside its assumptions; the same regions come back as counterexamples.</p>
+  <p class="caption" lang="zh">测试只在硬件走出的那条调度上采几个点， 所以 A、 B、 C 三个区域一直沉默。 证明对假设范围内的所有情况做全称判断， 同样的区域会以反例的形式返回。</p>
+</figure>
+
+<p lang="en">Large formal audits in 2026 put concrete numbers on what slips through green CI:</p>
+<p lang="zh">2026 年的几次大规模形式化审计， 给 CI 绿灯下漏掉的东西标出了具体数字：</p>
+
+<div class="evidence-grid">
+  <div class="ev">
+    <div class="big">324–397<small>/ 1,000</small></div>
+    <h4 lang="en">Silent races under green tests</h4>
+    <h4 lang="zh">CI 绿灯下的静默竞争</h4>
+    <p lang="en">In FlyDSL's MI355X GEMM <a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/kernels/gemm/gemm_a16w16_gfx950.py"><code>gemm_a16w16_gfx950.py</code></a> (<a href="https://github.com/ROCm/FlyDSL/pull/1269">FlyDSL #1269</a>), two staggered wave groups drifted one phase apart at a barrier. Unit tests passed. Only under concurrent side-stream traffic did the kernel silently corrupt 324 to 397 of 1,000 runs.</p>
+    <p lang="zh">FlyDSL 的 MI355X GEMM <a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/kernels/gemm/gemm_a16w16_gfx950.py"><code>gemm_a16w16_gfx950.py</code></a>（<a href="https://github.com/ROCm/FlyDSL/pull/1269">FlyDSL #1269</a>） 里， 两个交错运行的 wave 组在 barrier 上差了一个相位。 单测能过， 只有在并发 side-stream 扰动下， 才会在 1,000 次运行里静默损坏 324 到 397 次。</p>
+  </div>
+  <div class="ev">
+    <div class="big">66<small lang="en">unknown bugs</small><small lang="zh">个未知 bug</small></div>
+    <h4 lang="en">Untested shapes and extreme values</h4>
+    <h4 lang="zh">没测到的形状和极端数值</h4>
+    <p lang="en"><a href="https://arxiv.org/abs/2612.05654">TensorLean</a> audited 143 production kernels (2,078 compiled instances) in FlashAttention-2/3/4, DeepGEMM and Liger Kernel with upstream CI green. It found 66 unknown bugs in 888 instances; 57 corrupt outputs or crash. Four DeepGEMM masked-grouped GEMMs overwrote neighboring CTA rows through TMA stores when <code>M</code> was not a multiple of 128 (tests used only <code>M = 4096</code>). 282 Liger instances produced <code>-inf - (-inf) = NaN</code> on a fully masked block.</p>
+    <p lang="zh"><a href="https://arxiv.org/abs/2612.05654">TensorLean</a> 在上游 CI 全绿的前提下， 审计了 FlashAttention-2/3/4、 DeepGEMM 和 Liger Kernel 的 143 个生产 kernel（2,078 个编译实例）， 挖出 66 个未知 bug， 影响 888 个实例， 其中 57 个会直接算错或崩溃。 DeepGEMM 的 4 个 masked-grouped GEMM 在 <code>M</code> 不是 128 的倍数时， 经 TMA store 覆盖相邻 CTA 的行（上游测试只测了 <code>M = 4096</code>）。 Liger 的 282 个实例在整块 <code>-inf</code> mask 下算出 <code>-inf - (-inf) = NaN</code>。</p>
+  </div>
+  <div class="ev">
+    <div class="big">0<small lang="en">sanitizer reports</small><small lang="zh">次 sanitizer 报警</small></div>
+    <h4 lang="en">Bounds errors that sanitizers miss</h4>
+    <h4 lang="zh">动态 sanitizer 也报不出来的越界</h4>
+    <p lang="en"><a href="https://theory.stanford.edu/~aiken/publications/papers/oopsla26c.pdf">Volta</a> found an out-of-bounds shared-memory read in a Conv2D kernel on Ampere, Hopper and Blackwell. The hardware silently returned <code>0</code>, and NVIDIA Compute Sanitizer did not report it.</p>
+    <p lang="zh"><a href="https://theory.stanford.edu/~aiken/publications/papers/oopsla26c.pdf">Volta</a> 在一个 Conv2D kernel 里抓出了 Ampere / Hopper / Blackwell 上的越界 shared memory 读。 硬件静默返回 <code>0</code>， NVIDIA Compute Sanitizer 也没有报警。</p>
+  </div>
+  <div class="ev">
+    <div class="big">78.6%<small lang="en">unsafe</small><small lang="zh">有安全缺陷</small></div>
+    <h4 lang="en">Agent-written kernels multiply silent defects</h4>
+    <h4 lang="zh">AI 生成的 kernel 放大了隐性缺陷</h4>
+    <p lang="en"><a href="https://arxiv.org/abs/2611.18754">KernelArmor</a> audited 740 instances (1,370 optimized and LLM-generated CUDA kernels): 582 (78.6%) had safety bugs, and 83.5% of those were 32-bit integer overflows or misaligned vector accesses. On the cuCatch benchmark it caught 56/56, against 35.7% for Compute Sanitizer memcheck.</p>
+    <p lang="zh"><a href="https://arxiv.org/abs/2611.18754">KernelArmor</a> 审计了 740 个实例（1,370 个优化过的和 LLM 生成的 CUDA kernel）： 582 个（78.6%） 有安全缺陷， 其中 83.5% 是 32 位整数溢出或向量访问未对齐。 在 cuCatch 基准上它抓出 56/56， Compute Sanitizer memcheck 只抓出 35.7%。</p>
+  </div>
+</div>
+
+<div class="callout">
+  <span class="ctag" lang="en">⊢ Lemma</span>
+  <span class="ctag" lang="zh">⊢ 引理</span>
+  <p lang="en">Tests falsify: they exhibit one counterexample. They cannot prove that every valid input under every interleaving behaves. Formal verification exists to close exactly that gap, and, as §04 shows, a cheap enough check also makes aggressive optimization safe.</p>
+  <p lang="zh">测试只能证伪， 即找到一个反例； 它不能证明「所有合法输入在所有交错下都正确」。 形式化验证要补的正是这个缺口。 §04 还会说明： 检查足够便宜时， 它也让激进的优化变得安全。</p>
+</div>
+</section>
+
+<!-- ============ § 02 FIVE REDUCTIONS + PLATES II, III ============ -->
+<section id="reductions">
+<h2 lang="en"><span class="num">§ 02 · why the proofs finish</span>Five reductions that break the combinatorial wall</h2>
+<h2 lang="zh"><span class="num">§ 02 · 证明为什么能算完</span>五个归约： 打破组合爆炸</h2>
+
+<p lang="en">In general, verifying a concurrent floating-point program is undecidable. Thread interleavings grow exponentially, dynamic loops cannot be enumerated, and bit-blasting IEEE-754 arithmetic stalls an SMT solver almost at once.</p>
+<p lang="zh">按通用并发浮点程序去验证， 问题是不可判定的： 线程交错按指数增长， 动态循环无法穷举， IEEE-754 位级求解几乎立刻就会让 SMT 求解器卡死。</p>
+
+<p lang="en">Modern verifiers finish on FlashAttention-4 and 8192-wide GEMMs anyway. Solvers did not become a thousand times faster. ML kernels are highly structured: barrier-delimited phases, fixed tile loops, a few arithmetic forms, and addresses that are integer or bitwise functions of thread and tile indices. Each reduction below uses one kind of structure to remove one source of blow-up, and each one has a price. Plate II is the map.</p>
+<p lang="zh">现代验证器照样能跑完 FlashAttention-4 和 8192 维的 GEMM。 原因不是求解器快了一千倍， 而是 ML kernel 的结构性极强： 由 barrier 分隔的阶段、 固定的 tile 循环、 少数几种算术形式， 以及由线程号和 tile 号经整数或位运算算出的地址。 下面每个归约都利用一种结构， 消掉一个爆炸来源， 并且各有代价。 图 II 是总图。</p>
+
+<figure class="plate wide">
+  <div class="plate-meta"><span lang="en">Plate <span class="pn">II</span> · five walls, five reductions, the cost after</span><span lang="zh">图 <span class="pn">II</span> · 五道墙、 五个归约、 归约后的代价</span><span>intractable → decidable</span></div>
+  <svg viewBox="0 0 960 552" role="img" aria-label="Five sources of intractability, the reduction that removes each one, and the resulting cost">
+    <style>
+      .tbig { font-family: var(--display); font-size: 25px; fill: var(--proof); }
+      .tms { font-family: var(--mono); font-size: 11px; fill: var(--ink-3); }
+    </style>
+    <line x1="16" y1="54" x2="944" y2="54" class="edge"/>
+    <g>
+      <rect x="16" y="66" width="240" height="88" class="box-c"/><rect x="272" y="66" width="410" height="88" class="box-p"/><rect x="698" y="66" width="246" height="88" class="box"/>
+      <rect x="16" y="160" width="240" height="88" class="box-c"/><rect x="272" y="160" width="410" height="88" class="box-p"/><rect x="698" y="160" width="246" height="88" class="box"/>
+      <rect x="16" y="254" width="240" height="88" class="box-c"/><rect x="272" y="254" width="410" height="88" class="box-p"/><rect x="698" y="254" width="246" height="88" class="box"/>
+      <rect x="16" y="348" width="240" height="88" class="box-c"/><rect x="272" y="348" width="410" height="88" class="box-p"/><rect x="698" y="348" width="246" height="88" class="box"/>
+      <rect x="16" y="442" width="240" height="88" class="box-c"/><rect x="272" y="442" width="410" height="88" class="box-p"/><rect x="698" y="442" width="246" height="88" class="box"/>
+      <line x1="256" y1="110" x2="270" y2="110" class="edge" marker-end="url(#ar-ink)"/><line x1="682" y1="110" x2="696" y2="110" class="edge" marker-end="url(#ar-ink)"/>
+      <line x1="256" y1="204" x2="270" y2="204" class="edge" marker-end="url(#ar-ink)"/><line x1="682" y1="204" x2="696" y2="204" class="edge" marker-end="url(#ar-ink)"/>
+      <line x1="256" y1="298" x2="270" y2="298" class="edge" marker-end="url(#ar-ink)"/><line x1="682" y1="298" x2="696" y2="298" class="edge" marker-end="url(#ar-ink)"/>
+      <line x1="256" y1="392" x2="270" y2="392" class="edge" marker-end="url(#ar-ink)"/><line x1="682" y1="392" x2="696" y2="392" class="edge" marker-end="url(#ar-ink)"/>
+      <line x1="256" y1="486" x2="270" y2="486" class="edge" marker-end="url(#ar-ink)"/><line x1="682" y1="486" x2="696" y2="486" class="edge" marker-end="url(#ar-ink)"/>
+      <text x="286" y="140" class="tms">Volta · TensorRace · TensorLean · SentryWard · MegaVerify</text>
+      <text x="286" y="234" class="tms">TensorLean · KCert · Meta LKV</text>
+      <text x="286" y="328" class="tms">Volta · Revolta · Mirage · TensorLean · KCert · VeriTile</text>
+      <text x="286" y="422" class="tms">TileCert · Meta LKV</text>
+      <text x="286" y="516" class="tms">TxVerify · KCert · KernelArmor · TileCert · LARK</text>
+      <text x="712" y="192" class="tbig">~3 ms</text>
+      <text x="712" y="286" class="tbig">90 ms</text>
+      <text x="712" y="380" class="tbig">0</text>
+      <text x="712" y="474" class="tbig">170/170</text>
+    </g>
+    <g lang="en">
+      <text x="24" y="40" class="tl tc">THE WALL</text>
+      <text x="280" y="40" class="tl">THE REDUCTION</text>
+      <text x="706" y="40" class="tl" style="fill:var(--ink-3)">COST AFTER</text>
+
+      <text x="712" y="98" class="tbig">1 trace</text>
+      <text x="30" y="92" class="t tc">1 · Interleavings</text>
+      <text x="30" y="114" class="ts">hundreds of threads, weak memory,</text>
+      <text x="30" y="132" class="ts">async TMA / DMA, mbarrier phases</text>
+      <text x="286" y="92" class="t tp">DRF ⇒ one trace + a happens-before graph</text>
+      <text x="286" y="114" class="tb">confluence; HB edges from static counts or min-cut</text>
+      <text x="712" y="118" class="ts">MegaMoE at 4,096 tokens:</text>
+      <text x="712" y="136" class="ts">checked in 8 minutes</text>
+
+      <text x="30" y="186" class="t tc">2 · Deep loops</text>
+      <text x="30" y="208" class="ts">K = 8192: unrolled symbolic</text>
+      <text x="30" y="226" class="ts">terms need tens of GB</text>
+      <text x="286" y="186" class="t tp">Closed forms, induction, or small shapes</text>
+      <text x="286" y="208" class="tb">semiring recurrences; prove each pass once on scf.for</text>
+      <text x="712" y="212" class="ts">per pass check, same at 32³</text>
+      <text x="712" y="230" class="ts">and 4096³; LKV 0.4–0.5 s</text>
+
+      <text x="30" y="280" class="t tc">3 · IEEE-754 bits</text>
+      <text x="30" y="302" class="ts">reordered sums and .approx ops</text>
+      <text x="30" y="320" class="ts">never match bit for bit</text>
+      <text x="286" y="280" class="t tp">Real equivalence first, rounding bound second</text>
+      <text x="286" y="302" class="tb">decidable exp-polynomials; lifting; Flocq bounds</text>
+      <text x="712" y="306" class="ts">median per element where Z3</text>
+      <text x="712" y="324" class="ts">returns Unknown (Volta)</text>
+
+      <text x="30" y="374" class="t tc">4 · Spec cost</text>
+      <text x="30" y="396" class="ts">spec_layout alone: 51–76%</text>
+      <text x="30" y="414" class="ts">of TensorLean manual effort</text>
+      <text x="286" y="374" class="t tp">Zero-spec universal properties + slicing</text>
+      <text x="286" y="396" class="tb">OOB, races, bank conflicts: one spec for every kernel</text>
+      <text x="712" y="400" class="ts">per-kernel spec to write;</text>
+      <text x="712" y="418" class="ts">0.2–5 s per check</text>
+
+      <text x="30" y="468" class="t tc">5 · Trust</text>
+      <text x="30" y="490" class="ts">ISA grey areas; LLM provers</text>
+      <text x="30" y="508" class="ts">that could weaken the spec</text>
+      <text x="286" y="468" class="t tp">Core / assumption split + silicon calibration</text>
+      <text x="286" y="490" class="tb">locked checker; every premise listed in the theorem</text>
+      <text x="712" y="494" class="ts">counters match on 11 GPUs;</text>
+      <text x="712" y="512" class="ts">FlashAttention-4: 8 assumptions</text>
+    </g>
+    <g lang="zh">
+      <text x="24" y="40" class="tl tc">墙</text>
+      <text x="280" y="40" class="tl">归约</text>
+      <text x="706" y="40" class="tl" style="fill:var(--ink-3)">归约后的代价</text>
+
+      <text x="712" y="98" class="tbig">1 条轨迹</text>
+      <text x="30" y="92" class="t tc">1 · 线程交错</text>
+      <text x="30" y="114" class="ts">几百个线程、 弱内存、</text>
+      <text x="30" y="132" class="ts">异步 TMA / DMA、 mbarrier 相位</text>
+      <text x="286" y="92" class="t tp">DRF ⇒ 单条调度 + 偏序（HB） 图</text>
+      <text x="286" y="114" class="tb">合流性； 偏序边来自静态计数或最小割</text>
+      <text x="712" y="118" class="ts">MegaMoE 4,096 token：</text>
+      <text x="712" y="136" class="ts">8 分钟查完</text>
+
+      <text x="30" y="186" class="t tc">2 · 深循环</text>
+      <text x="30" y="208" class="ts">K = 8192： 展开后的符号</text>
+      <text x="30" y="226" class="ts">表达式要几十 GB 内存</text>
+      <text x="286" y="186" class="t tp">闭式解、 结构归纳， 或代表性小形状</text>
+      <text x="286" y="208" class="tb">半环递推； 在 scf.for 上对每个 pass 一次证完</text>
+      <text x="712" y="212" class="ts">每次 pass 检查， 32³ 与</text>
+      <text x="712" y="230" class="ts">4096³ 相同； LKV 0.4–0.5 s</text>
+
+      <text x="30" y="280" class="t tc">3 · IEEE-754 位级</text>
+      <text x="30" y="302" class="ts">加法重排和 .approx 指令</text>
+      <text x="30" y="320" class="ts">让结果永远不逐位相同</text>
+      <text x="286" y="280" class="t tp">先证实数等价， 再单独界定舍入</text>
+      <text x="286" y="302" class="tb">指数多项式可判定； 语义提升； Flocq 误差界</text>
+      <text x="712" y="306" class="ts">Z3 返回 Unknown 的地方，</text>
+      <text x="712" y="324" class="ts">Volta 每元素中位 90 ms</text>
+
+      <text x="30" y="374" class="t tc">4 · 规范成本</text>
+      <text x="30" y="396" class="ts">仅 spec_layout 就占 TensorLean</text>
+      <text x="30" y="414" class="ts">人工投入的 51–76%</text>
+      <text x="286" y="374" class="t tp">零规范通用性质 + 后向切片</text>
+      <text x="286" y="396" class="tb">越界、 竞争、 bank conflict： 所有 kernel 共用一份规范</text>
+      <text x="712" y="400" class="ts">每个 kernel 要写的规范；</text>
+      <text x="712" y="418" class="ts">单次检查 0.2–5 s</text>
+
+      <text x="30" y="468" class="t tc">5 · 可信</text>
+      <text x="30" y="490" class="ts">ISA 手册的灰色地带；</text>
+      <text x="30" y="508" class="ts">可能改弱规范的 LLM 证明器</text>
+      <text x="286" y="468" class="t tp">Core / 假设拆分 + 真卡校准</text>
+      <text x="286" y="490" class="tb">检查器锁死； 每条前提都写进定理</text>
+      <text x="712" y="494" class="ts">11 款 GPU 上计数器全部吻合；</text>
+      <text x="712" y="512" class="ts">FlashAttention-4 仅 8 条假设</text>
+    </g>
+  </svg>
+  <p class="caption" lang="en">Each row removes one source of blow-up by using one kind of structure that ML kernels already have. The right column is what the check costs after the reduction, taken from the tools in the middle column.</p>
+  <p class="caption" lang="zh">每一行都利用 ML kernel 本来就有的一种结构， 消掉一个爆炸来源。 右列是归约之后一次检查的代价， 数字来自中间列的工具。</p>
+</figure>
+
+<!-- Reduction 1 -->
+<div class="reduction">
+<h3><span class="thm">Reduction 1</span><span lang="en">Collapse interleavings into one trace and a happens-before graph</span><span lang="zh">把指数级线程交错压成「单条调度 + 静态偏序图」</span></h3>
+<p lang="en"><span class="lab prob">Problem</span>Hundreds of threads interact through weak memory and async engines such as TMA and DMA. Enumerating their interleavings never finishes.</p>
+<p lang="zh"><span class="lab prob">问题</span>一个 CTA 里有几百个线程， 再加上 TMA / DMA 这类异步引擎和弱内存乱序， 直接枚举所有交错根本算不完。</p>
+<p lang="en"><span class="lab mech">Mechanism</span>First prove the kernel <strong>data-race free (DRF)</strong>. In a DRF program, weak memory behaves like sequential consistency, and every schedule produces the same output. This is the <strong>confluence</strong> property that <a href="https://theory.stanford.edu/~aiken/publications/papers/oopsla26c.pdf">Volta</a> mechanized in Agda. So one symbolic run on one fixed schedule, which records the readers and writers of each address, covers every schedule.</p>
+<p lang="zh"><span class="lab mech">做法</span>先证明程序<strong>没有数据竞争（DRF）</strong>。 在 DRF 程序里， 弱内存模型退化成顺序一致性（SC）， 所有合法调度都收敛到同一份输出。 这就是 <a href="https://theory.stanford.edu/~aiken/publications/papers/oopsla26c.pdf">Volta</a> 在 Agda 中机证的<strong>合流性（confluence）</strong>。 因此， 验证器只需按一条固定调度符号执行一次， 一边走一边记录每个地址的读写者， 就覆盖了所有调度。</p>
+<p lang="en">Hopper and Blackwell kernels synchronize through async <code>mbarrier</code> objects that count both thread arrivals and TMA transaction bytes. Tools built around <code>__syncthreads()</code>, such as <a href="https://drops.dagstuhl.de/storage/04dagstuhl-reports/volume03/issue04/13142/DagRep.3.4.17/DagRep.3.4.17.pdf">GPUVerify</a> and <a href="https://cogumbreiro.github.io/assets/faial-fmsd23.pdf">Faial</a>, cannot model them. Three 2026 techniques can:</p>
+<p lang="zh">Hopper / Blackwell kernel 用异步 <code>mbarrier</code> 同步， 它同时计数到达的线程数和 TMA 传输的字节数。 只认 <code>__syncthreads()</code> 的工具， 例如 <a href="https://drops.dagstuhl.de/storage/04dagstuhl-reports/volume03/issue04/13142/DagRep.3.4.17/DagRep.3.4.17.pdf">GPUVerify</a> 和 <a href="https://cogumbreiro.github.io/assets/faial-fmsd23.pdf">Faial</a>， 无法建模它。 2026 年出现了三种有效做法：</p>
+<ul class="tight" lang="en">
+  <li><strong>Static occurrence counting.</strong> <a href="https://arxiv.org/abs/2612.03145">TensorRace</a> (5 well-formedness conditions) and <a href="https://arxiv.org/abs/2612.05654">TensorLean</a> (7 conditions) show that when branches and barrier parameters do not depend on written memory, and arrival and byte counts match, the k-th completion of a barrier pairs with the k-th wait in program order. The happens-before edges follow from counting, with no runtime phase enumeration.</li>
+  <li><strong>Min-cut closure.</strong> <a href="https://arxiv.org/abs/2611.33817">SentryWard</a> and <a href="https://arxiv.org/abs/2612.14258">Revolta</a> independently reduced the question “can this two-counter phase <code>(arrivals, tx_bytes)</code> complete early?” to polynomial-time max-flow / min-cut. The counters are not monotonic, so a simple count cannot answer it.</li>
+  <li><strong>Task decomposition.</strong> For megakernels that synchronize across CTAs and GPUs, global race checking grows super-quadratically. In <a href="https://blog.mlc.ai/2026/12/14/automated-checking-of-gpu-megakernels-with-task-decomposition">MegaVerify</a>, an untrusted agent splits the kernel into tasks linked by <code>give</code> / <code>take</code> permissions. MegaVerify checks the split itself, then runs one CPU trace with per-task vector clocks that covers every GPU schedule for that input. MegaMoE at 4,096 tokens checks in 8 minutes.</li>
+</ul>
+<ul class="tight" lang="zh">
+  <li><strong>静态出现次数比较。</strong> <a href="https://arxiv.org/abs/2612.03145">TensorRace</a>（5 条良构条件） 和 <a href="https://arxiv.org/abs/2612.05654">TensorLean</a>（7 条良构条件） 证明： 只要控制流和同步参数不依赖写回内存的数据， 并且到达数和字节数匹配， barrier 的第 k 次完成就与程序顺序上的第 k 次等待配对。 偏序边直接由计数推出， 不用在运行时枚举 barrier 相位。</li>
+  <li><strong>最小割规约。</strong> <a href="https://arxiv.org/abs/2611.33817">SentryWard</a> 和 <a href="https://arxiv.org/abs/2612.14258">Revolta</a> 独立发现， 「双计数器 <code>(arrivals, tx_bytes)</code> 的相位会不会提前完成」 可以规约成多项式时间的最大流 / 最小割问题。 这两个计数器不是单调的， 所以简单计数回答不了。</li>
+  <li><strong>按任务切分。</strong> 对跨 CTA、 跨 GPU 同步的 megakernel， 全局竞争检查的复杂度是超二次的。 在 <a href="https://blog.mlc.ai/2026/12/14/automated-checking-of-gpu-megakernels-with-task-decomposition">MegaVerify</a> 里， 不受信任的 agent 把 kernel 拆成任务， 任务之间用 <code>give</code> / <code>take</code> 权限链相连。 MegaVerify 先核验这份拆分， 再用每个任务的向量时钟在 CPU 上跑一条轨迹， 覆盖该输入下的全部 GPU 调度。 4,096 token 的 MegaMoE 8 分钟查完。</li>
+</ul>
+<p lang="en"><span class="lab price">Price</span>The conclusion holds only inside its scope: the well-formedness class for TensorRace and TensorLean, the tested input for MegaVerify. A barrier whose count depends on data the kernel writes falls outside the static-count class.</p>
+<p lang="zh"><span class="lab price">代价</span>结论只在适用范围内成立： 对 TensorRace 和 TensorLean 是良构类， 对 MegaVerify 是被检查的那组输入。 如果 barrier 的计数依赖 kernel 自己写出的数据， 就落在静态计数的适用类之外。</p>
+</div>
+
+<figure class="plate wide">
+  <div class="plate-meta"><span lang="en">Plate <span class="pn">III</span> · reduction 1 in one picture</span><span lang="zh">图 <span class="pn">III</span> · 一张图看懂归约 1</span><span>DRF · mbarrier</span></div>
+  <svg viewBox="0 0 960 412" role="img" aria-label="Left: under data-race freedom every schedule reaches the same output, so one trace suffices. Right: an mbarrier phase completes when arrivals and transaction bytes both reach zero, which orders the TMA copy before the consumer read.">
+    <!-- left: schedule fan -->
+    <g>
+      <path d="M70,150 C150,70 310,70 390,150" class="edge-d"/>
+      <path d="M70,150 C150,110 310,110 390,150" class="edge-d"/>
+      <path d="M70,150 C150,150 310,150 390,150" class="edge-p"/>
+      <path d="M70,150 C150,190 310,190 390,150" class="edge-d"/>
+      <path d="M70,150 C150,230 310,230 390,150" class="edge-d"/>
+      <circle cx="70" cy="150" r="9" fill="#17192b"/>
+      <circle cx="390" cy="150" r="11" fill="#1d6b57"/>
+      <line x1="230" y1="244" x2="230" y2="268" class="edge-p" marker-end="url(#ar-p)"/>
+      <rect x="40" y="272" width="380" height="44" class="box-p"/>
+    </g>
+    <line x1="470" y1="24" x2="470" y2="316" class="rule"/>
+    <!-- right: mbarrier lanes -->
+    <g>
+      <line x1="596" y1="110" x2="940" y2="110" class="edge-d"/>
+      <line x1="596" y1="254" x2="940" y2="254" class="edge-d"/>
+      <rect x="604" y="92" width="150" height="36" class="box"/>
+      <rect x="784" y="92" width="150" height="36" class="box"/>
+      <rect x="626" y="156" width="290" height="40" class="box-a"/>
+      <rect x="626" y="236" width="128" height="36" class="box"/>
+      <rect x="800" y="236" width="128" height="36" class="box"/>
+      <line x1="679" y1="128" x2="679" y2="154" class="edge" marker-end="url(#ar-ink)"/>
+      <line x1="859" y1="128" x2="859" y2="154" class="edge" marker-end="url(#ar-ink)"/>
+      <line x1="690" y1="196" x2="690" y2="234" class="edge-p" marker-end="url(#ar-p)"/>
+      <line x1="754" y1="254" x2="798" y2="254" class="edge-p" marker-end="url(#ar-p)"/>
+      <text x="679" y="115" text-anchor="middle" class="tmk">arrive.expect_tx</text>
+      <text x="859" y="115" text-anchor="middle" class="tmk">TMA copy → smem</text>
+      <text x="771" y="181" text-anchor="middle" class="tmk">(arrivals, tx_bytes) → (0, 0)</text>
+      <text x="690" y="259" text-anchor="middle" class="tmk">wait(B, k)</text>
+      <text x="864" y="259" text-anchor="middle" class="tmk">read smem</text>
+      <text x="687" y="146" class="tm">+1, +n</text>
+      <text x="867" y="146" class="tm">−n bytes</text>
+    </g>
+    <!-- bottom boxes -->
+    <rect x="20" y="334" width="450" height="66" class="box-l"/>
+    <rect x="490" y="334" width="450" height="66" class="box-a"/>
+
+    <g lang="en">
+      <text x="40" y="38" class="tl">① DRF COLLAPSES THE SCHEDULES</text>
+      <text x="230" y="70" text-anchor="middle" class="ts">every legal schedule</text>
+      <text x="70" y="180" text-anchor="middle" class="tm">state</text>
+      <text x="390" y="184" text-anchor="middle" class="tm tp">one output</text>
+      <text x="230" y="234" text-anchor="middle" class="tb">no data race ⇒ all schedules agree (confluence)</text>
+      <text x="230" y="299" text-anchor="middle" class="tb">check one fixed schedule; log readers / writers per address</text>
+      <text x="490" y="38" class="tl">② STATIC COUNTS GIVE THE HB EDGES</text>
+      <text x="490" y="105" class="tm">producer</text>
+      <text x="490" y="181" class="tm ta">mbarrier B</text>
+      <text x="490" y="249" class="tm">consumer</text>
+      <text x="704" y="222" class="tm tp">phase k completes</text>
+      <text x="610" y="302" class="tb">HB edge: k-th completion of B → k-th return of wait(B)</text>
+      <text x="34" y="358" class="t tk">Static occurrence counting</text>
+      <text x="34" y="380" class="tb">TensorRace, TensorLean: pair k-th completion with k-th wait</text>
+      <text x="34" y="396" class="ts">when branches and barrier parameters ignore written memory</text>
+      <text x="504" y="358" class="t ta">Premature completion → min-cut</text>
+      <text x="504" y="380" class="tb">SentryWard, Revolta: two non-monotonic counters</text>
+      <text x="504" y="396" class="ts">can a phase complete early? max-flow / min-cut, polynomial</text>
+    </g>
+    <g lang="zh">
+      <text x="40" y="38" class="tl">① DRF 让所有调度合流</text>
+      <text x="230" y="70" text-anchor="middle" class="ts">所有合法调度</text>
+      <text x="70" y="180" text-anchor="middle" class="tm">初态</text>
+      <text x="390" y="184" text-anchor="middle" class="tm tp">同一输出</text>
+      <text x="230" y="234" text-anchor="middle" class="tb">无数据竞争 ⇒ 所有调度结果一致（合流性）</text>
+      <text x="230" y="299" text-anchor="middle" class="tb">只查一条固定调度， 记录每个地址的读写者</text>
+      <text x="490" y="38" class="tl">② 静态计数推出偏序边</text>
+      <text x="490" y="105" class="tm">生产者</text>
+      <text x="490" y="181" class="tm ta">mbarrier B</text>
+      <text x="490" y="249" class="tm">消费者</text>
+      <text x="704" y="222" class="tm tp">第 k 相位完成</text>
+      <text x="610" y="302" class="tb">偏序边： B 的第 k 次完成 → wait(B) 的第 k 次返回</text>
+      <text x="34" y="358" class="t tk">静态出现次数比较</text>
+      <text x="34" y="380" class="tb">TensorRace、 TensorLean： 第 k 次完成配第 k 次等待</text>
+      <text x="34" y="396" class="ts">前提： 控制流和 barrier 参数不依赖写回的数据</text>
+      <text x="504" y="358" class="t ta">提前完成 → 最小割</text>
+      <text x="504" y="380" class="tb">SentryWard、 Revolta： 两个非单调计数器</text>
+      <text x="504" y="396" class="ts">相位会不会提前完成？ 规约成多项式时间的最大流 / 最小割</text>
+    </g>
+  </svg>
+  <p class="caption" lang="en">Left: data-race freedom makes every schedule reach one output, so one trace is enough. Right: an mbarrier phase completes only when its arrival count and byte count both reach zero, which orders the TMA copy before the consumer's read.</p>
+  <p class="caption" lang="zh">左： 没有数据竞争时所有调度得到同一输出， 所以一条轨迹就够了。 右： mbarrier 的相位只有在到达数和字节数都归零时才完成， 这就把 TMA 拷贝排在消费者读取之前。</p>
+</figure>
+
+<!-- Reduction 2 -->
+<div class="reduction">
+<h3><span class="thm">Reduction 2</span><span lang="en">Do not unroll the loop</span><span lang="zh">绕开大循环展开</span></h3>
+<p lang="en"><span class="lab prob">Problem</span>Symbolically unrolling a <code>K = 8192</code> GEMM loop builds expression trees that need tens of gigabytes of memory.</p>
+<p lang="zh"><span class="lab prob">问题</span><code>K = 8192</code> 的 GEMM 如果把循环展开做符号执行， 表达式树会吃掉几十 GB 内存。</p>
+<p lang="en"><span class="lab mech">Mechanism</span>Three workable trade-offs:</p>
+<p lang="zh"><span class="lab mech">做法</span>有三种可行的取舍：</p>
+<ul class="tight" lang="en">
+  <li><strong>Semiring recurrences.</strong> <a href="https://arxiv.org/abs/2612.05654">TensorLean</a> reduces tile loops to recurrences over (+, ×), (max, +) and overwrite maps. These cover accumulators, online-softmax running maxima and ring buffers. Solving the recurrence gives a closed-form invariant, so the SMT solver never has to guess one.</li>
+  <li><strong>Prove once by structural induction on high-level IR.</strong> <a href="https://arxiv.org/abs/2612.18795">KCert</a> does not read flat PTX. It models each optimization as a pass over structured MLIR (<code>scf.for</code>) and proves it once in Rocq for every size. At search time, checking a pass takes <strong>about 3 ms</strong>, the same at 32³ and 4096³.</li>
+  <li><strong>Representative small shapes.</strong> Meta's <a href="https://github.com/facebookresearch/lean_kernel_verify">lean_kernel_verify (LKV)</a> gives up all-shape coverage. It evaluates a few concrete shapes that hit tails and odd and even tile counts in Lean 4 with <code>native_decide</code>, and returns a proof or an exact source-line counterexample in 0.4–0.5 s, with no hand-written spec.</li>
+</ul>
+<ul class="tight" lang="zh">
+  <li><strong>半环递推闭式解。</strong> <a href="https://arxiv.org/abs/2612.05654">TensorLean</a> 把 tile 循环归约成 (+, ×)、 (max, +) 和覆盖映射上的递推， 正好覆盖累加器、 在线 Softmax 的 running max 与 ring buffer。 解出递推就得到闭式不变量， SMT 求解器不用再去猜。</li>
+  <li><strong>在高层结构化 IR 上用结构归纳一次证完。</strong> <a href="https://arxiv.org/abs/2612.18795">KCert</a> 不分析平铺后的 PTX， 而是把每个优化写成结构化 MLIR（<code>scf.for</code>） 上的 pass， 在 Rocq 里对任意规模证明一次。 搜索时检查一个 pass <strong>约 3 ms</strong>， 32³ 和 4096³ 一样。</li>
+  <li><strong>代表性小形状。</strong> Meta 的 <a href="https://github.com/facebookresearch/lean_kernel_verify">lean_kernel_verify（LKV）</a> 放弃全形状覆盖， 只挑几个覆盖尾块和奇偶 tile 数的具体形状， 在 Lean 4 里用 <code>native_decide</code> 求值， 0.4–0.5 秒给出证明或精确到源码行的反例， 不需要手写规范。</li>
+</ul>
+<p lang="en"><span class="lab price">Price</span>The first two need structure the tool can see, in the loop body or in the IR. The third proves only the shapes it ran, so the shape list must cover every tail case.</p>
+<p lang="zh"><span class="lab price">代价</span>前两种要求工具能看见结构， 不管是在循环体里还是在 IR 里。 第三种只证明它跑过的形状， 所以形状清单必须覆盖所有尾块情况。</p>
+</div>
+
+<!-- Reduction 3 -->
+<div class="reduction">
+<h3><span class="thm">Reduction 3</span><span lang="en">Split algebraic equivalence from floating-point rounding</span><span lang="zh">把「代数等价」和「浮点舍入」拆开</span></h3>
+<p lang="en"><span class="lab prob">Problem</span>Optimized kernels almost never match the reference bit for bit. Tiling and reductions reorder additions, and <code>.approx</code> intrinsics replace exact functions. Handing IEEE-754 bit-vectors to an SMT solver times out on modest sizes.</p>
+<p lang="zh"><span class="lab prob">问题</span>优化后的 kernel 几乎从不和参考实现逐位相同： 分块和规约改变了加法顺序， <code>.approx</code> 指令替代了精确函数。 直接把 IEEE-754 位向量交给 SMT， 稍大一点的规模就会超时。</p>
+<p lang="en"><span class="lab why">Why not one question</span>Floating-point addition is not associative, so a reordered sum is not equal to the original in the bit sense. Asking a solver for bit equality asks the wrong question. Real-number equivalence says the algorithm is right; a separate error bound says how far rounding can move the result.</p>
+<p lang="zh"><span class="lab why">为什么不能合成一个问题</span>浮点加法不满足结合律， 重排后的求和在位级上本来就不等于原式。 要求求解器证明逐位相等， 是问错了问题。 实数等价回答「算法对不对」， 单独的误差界回答「舍入最多能把结果推多远」。</p>
+<ul class="tight" lang="en">
+  <li><strong>Exact real equivalence first.</strong> <a href="https://theory.stanford.edu/~aiken/publications/papers/oopsla26c.pdf">Volta</a> proved that exponential-polynomial identities <span class="math">∑ <i>P</i><sub><i>i</i></sub> <i>e</i><sup><i>h</i><sub><i>i</i></sub></sup> = 0</span> are decidable and built a deterministic canonicalizer: where Z3 returns Unknown on FlashAttention, Volta finishes in a median of 90 ms per element. <a href="https://arxiv.org/abs/2612.14258">Revolta</a> lifts in three phases (strip cache hints; recover high-level ops from bit idioms such as <code>abs</code>, <code>neg</code>, BitDelta and XNOR / popcount; substitute approximate activations) and speeds verification up by <strong>57× to 4,000,000×</strong>. <a href="https://arxiv.org/abs/2405.05751">Mirage</a> tests graphs of linear ops, division and a single <code>exp</code> over two finite fields <span class="math">ℤ<sub><i>p</i></sub> × ℤ<sub><i>q</i></sub></span> with an extended Schwartz–Zippel test.</li>
+  <li><strong>Rounding as a separate bound.</strong> <a href="https://arxiv.org/abs/2612.05654">TensorLean</a> propagates permutation-invariant inductive round-off bounds, including 2-ulp <code>.approx</code> ops; this is how it caught the Liger <code>-inf</code> NaN. <a href="https://arxiv.org/abs/2612.18795">KCert</a> uses Rocq's Flocq with Lipschitz bounds over 11 operator families for end-to-end IEEE-754 bounds. <a href="https://arxiv.org/abs/2612.23724">VeriTile</a> proves equivalence modulo an explicit rewrite set <i>R</i>; each rule is either proved in Lean or tested statistically and listed as an assumption.</li>
+</ul>
+<ul class="tight" lang="zh">
+  <li><strong>先在实数上证算法等价。</strong> <a href="https://theory.stanford.edu/~aiken/publications/papers/oopsla26c.pdf">Volta</a> 证明了指数多项式恒等式 <span class="math">∑ <i>P</i><sub><i>i</i></sub> <i>e</i><sup><i>h</i><sub><i>i</i></sub></sup> = 0</span> 可判定， 并写了确定性的规范化器： Z3 在 FlashAttention 上返回 Unknown 的地方， Volta 每个元素的中位耗时是 90 ms。 <a href="https://arxiv.org/abs/2612.14258">Revolta</a> 分三阶段提升语义（去掉缓存提示； 把 <code>abs</code>、 <code>neg</code>、 BitDelta、 XNOR / popcount 这类位操作还原成高层算子； 替换近似激活）， 把验证提速 <strong>57× 到 400 万倍</strong>。 <a href="https://arxiv.org/abs/2405.05751">Mirage</a> 在双有限域 <span class="math">ℤ<sub><i>p</i></sub> × ℤ<sub><i>q</i></sub></span> 上， 用扩展的 Schwartz–Zippel 检验来测试线性算子、 除法和单层 <code>exp</code> 组成的图。</li>
+  <li><strong>再单独处理舍入误差。</strong> <a href="https://arxiv.org/abs/2612.05654">TensorLean</a> 传播排列无关的归纳舍入误差界（支持 <code>.approx</code> 的 2 ulp）， 它正是靠这个抓出了 Liger 的 <code>-inf</code> NaN。 <a href="https://arxiv.org/abs/2612.18795">KCert</a> 用 Rocq 的 Flocq 和 11 类算子的 Lipschitz 界给出端到端 IEEE-754 误差上界。 <a href="https://arxiv.org/abs/2612.23724">VeriTile</a> 证明「模重写规则集 <i>R</i>」 的等价， 每条规则要么在 Lean 里证明， 要么经统计检验后显式列为假设。</li>
+</ul>
+</div>
+
+<!-- Reduction 4 -->
+<div class="reduction">
+<h3><span class="thm">Reduction 4</span><span lang="en">Zero-spec universal properties and backward slicing</span><span lang="zh">零规范通用性质与后向切片</span></h3>
+<p lang="en"><span class="lab prob">Problem</span>Functional specs are expensive. In <a href="https://arxiv.org/abs/2612.05654">TensorLean</a>, <code>spec_layout</code> alone is <strong>51% to 76%</strong> of the manual effort.</p>
+<p lang="zh"><span class="lab prob">问题</span>写完整的功能规范太贵。 在 <a href="https://arxiv.org/abs/2612.05654">TensorLean</a> 里， 光是描述内存布局的 <code>spec_layout</code> 就占了 <strong>51% 到 76%</strong> 的人工投入。</p>
+<p lang="en"><span class="lab mech">Mechanism</span>Many of the worst bugs and slowdowns do not depend on what the kernel computes: out-of-bounds access, integer wraparound, data races, deadlocks, bank conflicts, invalid swizzles and missing <code>s_waitcnt</code>. These are <strong>universal properties</strong>. Their spec is the same for a GEMM and an attention kernel, so it costs nothing per kernel. <a href="https://github.com/facebookresearch/lean_kernel_verify">LKV</a> slices compiled PTX backward from control flow, addresses, masks and barriers, and discards all floating-point dataflow. <a href="https://github.com/djsaunde/tilecert">TileCert</a> keeps only the shared-memory / LDS address arithmetic, and reduces layout validity, hardware descriptors (TMA / TMEM) and bank conflicts to decidable bit-vector and GF(2) linear algebra. That works because a swizzle is an XOR of address bits, which is linear over GF(2).</p>
+<p lang="zh"><span class="lab mech">做法</span>很多最致命的错误和最痛的性能退化， 根本不取决于 kernel 在算什么： 越界、 整数回绕、 数据竞争、 死锁、 bank conflict、 非法 swizzle、 缺失 <code>s_waitcnt</code>。 这些是<strong>通用性质</strong>： GEMM 和 attention 的规范完全相同， 所以每个 kernel 的规范成本为零。 <a href="https://github.com/facebookresearch/lean_kernel_verify">LKV</a> 从控制流、 地址、 mask 和 barrier 出发对编译后的 PTX 做后向切片， 丢掉所有浮点数据流。 <a href="https://github.com/djsaunde/tilecert">TileCert</a> 只抽取 shared memory / LDS 的地址算术， 把布局合法性、 硬件描述符（TMA / TMEM） 和 bank conflict 变成可判定的位向量与 GF(2) 线性代数问题。 这之所以可行， 是因为 swizzle 就是地址位的异或， 而异或在 GF(2) 上是线性的。</p>
+<p lang="en"><span class="lab price">Price</span>It says nothing about the arithmetic result. A kernel can pass every universal check and still compute the wrong function.</p>
+<p lang="zh"><span class="lab price">代价</span>它对算术结果一言不发。 一个 kernel 可以通过所有通用检查， 却仍然算错了函数。</p>
+</div>
+
+<!-- Reduction 5 -->
+<div class="reduction">
+<h3><span class="thm">Reduction 5</span><span lang="en">Shrink the trusted base and calibrate against silicon</span><span lang="zh">缩小可信计算基（TCB）， 用真卡校准硬件模型</span></h3>
+<p lang="en"><span class="lab prob">Problem</span>ISA manuals have grey areas. An LLM proof assistant can hallucinate, or quietly weaken the spec if it is allowed to touch it.</p>
+<p lang="zh"><span class="lab prob">问题</span>ISA 手册本身有灰色地带。 LLM 证明助手可能产生幻觉， 如果允许它碰规范， 还可能悄悄把规范改弱。</p>
+<ul class="tight" lang="en">
+  <li><strong>Core / assumption split.</strong> MLC's <a href="https://blog.mlc.ai/2026/11/24/what-must-we-trust-verifying-production-gpu-kernels-with-a-core-assumption-split">TxVerify</a> keeps shared PTX rules in a Core that is reviewed once. Each kernel's grey-area premises, for example a missing <code>tcgen05.wait::ld</code> or an approximate <code>exp2</code>, appear in the theorem statement for a human to review. FlashAttention-4 needs 8.</li>
+  <li><strong>Untrusted proposer, locked checker.</strong> <a href="https://arxiv.org/abs/2612.18795">KCert</a> locks its core spec and rejects <code>Admitted</code> in CI through <code>Print Assumptions</code>. <a href="https://arxiv.org/abs/2611.18754">KernelArmor</a> checks byte for byte that the kernel code is unchanged after it strips the LLM-written annotations, before it hands them to VerCors.</li>
+  <li><strong>Calibrate on silicon.</strong> <a href="https://raw.githubusercontent.com/djsaunde/tilecert/main/docs/HARDWARE_MODELS.md">TileCert</a> checked 170 hardware counters on 11 GPUs with <code>ncu</code> and <code>rocprofv3</code> (170/170 exact) and found that <strong>MI350X / CDNA4 is not a flat 64-bank GPU</strong>. <a href="https://arxiv.org/abs/2612.18795">KCert</a> measured that A100 <code>div.approx</code> and <code>lg2.approx</code> exceed NVIDIA's documented error bounds, and that TF32 Tensor Cores flush small subnormals to zero. <a href="https://arxiv.org/html/2611.02028">LARK</a> caught its own modelling bug, <code>ex2.approx</code> written as <i>e</i><sup><i>x</i></sup> instead of 2<sup><i>x</i></sup>, by differential testing on hardware.</li>
+</ul>
+<ul class="tight" lang="zh">
+  <li><strong>Core / Assumption 拆分。</strong> MLC 的 <a href="https://blog.mlc.ai/2026/11/24/what-must-we-trust-verifying-production-gpu-kernels-with-a-core-assumption-split">TxVerify</a> 把共享的 PTX 规则放进只审查一次的 Core， 把每个 kernel 特有的灰色前提（例如缺失 <code>tcgen05.wait::ld</code>， 或某处用了近似 <code>exp2</code>） 显式写进定理前提， 供人审查。 FlashAttention-4 只需要 8 条。</li>
+  <li><strong>Agent 只提议， 检查器锁死。</strong> <a href="https://arxiv.org/abs/2612.18795">KCert</a> 锁死核心规范， 并在 CI 里用 <code>Print Assumptions</code> 拒绝任何 <code>Admitted</code>。 <a href="https://arxiv.org/abs/2611.18754">KernelArmor</a> 在把 LLM 写的注释交给 VerCors 之前， 先去掉注释并逐字节核对 kernel 代码没有被改动。</li>
+  <li><strong>用真卡校准。</strong> <a href="https://raw.githubusercontent.com/djsaunde/tilecert/main/docs/HARDWARE_MODELS.md">TileCert</a> 在 11 款 GPU 上用 <code>ncu</code> / <code>rocprofv3</code> 核对了 170 个硬件计数器（170/170 精确吻合）， 发现 <strong>MI350X / CDNA4 并不是统一的 64-bank</strong>。 <a href="https://arxiv.org/abs/2612.18795">KCert</a> 实测发现 A100 的 <code>div.approx</code> / <code>lg2.approx</code> 误差超出 NVIDIA 手册标称值， 且 TF32 Tensor Core 会把小的次正规数刷成 0。 <a href="https://arxiv.org/html/2611.02028">LARK</a> 靠硬件差分测试， 抓出了自己把 <code>ex2.approx</code> 错写成 <i>e</i><sup><i>x</i></sup>（应为 2<sup><i>x</i></sup>） 的建模 bug。</li>
+</ul>
+<p lang="en"><span class="lab why">Why it matters</span>A proof is only as good as its hardware model. An uncalibrated model proves facts about a GPU that does not exist.</p>
+<p lang="zh"><span class="lab why">为什么重要</span>证明的可靠程度不会超过它的硬件模型。 没有校准过的模型， 证明的是一块并不存在的 GPU。</p>
+</div>
+</section>
+
+<!-- ============ § 03 PARADIGM MAP ============ -->
+<section id="paradigms">
+<h2 lang="en"><span class="num">§ 03 · five families</span>The paradigm map</h2>
+<h2 lang="zh"><span class="num">§ 03 · 五类路线</span>五类路线一览</h2>
+
+<p lang="en">The reductions combine into five families of tools. The level a tool reads decides what it sees and what it must trust. A tool that reads MLIR keeps loop and layout structure but trusts the backend that lowers it. A tool that reads final ISA trusts nothing below it, but the structure is gone and must be rebuilt or ignored.</p>
+<p lang="zh">这些归约组合成五类工具。 工具读哪一层， 决定了它能看到什么、 必须信任什么。 读 MLIR 的工具保留了循环和布局结构， 但要信任把它 lower 下去的后端。 读最终 ISA 的工具不用信任下面任何东西， 但结构已经丢了， 要么重建， 要么忽略。</p>
+
+<div class="table-wrap wide">
+<table>
+  <thead><tr>
+    <th><span lang="en">Paradigm</span><span lang="zh">路线</span></th>
+    <th><span lang="en">Tools</span><span lang="zh">代表工具</span></th>
+    <th><span lang="en">Reads</span><span lang="zh">读哪一层</span></th>
+    <th><span lang="en">Proves</span><span lang="zh">验证什么</span></th>
+    <th><span lang="en">Latency</span><span lang="zh">速度</span></th>
+    <th><span lang="en">Trade-off</span><span lang="zh">取舍</span></th>
+  </tr></thead>
+  <tbody>
+    <tr>
+      <td class="k"><span lang="en">Verified optimizing compiler</span><span lang="zh">编译变换即证明</span></td>
+      <td><a href="https://arxiv.org/abs/2612.18795">KCert</a>, <a href="https://doi.org/10.1145/3519939.3523446">Exo</a>, <a href="https://arxiv.org/abs/2405.05751">Mirage</a></td>
+      <td><span lang="en">MLIR / scheduling IR</span><span lang="zh">MLIR / 调度 IR</span></td>
+      <td><span lang="en">safety + refinement for any shape / FP bounds</span><span lang="zh">安全 + 任意形状精化 / FP 界</span></td>
+      <td class="n">~3 ms / pass</td>
+      <td><span lang="en">fast enough to drive search; heavy upfront proof (~704K lines of Rocq in KCert)</span><span lang="zh">快到能驱动搜索； 前期证明工程极重（KCert 约 704K 行 Rocq）</span></td>
+    </tr>
+    <tr>
+      <td class="k"><span lang="en">ISA-level full proof</span><span lang="zh">ISA 级完整证明</span></td>
+      <td><a href="https://arxiv.org/abs/2612.05654">TensorLean</a>, <a href="https://github.com/mlc-ai/tx-verify">TxVerify</a>, <a href="https://arxiv.org/abs/2612.14258">Revolta</a>, <a href="https://theory.stanford.edu/~aiken/publications/papers/oopsla26c.pdf">Volta</a>, <a href="https://arxiv.org/abs/2611.33817">SentryWard</a></td>
+      <td><span lang="en">PTX / <strong>AMD <code>.s</code></strong></span><span lang="zh">PTX / <strong>AMD <code>.s</code></strong></span></td>
+      <td><span lang="en">DRF, termination, functional equivalence (+ FP bounds in TensorLean)</span><span lang="zh">DRF、 终止性、 功能等价（TensorLean 还含 FP 界）</span></td>
+      <td class="n"><span lang="en">s – tens of min</span><span lang="zh">秒到数十分钟</span></td>
+      <td><span lang="en">frontend-agnostic, strongest guarantee; needs specs or fixed shapes</span><span lang="zh">不挑前端、 保证最强； 需要规范或固定形状</span></td>
+    </tr>
+    <tr>
+      <td class="k"><span lang="en">DSL / source verification</span><span lang="zh">DSL / 源码级验证</span></td>
+      <td><a href="https://arxiv.org/abs/2612.03145">TensorRace</a>, <a href="https://blog.mlc.ai/2026/12/14/automated-checking-of-gpu-megakernels-with-task-decomposition">MegaVerify</a>, <a href="https://arxiv.org/abs/2612.23724">VeriTile</a>, <a href="https://arxiv.org/abs/2611.18754">KernelArmor</a></td>
+      <td>TVM TIR / Triton / CUDA</td>
+      <td><span lang="en">DRF, memory safety, algorithmic equivalence</span><span lang="zh">DRF、 内存安全、 算法等价</span></td>
+      <td class="n"><span lang="en">s – min</span><span lang="zh">秒到数分钟</span></td>
+      <td><span lang="en">keeps loop and tensor structure, errors near the source; trusts backend lowering</span><span lang="zh">保留循环和张量结构、 报错贴近源码； 信任后端 lowering</span></td>
+    </tr>
+    <tr>
+      <td class="k"><span lang="en">Zero-spec layout / protocol</span><span lang="zh">零规范布局 / 协议</span></td>
+      <td><a href="https://github.com/djsaunde/tilecert">TileCert</a>, Meta <a href="https://github.com/facebookresearch/lean_kernel_verify">LKV</a>, <a href="https://doi.org/10.1145/3776693">Pico</a></td>
+      <td>PTX / SASS / <strong>AMD <code>.s</code></strong> / <code>.ttgir</code></td>
+      <td><span lang="en">layouts, bank conflicts, OOB, hangs, barrier protocols</span><span lang="zh">布局、 bank conflict、 越界、 挂死、 barrier 协议</span></td>
+      <td class="n">0.2–5 s</td>
+      <td><span lang="en"><strong>no per-kernel spec, highest ROI</strong>; no arithmetic equivalence</span><span lang="zh"><strong>零规范、 ROI 最高</strong>； 不证算术等价</span></td>
+    </tr>
+    <tr>
+      <td class="k"><span lang="en">ROCm native ISA guardrails</span><span lang="zh">ROCm 原生 ISA 守卫</span></td>
+      <td><a href="https://rocm.github.io/rocm-systems/rocjitsu/waitcheck/">rocjitsu <code>rj_waitcheck</code> + ConSan</a></td>
+      <td>AMDGPU HSACO ELF</td>
+      <td><span lang="en">missing <code>s_waitcnt</code> hazards / dynamic races</span><span lang="zh">缺失 <code>s_waitcnt</code> 冒险 / 动态竞争</span></td>
+      <td class="n"><span lang="en">seconds</span><span lang="zh">秒级</span></td>
+      <td><span lang="en">works on real ELFs today; already in the <a href="https://github.com/ROCm/aorta/issues/316">ROCm/aorta#316</a> <code>gfx950</code> nightly CI</span><span lang="zh">开箱即扫真实 ELF； 已进入 <a href="https://github.com/ROCm/aorta/issues/316">ROCm/aorta#316</a> 的 <code>gfx950</code> nightly CI</span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<p class="section-end">∎</p>
+</section>
+
+<!-- ============ § 04 SPEEDUPS + PLATE IV ============ -->
+<section id="speedups">
+<h2 lang="en"><span class="num">§ 04 · proofs as an optimizer</span>How proofs turn into speedups</h2>
+<h2 lang="zh"><span class="num">§ 04 · 证明也是优化器</span>证明怎样变成加速</h2>
+
+<p lang="en">The usual picture of formal verification is a slow safety gate at the end of development. On NVIDIA GPUs, five mechanisms now turn proofs directly into faster kernels. They share one root cause: an optimizer is limited by the risk of each move. If a CPU check can certify or refute a move in milliseconds, the optimizer can try moves that a person or a test-only loop would never risk, and spend scarce GPU time only on moves that are already known to be correct.</p>
+<p lang="zh">很多人对形式化验证的印象还是「开发末尾一道很慢的安全闸门」。 在 NVIDIA GPU 上， 现在已经有五种机制把证明直接变成更快的 kernel。 它们的根本原因相同： 优化器受限于每一步改动的风险。 如果 CPU 上几毫秒就能证实或驳倒一步改动， 优化器就敢尝试人工或纯测试闭环不敢冒险的改动， 并把稀缺的 GPU 时间只留给已知正确的改动。</p>
+
+<figure class="plate wide">
+  <div class="plate-meta"><span lang="en">Plate <span class="pn">IV</span> · the verified search loop, and where the five mechanisms act</span><span lang="zh">图 <span class="pn">IV</span> · 验证驱动的搜索闭环， 以及五种机制作用在哪里</span><span>propose → check → time</span></div>
+  <svg viewBox="0 0 960 420" role="img" aria-label="A loop: a proposer suggests a rewrite, a CPU checker proves or refutes it, refuted candidates return with a counterexample, proved candidates are timed on the GPU, and the fastest proved kernel is kept. Five numbered mechanisms act at different points.">
+    <g>
+      <rect x="30" y="74" width="190" height="62" class="box-l"/>
+      <rect x="300" y="74" width="220" height="62" class="box-p"/>
+      <rect x="600" y="74" width="160" height="62" class="box"/>
+      <rect x="820" y="74" width="120" height="62" class="box-p"/>
+      <line x1="220" y1="105" x2="296" y2="105" class="edge" marker-end="url(#ar-ink)"/>
+      <line x1="520" y1="105" x2="596" y2="105" class="edge-p" marker-end="url(#ar-p)"/>
+      <line x1="760" y1="105" x2="816" y2="105" class="edge" marker-end="url(#ar-ink)"/>
+      <path d="M410,136 V176 H125 V140" class="edge-c" marker-end="url(#ar-c)"/>
+      <!-- mechanism badges -->
+      <g style="font-family:var(--mono);font-size:12px;font-weight:700">
+        <circle cx="258" cy="88" r="11" fill="#17192b"/><text x="258" y="92" text-anchor="middle" class="tw">1</text>
+        <circle cx="410" cy="66" r="11" fill="#17192b"/><text x="410" y="70" text-anchor="middle" class="tw">2</text>
+        <circle cx="125" cy="66" r="11" fill="#17192b"/><text x="125" y="70" text-anchor="middle" class="tw">3</text>
+        <circle cx="558" cy="88" r="11" fill="#17192b"/><text x="558" y="92" text-anchor="middle" class="tw">4</text>
+        <circle cx="880" cy="66" r="11" fill="#17192b"/><text x="880" y="70" text-anchor="middle" class="tw">5</text>
+      </g>
+      <line x1="30" y1="214" x2="930" y2="214" class="rule"/>
+      <g style="font-family:var(--mono);font-size:12px;font-weight:700">
+        <circle cx="44" cy="244" r="11" fill="#17192b"/><text x="44" y="248" text-anchor="middle" class="tw">1</text>
+        <circle cx="44" cy="280" r="11" fill="#17192b"/><text x="44" y="284" text-anchor="middle" class="tw">2</text>
+        <circle cx="44" cy="316" r="11" fill="#17192b"/><text x="44" y="320" text-anchor="middle" class="tw">3</text>
+        <circle cx="44" cy="352" r="11" fill="#17192b"/><text x="44" y="356" text-anchor="middle" class="tw">4</text>
+        <circle cx="44" cy="388" r="11" fill="#17192b"/><text x="44" y="392" text-anchor="middle" class="tw">5</text>
+      </g>
+    </g>
+    <g lang="en">
+      <text x="125" y="102" text-anchor="middle" class="t tk">Proposer</text>
+      <text x="125" y="122" text-anchor="middle" class="ts">agent / autotuner</text>
+      <text x="410" y="102" text-anchor="middle" class="t tp">CPU checker</text>
+      <text x="410" y="122" text-anchor="middle" class="ts">ms to seconds per candidate</text>
+      <text x="680" y="102" text-anchor="middle" class="t">GPU timing</text>
+      <text x="680" y="122" text-anchor="middle" class="ts">scarce; proved only</text>
+      <text x="880" y="102" text-anchor="middle" class="t tp">Keep</text>
+      <text x="880" y="122" text-anchor="middle" class="ts">fastest proved</text>
+      <text x="558" y="126" text-anchor="middle" class="tm tp">proved</text>
+      <text x="268" y="196" text-anchor="middle" class="tm tc">✕ counterexample with a source line</text>
+      <text x="70" y="249" class="t">Risk-free search space</text><text x="340" y="249" class="tb">KCert: 1.31–2.10× over PyTorch eager on 250 KernelBench tasks</text>
+      <text x="70" y="285" class="t">Delete conservative sync</text><text x="340" y="285" class="tb">SentryWard: 37.7% of dynamic sync points removed; up to 15% on B200</text>
+      <text x="70" y="321" class="t">Calibrated layout synthesis</text><text x="340" y="321" class="tb">TileCert: llama.cpp tile FA 1.38× on H100, 1.33× on MI350X</text>
+      <text x="70" y="357" class="t">Verify inside the loop</text><text x="340" y="357" class="tb">KernelArmor: 77/77 verified at 0.99× speed; unconstrained only 12/77</text>
+      <text x="70" y="393" class="t">Price the last 1% explicitly</text><text x="340" y="393" class="tb">TxVerify: the compliant wait is 0.3–1% slower on B200, now a choice</text>
+      <text x="30" y="40" class="tl">THE LOOP</text>
+    </g>
+    <g lang="zh">
+      <text x="125" y="102" text-anchor="middle" class="t tk">提议者</text>
+      <text x="125" y="122" text-anchor="middle" class="ts">agent / autotuner</text>
+      <text x="410" y="102" text-anchor="middle" class="t tp">CPU 检查器</text>
+      <text x="410" y="122" text-anchor="middle" class="ts">每个候选毫秒到秒级</text>
+      <text x="680" y="102" text-anchor="middle" class="t">GPU 测速</text>
+      <text x="680" y="122" text-anchor="middle" class="ts">稀缺， 只测已证候选</text>
+      <text x="880" y="102" text-anchor="middle" class="t tp">保留</text>
+      <text x="880" y="122" text-anchor="middle" class="ts">最快的已证版本</text>
+      <text x="558" y="126" text-anchor="middle" class="tm tp">已证</text>
+      <text x="268" y="196" text-anchor="middle" class="tm tc">✕ 带源码行号的反例</text>
+      <text x="70" y="249" class="t">无风险搜索空间</text><text x="340" y="249" class="tb">KCert： 250 个 KernelBench 任务上比 PyTorch eager 快 1.31–2.10×</text>
+      <text x="70" y="285" class="t">删掉保守的同步</text><text x="340" y="285" class="tb">SentryWard： 删掉 37.7% 的动态同步点； B200 上最高快 15%</text>
+      <text x="70" y="321" class="t">按真卡校准的布局合成</text><text x="340" y="321" class="tb">TileCert： llama.cpp tile FA 在 H100 上 1.38×， MI350X 上 1.33×</text>
+      <text x="70" y="357" class="t">在闭环里验证</text><text x="340" y="357" class="tb">KernelArmor： 77/77 通过验证， 速度保留 0.99×； 无约束只有 12/77</text>
+      <text x="70" y="393" class="t">把最后 1% 明码标价</text><text x="340" y="393" class="tb">TxVerify： 合规的 wait 在 B200 上慢 0.3–1%， 变成一个明确的选择</text>
+      <text x="30" y="40" class="tl">闭环</text>
+    </g>
+  </svg>
+  <p class="caption" lang="en">A refuted candidate goes back to the proposer with a counterexample; only proved candidates reach the GPU. Each numbered mechanism changes one point of the loop, and the rows below give its headline result.</p>
+  <p class="caption" lang="zh">被驳倒的候选带着反例回到提议者； 只有已证的候选才会上 GPU。 每个编号的机制改变闭环中的一个点， 下方各行是它的代表性结果。</p>
+</figure>
+
+<h3><span class="thm">1</span><span lang="en">A fast, risk-free search space for agents and autotuners</span><span lang="zh">毫秒级的无风险搜索空间</span></h3>
+<p lang="en">Aggressive rewrites break kernels easily, and testing every candidate on a GPU is slow and still misses corner cases. <a href="https://arxiv.org/abs/2612.18795">KCert</a> proves 96 MLIR-to-MLIR passes once in Rocq, covering <code>mma.sync</code>, <code>cp.async</code>, Hopper TMA + <code>wgmma</code>, online softmax, Winograd and quantized unpacking, and extracts them to OCaml. Checking a candidate costs about 3 ms on a CPU. Agents explore pass schedules freely, prune invalid ones in milliseconds, and spend GPU time only on proved candidates:</p>
+<p lang="zh">改得越激进， 越容易引入静默错误； 每个候选都上 GPU 测， 既慢又漏边角情况。 <a href="https://arxiv.org/abs/2612.18795">KCert</a> 在 Rocq 里把 96 个 MLIR→MLIR pass 各证明一次（覆盖 <code>mma.sync</code>、 <code>cp.async</code>、 Hopper TMA + <code>wgmma</code>、 online softmax、 Winograd 和量化解包）， 再提取成 OCaml。 CPU 上检查一个候选约 3 ms。 agent 可以放手探索 pass 组合， 非法的几毫秒内剪掉， GPU 时间只花在已证的候选上：</p>
+<ul class="tight" lang="en">
+  <li>Across all 250 KernelBench tasks (A100 / GH200), KCert reaches <strong>1.31×–2.10×</strong> over PyTorch eager (<strong>up to 2.20×</strong> under TF32) and <strong>1.22×–1.43×</strong> over <code>torch.compile</code>. Plugged into AccelOpt and CudaForge, it passes <strong>25/25 hidden checks</strong> (raw CUDA failed 3–4), cuts <strong>API spend by 30%–41%</strong>, and makes search <strong>1.8×–3.1×</strong> faster.</li>
+  <li>On A100 quantized LLM GEMV decode, a 7-pass AWQ 4-bit schedule runs in <strong>10.40 µs against vLLM's Marlin at 12.24 µs (1.22×)</strong>. QLoRA NF4 beats bitsandbytes by <strong>1.30×</strong>; BitNet 1.58-bit beats the official kernel by <strong>1.23×, bit-exact</strong>.</li>
+  <li>When the pass library lacked a transformation for KernelBench L2 Task 13, an agent wrote and proved a new pass that commutes a reduction across a 3D convolution: 3,409 verified Rocq lines in 76 minutes for USD 45.36. Latency dropped from <strong>1.580 ms to 1.037 ms</strong> (speedup <strong>10.49× → 16.68×</strong>).</li>
+</ul>
+<ul class="tight" lang="zh">
+  <li>在全部 250 个 KernelBench 任务上（A100 / GH200）， KCert 比 PyTorch eager 快 <strong>1.31×–2.10×</strong>（TF32 下<strong>最高 2.20×</strong>）， 比 <code>torch.compile</code> 快 <strong>1.22×–1.43×</strong>。 接入 AccelOpt 和 CudaForge 后， 隐藏检查 <strong>25/25 全过</strong>（裸写 CUDA 失败 3–4 个）， <strong>API 费用降低 30%–41%</strong>， 搜索快 <strong>1.8×–3.1×</strong>。</li>
+  <li>在 A100 量化 LLM GEMV decode 上， 7 个 pass 组合出的 AWQ 4-bit kernel 跑到 <strong>10.40 µs， vLLM 的 Marlin 是 12.24 µs（1.22×）</strong>。 QLoRA NF4 胜 bitsandbytes <strong>1.30×</strong>； BitNet 1.58-bit 胜官方实现 <strong>1.23×， 且逐位精确</strong>。</li>
+  <li>当 pass 库缺少 KernelBench L2 Task 13 需要的变换时， agent 自己写并证明了一个新 pass： 让 reduction 穿过 3D 卷积交换顺序。 3,409 行已验证的 Rocq， 用时 76 分钟， 花费 45.36 美元。 延迟从 <strong>1.580 ms 降到 1.037 ms</strong>（加速比 <strong>10.49× → 16.68×</strong>）。</li>
+</ul>
+<p lang="en"><a href="https://arxiv.org/abs/2405.05751">Mirage</a> applies the same idea one level up. It searches cross-operator fusions over kernel, threadblock and thread-level graphs, and finite-field equivalence checking discards wrong graphs at once, so the superoptimizer finds fusions that hand-written templates miss.</p>
+<p lang="zh"><a href="https://arxiv.org/abs/2405.05751">Mirage</a> 在更高一层用同一思路： 在 Kernel / Threadblock / Thread 三层图空间里搜索跨算子融合， 用有限域等价检验立刻筛掉错误的图， 让超优化器找到手写模板之外的融合 kernel。</p>
+
+<h3><span class="thm">2</span><span lang="en">Delete conservative synchronization, guided by the proof</span><span lang="zh">由验证驱动， 删掉保守的冗余同步</span></h3>
+<p lang="en">Engineers over-synchronize warp-specialized kernels on purpose. A missing barrier may corrupt one run in ten thousand, and no test will find it, so removing a barrier by hand is a bet nobody takes. <a href="https://arxiv.org/abs/2611.33817">SentryWard</a> turns that bet into a search. It computes the schedule-independent happens-before graph, tries removing barriers and waits one at a time, and keeps every removal that still preserves well-synchronization, race freedom, resource-lifetime safety and equivalence. Across <strong>95 kernels</strong> it removed <strong>37.7% of dynamically executed sync points</strong> (83 of 95 kernels got fewer) and delivered <strong>up to 15% wall-clock speedup on an NVIDIA B200</strong>.</p>
+<p lang="zh">写 warp-specialized kernel 时， 工程师是故意多插同步的： 少一个 barrier 可能一万次里才错一次， 没有测试能找到它， 所以手动删 barrier 是谁也不愿下的赌注。 <a href="https://arxiv.org/abs/2611.33817">SentryWard</a> 把这个赌注变成搜索： 先算出与调度无关的偏序图， 再逐个尝试删除 barrier 和 wait， 只要删完仍然满足良同步、 无竞争、 资源生命周期安全和等价性， 就保留这次删除。 在 <strong>95 个 kernel</strong> 上， 它删掉了 <strong>37.7% 的动态执行同步点</strong>（83/95 个 kernel 有削减）， 在 <strong>NVIDIA B200 上最高带来 15% 的端到端加速</strong>。</p>
+
+<h3><span class="thm">3</span><span lang="en">Hardware-calibrated layout synthesis</span><span lang="zh">按真卡校准的布局合成</span></h3>
+<p lang="en">Bank conflicts hide in particular shapes and alignments, and arithmetic done by hand about them goes wrong easily. <a href="https://djsaunde.github.io/tilecert.html">TileCert</a> formalizes CuTe layout algebra, GF(2) linear layouts and the bank models of 11 GPUs in Lean 4. It audits compiled PTX, SASS, AMDGPU <code>.s</code> and <code>.ttgir</code>, then synthesizes a conflict-free XOR swizzle or row padding:</p>
+<p lang="zh">共享内存 bank conflict 往往藏在特定形状或边界对齐里， 手算很容易出错。 <a href="https://djsaunde.github.io/tilecert.html">TileCert</a> 在 Lean 4 中形式化了 CuTe 布局代数、 GF(2) 线性布局和 11 款 GPU 的 bank 模型。 它审计编译后的 PTX、 SASS、 AMDGPU <code>.s</code> 和 <code>.ttgir</code>， 再合成无冲突的 XOR swizzle 或行 padding：</p>
+<ul class="tight" lang="en">
+  <li><a href="https://github.com/ggml-org/llama.cpp/pull/34262"><code>llama.cpp#34262</code></a> (tiled FlashAttention): at <code>DKQ = 112</code> (28 floats per row), a fixed <code>+4</code> padding made the row stride 32 floats (128 B), so every row hit the same bank. Setting <code>pad = 0</code> gave <strong>1.38× on H100</strong> (0 conflicts) and <strong>1.33× on MI350X</strong> (96% fewer conflicts).</li>
+  <li><a href="https://github.com/pytorch/pytorch/pull/209355"><code>pytorch/pytorch#209355</code></a> (CUDA <code>cummax</code> / <code>cummin</code>): a parametric check found a 2-way <code>int64_t</code> bank conflict. A register warp-shuffle scan gave <strong>1.26×–2.23× on H100</strong>.</li>
+  <li><a href="https://github.com/Dao-AILab/quack/pull/288"><code>Dao-AILab/quack#288</code></a> (CuTeDSL Hadamard): fixing an under-shifted swizzle at <code>N = 256 / 512</code> gave <strong>1.22× / 1.06× on H100</strong>.</li>
+</ul>
+<ul class="tight" lang="zh">
+  <li><a href="https://github.com/ggml-org/llama.cpp/pull/34262"><code>llama.cpp#34262</code></a>（Tiled FlashAttention）： <code>DKQ = 112</code> 时每行 28 个 float， 原代码固定 <code>+4</code> padding 把行步长推到 32 个 float（128 B）， 每一行都撞同一个 bank。 改成 <code>pad = 0</code> 后， <strong>H100 上 1.38×</strong>（0 冲突）， <strong>MI350X 上 1.33×</strong>（冲突减少 96%）。</li>
+  <li><a href="https://github.com/pytorch/pytorch/pull/209355"><code>pytorch/pytorch#209355</code></a>（CUDA <code>cummax</code> / <code>cummin</code>）： 参数化检查抓出 <code>int64_t</code> 的 2-way bank conflict， 改用寄存器 warp-shuffle scan 后 <strong>H100 上 1.26×–2.23×</strong>。</li>
+  <li><a href="https://github.com/Dao-AILab/quack/pull/288"><code>Dao-AILab/quack#288</code></a>（CuTeDSL Hadamard）： 修复 <code>N = 256 / 512</code> 时移位不足的 swizzle， <strong>H100 上 1.22× / 1.06×</strong>。</li>
+</ul>
+<div class="callout cex">
+  <span class="ctag" lang="en">✕ Counterexample · pytorch/FBGEMM#6979</span>
+  <span class="ctag" lang="zh">✕ 反例 · pytorch/FBGEMM#6979</span>
+  <p lang="en">The first XOR swizzle in <a href="https://github.com/pytorch/FBGEMM/pull/6979">FBGEMM#6979</a> removed nearly all bank conflicts, yet H100 speed fell to <strong>0.994×</strong>. The SASS showed why: XORing column bit 0 broke 8-byte alignment, so <code>ptxas</code> split each <code>LDS.64</code> into two <code>LDS.32</code>. Once the synthesizer was constrained to preserve vector alignment (<code>MBase</code>), <code>LDS.64</code> stayed intact: <strong>0 conflicts and 1.09× on H100</strong>. The goal is fewer cycles, not fewer conflicts, and only a model of the instruction that actually issues can tell them apart.</p>
+  <p lang="zh"><a href="https://github.com/pytorch/FBGEMM/pull/6979">FBGEMM#6979</a> 的第一版 XOR swizzle 几乎消除了所有 bank conflict， H100 却反而变慢到 <strong>0.994×</strong>。 查 SASS 才知道原因： XOR 改动了列索引的第 0 位， 破坏了 8 字节对齐， <code>ptxas</code> 只好把每条 <code>LDS.64</code> 拆成两条 <code>LDS.32</code>。 把「保持向量对齐（<code>MBase</code>）」 写进合成器的硬约束后， <code>LDS.64</code> 保持完整： <strong>0 冲突， H100 上 1.09×</strong>。 目标是更少的周期， 不是更少的冲突； 只有对真正发出的指令建模， 才能区分两者。</p>
+</div>
+
+<h3><span class="thm">4</span><span lang="en">Verify inside the AI loop, at zero runtime cost</span><span lang="zh">把验证放进 AI 优化闭环， 且零运行时开销</span></h3>
+<p lang="en">Where the check runs matters as much as what it checks. A gate inside the loop rejects an unsafe step before later steps build on it. A filter after the loop can only discard whole trajectories, together with every safe improvement made after the first unsafe step. <a href="https://arxiv.org/abs/2611.18754">KernelArmor</a> measured the difference on 77 trajectories over 11 KernelBench tasks:</p>
+<p lang="zh">检查放在哪里， 和检查什么同样重要。 闭环里的闸门会在后续步骤叠加上去之前拒绝不安全的一步； 闭环之后的过滤只能丢掉整条轨迹， 连同第一个不安全步骤之后的所有安全改进。 <a href="https://arxiv.org/abs/2611.18754">KernelArmor</a> 在 11 个 KernelBench 任务、 共 77 条轨迹上测出了这个差别：</p>
+<ul class="tight" lang="en">
+  <li><strong>Gated in the loop:</strong> <strong>77/77 (100%) verified</strong>, keeping <strong>99% (0.99×)</strong> of the unconstrained geometric-mean speedup. Fused GEMM reached <strong>21.50× / 21.53×</strong>, 6%–13% faster than the unconstrained arm.</li>
+  <li><strong>Unconstrained:</strong> only <strong>15.6% (12/77)</strong> verified. Filtering the unsafe versions afterwards collapsed performance: cumsum fell to <strong>0.16×</strong> and LayerNorm to <strong>1.74×</strong>.</li>
+</ul>
+<ul class="tight" lang="zh">
+  <li><strong>闭环内带验证：</strong> <strong>77/77（100%） 通过验证</strong>， 几何平均加速保留了无约束版本的 <strong>99%（0.99×）</strong>。 Fused GEMM 达到 <strong>21.50× / 21.53×</strong>， 比无约束版本快 6%–13%。</li>
+  <li><strong>无约束：</strong> 只有 <strong>15.6%（12/77）</strong> 通过验证。 事后过滤掉不安全版本后， 性能直接塌方： cumsum 掉到 <strong>0.16×</strong>， LayerNorm 掉到 <strong>1.74×</strong>。</li>
+</ul>
+<p lang="en"><a href="https://blog.mlc.ai/2026/12/14/automated-checking-of-gpu-megakernels-with-task-decomposition">MegaVerify</a> shows why the checker should leave nothing behind in production. It lowers verified link contracts straight into native GPU sync instructions, so no checking code ships. Across <strong>2,227 configurations of 92 kernels on B200</strong>, <strong>83% are within 1% and 96% within 3%</strong> of the hand-written kernels. On its full set of 97 kernels it found <strong>52 real bugs</strong>.</p>
+<p lang="zh"><a href="https://blog.mlc.ai/2026/12/14/automated-checking-of-gpu-megakernels-with-task-decomposition">MegaVerify</a> 说明了为什么检查器不应该在生产环境留下任何东西： 它把已验证的 link 契约直接 lower 成原生 GPU 同步指令， 不带任何检查代码上线。 在 B200 上 <strong>92 个 kernel 的 2,227 个配置</strong>里， <strong>83% 与手写版相差 1% 以内， 96% 在 3% 以内</strong>。 在全部 97 个 kernel 上， 它找到了 <strong>52 个真实 bug</strong>。</p>
+
+<h3><span class="thm">5</span><span lang="en">Make the 1% correctness-versus-speed trade-off explicit</span><span lang="zh">看清「用正确性赌 1% 速度」 的真实代价</span></h3>
+<p lang="en"><a href="https://blog.mlc.ai/2026/11/24/what-must-we-trust-verifying-production-gpu-kernels-with-a-core-assumption-split">TxVerify</a> found a conditionally skipped <code>mbarrier.wait</code> in vLLM's Inkling 2 decode kernel (Gluon) that violated the PTX spec. Moving the wait outside the branch made the kernel <strong>0.3%–1% slower on B200</strong>. Many hand-tuned kernels bet on accidental hardware timing without saying so.</p>
+<p lang="zh"><a href="https://blog.mlc.ai/2026/11/24/what-must-we-trust-verifying-production-gpu-kernels-with-a-core-assumption-split">TxVerify</a> 在 vLLM 的 Inkling 2 decode kernel（Gluon） 里抓出一个被条件跳过的 <code>mbarrier.wait</code>， 它违反了 PTX 规范。 把 wait 移出分支后， kernel 在 <strong>B200 上慢了 0.3%–1%</strong>。 很多极致手调的 kernel， 其实在不声不响地赌硬件的偶然时序。</p>
+<div class="callout">
+  <span class="ctag" lang="en">⊢ Lemma</span>
+  <span class="ctag" lang="zh">⊢ 引理</span>
+  <p lang="en">Verification does not force the slow choice. It turns an invisible gamble into a visible one, so a person decides whether to fix it or to sign the assumption.</p>
+  <p lang="zh">形式化验证并不强迫你选慢的那一边。 它把看不见的赌注变成看得见的选择， 由人来决定是修复， 还是签字承担这条假设。</p>
+</div>
+<p class="section-end">∎</p>
+</section>
+
+<!-- ============ § 05 MI355X + PLATES V, VI ============ -->
+<section id="mi355x">
+<h2 lang="en"><span class="num">§ 05 · gfx950</span>What changes on FlyDSL + MI355X</h2>
+<h2 lang="zh"><span class="num">§ 05 · gfx950</span>换到 FlyDSL + MI355X， 什么变了</h2>
+
+<p lang="en">Copying an NVIDIA PTX verifier would miss both AMD's main advantages and FlyDSL's real failure modes. Reading the FlyDSL checkout at <a href="https://github.com/ROCm/FlyDSL/commit/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8"><code>c6eef71</code></a> shows two structural advantages and four CDNA4 facts that any verifier must model.</p>
+<p lang="zh">照搬 NVIDIA 的 PTX 验证器， 既会错过 AMD 最大的优势， 也会错过 FlyDSL 真实的出错方式。 读 FlyDSL 在 <a href="https://github.com/ROCm/FlyDSL/commit/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8"><code>c6eef71</code></a> 的源码， 可以看到两个结构性优势， 以及任何验证器都必须建模的四个 CDNA4 事实。</p>
+
+<h3><span class="thm">+2</span><span lang="en">Two advantages NVIDIA does not have</span><span lang="zh">两个 NVIDIA 没有的优势</span></h3>
+<ol class="tight" lang="en">
+  <li><strong>No <code>ptxas → SASS</code> black box.</strong> On NVIDIA, a proof about PTX can still be undone by the closed <code>ptxas</code>; the FBGEMM <code>LDS.64</code> split in §04 is one example. On MI355X, FlyDSL's <code>17_final_isa.s</code> <em>is</em> the machine ISA that runs: register allocation, <code>s_waitcnt</code>, <code>s_nop</code> and <code>ds_*</code> accesses are all visible. With <code>FLYDSL_GPU_ARCH=gfx950</code>, <code>COMPILE_ONLY=1</code> and <code>FLYDSL_DUMP_IR=1</code> / <code>FLYDSL_DEBUG_DUMP_ASM=1</code>, a CPU-only machine emits every MLIR stage, LLVM IR, <code>.s</code> and HSACO (<a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/python/flydsl/compiler/jit_function.py#L607-L626"><code>jit_function.py</code> L607–L626</a>). <em>Not run on the host that wrote this, because <code>build-fly/</code> is not built there; the capability is read from <code>jit_function.py</code> and CPU unit tests such as <a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/tests/unit/test_dump_asm.py"><code>tests/unit/test_dump_asm.py</code></a>.</em></li>
+  <li><strong>We own the layout layer.</strong> FlyDSL exposes <code>01_fly_canonicalize.mlir</code> (<code>!fly.layout</code>, <code>!fly.swizzle</code>, <code>SharedAllocator</code> slots) through <code>04_fly_int_swizzle_simplify.mlir</code>, <code>08_convert_fly_to_rocdl.mlir</code> and <code>17_final_isa.s</code>. We do not pay TensorLean's 51%–76% tax to rebuild layouts from flat assembly.</li>
+</ol>
+<ol class="tight" lang="zh">
+  <li><strong>没有 <code>ptxas → SASS</code> 黑盒。</strong> 在 NVIDIA 上， 证明过的 PTX 仍可能被闭源 <code>ptxas</code> 改坏， §04 里 FBGEMM 的 <code>LDS.64</code> 拆分就是一例。 在 MI355X 上， FlyDSL 产出的 <code>17_final_isa.s</code> <em>就是</em>最终执行的机器 ISA： 寄存器分配、 <code>s_waitcnt</code>、 <code>s_nop</code> 和 <code>ds_*</code> 访问全部可见。 设置 <code>FLYDSL_GPU_ARCH=gfx950</code>、 <code>COMPILE_ONLY=1</code> 和 <code>FLYDSL_DUMP_IR=1</code> / <code>FLYDSL_DEBUG_DUMP_ASM=1</code>， 纯 CPU 机器就能吐出每一层 MLIR、 LLVM IR、 <code>.s</code> 和 HSACO（<a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/python/flydsl/compiler/jit_function.py#L607-L626"><code>jit_function.py</code> L607–L626</a>）。 <em>写作所用的机器没有构建 <code>build-fly/</code>， 所以没有实跑； 这项能力依据 <code>jit_function.py</code> 和 <a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/tests/unit/test_dump_asm.py"><code>tests/unit/test_dump_asm.py</code></a> 等 CPU 单测确认。</em></li>
+  <li><strong>布局层在我们自己手里。</strong> FlyDSL 的管线天然暴露 <code>01_fly_canonicalize.mlir</code>（带完整的 <code>!fly.layout</code>、 <code>!fly.swizzle</code> 和 <code>SharedAllocator</code> 槽位）， 一直到 <code>04_fly_int_swizzle_simplify.mlir</code>、 <code>08_convert_fly_to_rocdl.mlir</code> 和 <code>17_final_isa.s</code>。 我们不用像 TensorLean 那样， 花 51%–76% 的人工从平铺汇编里反推布局。</li>
+</ol>
+
+<h3><span class="thm">4 facts</span><span lang="en">Four CDNA4 facts any verifier must model</span><span lang="zh">任何验证器都必须建模的四个 CDNA4 事实</span></h3>
+<p lang="en"><strong>1 · <code>s_barrier</code> does not drain <code>vmcnt</code> or <code>lgkmcnt</code>.</strong> A workgroup barrier aligns control flow only. DMA and <code>ds_read</code> / <code>ds_write</code> that a wave issued before the barrier can still be in flight after it. Plate V shows the race this causes, and why the fix is a wait, not another barrier.</p>
+<p lang="zh"><strong>1 · <code>s_barrier</code> 不排空 <code>vmcnt</code> 和 <code>lgkmcnt</code>。</strong> workgroup barrier 只对齐控制流。 一个 wave 在 barrier 之前发出的 DMA 和 <code>ds_read</code> / <code>ds_write</code>， 过了 barrier 之后仍然可能在路上。 图 V 画出了由此产生的竞争， 以及为什么修复是加一条等待， 而不是再加一个 barrier。</p>
+
+<figure class="plate wide">
+  <div class="plate-meta"><span lang="en">Plate <span class="pn">V</span> · a barrier aligns control flow, a wait drains a queue</span><span lang="zh">图 <span class="pn">V</span> · barrier 对齐控制流， wait 排空队列</span><span>s_barrier · s_waitcnt</span></div>
+  <svg viewBox="0 0 960 470" role="img" aria-label="Buggy timeline: wave 0 writes LDS and hits the barrier, wave 1 passes the barrier and reads before the write lands. Fixed timeline: wave 0 waits for lgkmcnt(0) before the barrier, so the read sees the new data. Bottom: with 35 DMA ops issued, vmcnt(24) guarantees only the oldest 11, while vmcnt(20) guarantees the oldest 15.">
+    <!-- A: buggy -->
+    <g>
+      <line x1="140" y1="70" x2="940" y2="70" class="edge-d"/>
+      <line x1="140" y1="120" x2="940" y2="120" class="edge-d"/>
+      <line x1="140" y1="166" x2="940" y2="166" class="rule"/>
+      <rect x="170" y="56" width="110" height="28" class="box"/>
+      <rect x="400" y="56" width="110" height="28" class="box-a"/>
+      <rect x="400" y="106" width="110" height="28" class="box-a"/>
+      <rect x="540" y="106" width="110" height="28" class="box-c"/>
+      <line x1="510" y1="48" x2="510" y2="176" class="edge-d"/>
+      <path d="M225,84 C300,150 640,150 738,160" class="edge-c" marker-end="url(#ar-c)"/>
+      <rect x="740" y="158" width="70" height="16" class="cell-c"/>
+      <text x="225" y="75" text-anchor="middle" class="tmk">ds_write</text>
+      <text x="455" y="75" text-anchor="middle" class="tmk">s_barrier</text>
+      <text x="455" y="125" text-anchor="middle" class="tmk">s_barrier</text>
+      <text x="595" y="125" text-anchor="middle" class="tmk tc">ds_read</text>
+      <text x="666" y="126" class="tmk tc">✕ stale</text>
+    </g>
+    <!-- B: fixed -->
+    <g>
+      <line x1="140" y1="250" x2="940" y2="250" class="edge-d"/>
+      <line x1="140" y1="300" x2="940" y2="300" class="edge-d"/>
+      <line x1="140" y1="346" x2="940" y2="346" class="rule"/>
+      <rect x="170" y="236" width="110" height="28" class="box"/>
+      <rect x="296" y="236" width="190" height="28" class="box-p"/>
+      <rect x="500" y="236" width="110" height="28" class="box-a"/>
+      <rect x="500" y="286" width="110" height="28" class="box-a"/>
+      <rect x="640" y="286" width="110" height="28" class="box-p"/>
+      <line x1="610" y1="228" x2="610" y2="356" class="edge-d"/>
+      <path d="M225,264 C250,320 320,338 376,340" class="edge-p" marker-end="url(#ar-p)"/>
+      <rect x="378" y="338" width="70" height="16" class="cell-p"/>
+      <text x="225" y="255" text-anchor="middle" class="tmk">ds_write</text>
+      <text x="391" y="255" text-anchor="middle" class="tmk tp">s_waitcnt lgkmcnt(0)</text>
+      <text x="555" y="255" text-anchor="middle" class="tmk">s_barrier</text>
+      <text x="555" y="305" text-anchor="middle" class="tmk">s_barrier</text>
+      <text x="695" y="305" text-anchor="middle" class="tmk tp">ds_read</text>
+      <text x="766" y="306" class="tmk tp">✓ fresh</text>
+    </g>
+    <!-- C: counting -->
+    <g>
+      <line x1="20" y1="378" x2="940" y2="378" class="rule"/>
+      <rect x="150" y="410" width="18" height="18" class="cell-p"/><rect x="170" y="410" width="18" height="18" class="cell-p"/><rect x="190" y="410" width="18" height="18" class="cell-p"/><rect x="210" y="410" width="18" height="18" class="cell-p"/><rect x="230" y="410" width="18" height="18" class="cell-p"/><rect x="250" y="410" width="18" height="18" class="cell-p"/><rect x="270" y="410" width="18" height="18" class="cell-p"/><rect x="290" y="410" width="18" height="18" class="cell-p"/><rect x="310" y="410" width="18" height="18" class="cell-p"/><rect x="330" y="410" width="18" height="18" class="cell-p"/><rect x="350" y="410" width="18" height="18" class="cell-p"/>
+      <rect x="370" y="410" width="18" height="18" class="cell-c"/><rect x="390" y="410" width="18" height="18" class="cell-c"/><rect x="410" y="410" width="18" height="18" class="cell-c"/><rect x="430" y="410" width="18" height="18" class="cell-c"/>
+      <rect x="450" y="410" width="18" height="18" class="cell"/><rect x="470" y="410" width="18" height="18" class="cell"/><rect x="490" y="410" width="18" height="18" class="cell"/><rect x="510" y="410" width="18" height="18" class="cell"/><rect x="530" y="410" width="18" height="18" class="cell"/><rect x="550" y="410" width="18" height="18" class="cell"/><rect x="570" y="410" width="18" height="18" class="cell"/><rect x="590" y="410" width="18" height="18" class="cell"/><rect x="610" y="410" width="18" height="18" class="cell"/><rect x="630" y="410" width="18" height="18" class="cell"/><rect x="650" y="410" width="18" height="18" class="cell"/><rect x="670" y="410" width="18" height="18" class="cell"/><rect x="690" y="410" width="18" height="18" class="cell"/><rect x="710" y="410" width="18" height="18" class="cell"/><rect x="730" y="410" width="18" height="18" class="cell"/><rect x="750" y="410" width="18" height="18" class="cell"/><rect x="770" y="410" width="18" height="18" class="cell"/><rect x="790" y="410" width="18" height="18" class="cell"/><rect x="810" y="410" width="18" height="18" class="cell"/><rect x="830" y="410" width="18" height="18" class="cell"/>
+      <line x1="369" y1="402" x2="369" y2="436" class="edge-c"/>
+      <line x1="449" y1="402" x2="449" y2="436" class="edge-p"/>
+      <text x="369" y="398" text-anchor="middle" class="tm tc">vmcnt(24)</text>
+      <text x="449" y="398" text-anchor="middle" class="tm tp">vmcnt(20)</text>
+    </g>
+
+    <g lang="en">
+      <text x="20" y="34" class="tl tc">① BUGGY · BARRIER WITHOUT A WAIT</text>
+      <text x="20" y="74" class="tm">wave 0</text>
+      <text x="20" y="124" class="tm">wave 1</text>
+      <text x="20" y="170" class="tm">LDS</text>
+      <text x="530" y="58" class="ts">barrier releases: control flow aligned</text>
+      <text x="300" y="190" class="tm tc">lgkmcnt &gt; 0: write still in flight</text>
+      <text x="820" y="171" class="tm tc">lands late</text>
+      <text x="20" y="214" class="tl">② FIXED · WAIT, THEN BARRIER</text>
+      <text x="20" y="254" class="tm">wave 0</text>
+      <text x="20" y="304" class="tm">wave 1</text>
+      <text x="20" y="350" class="tm">LDS</text>
+      <text x="458" y="368" class="tm tp">lands before the wait returns</text>
+      <text x="20" y="398" class="tl">③ COUNTING</text>
+      <text x="20" y="423" class="tm">35 DMA ops</text>
+      <text x="20" y="438" class="tm">oldest → newest</text>
+      <text x="150" y="456" class="tm tp">0–10 landed at vmcnt(24)</text>
+      <text x="370" y="456" class="tm tc">11–14 needed, may be in flight</text>
+      <text x="640" y="456" class="tm">15–34 allowed in flight</text>
+    </g>
+    <g lang="zh">
+      <text x="20" y="34" class="tl tc">① 错误 · 只有 BARRIER， 没有 WAIT</text>
+      <text x="20" y="74" class="tm">wave 0</text>
+      <text x="20" y="124" class="tm">wave 1</text>
+      <text x="20" y="170" class="tm">LDS</text>
+      <text x="530" y="58" class="ts">barrier 放行： 只对齐了控制流</text>
+      <text x="300" y="190" class="tm tc">lgkmcnt &gt; 0： 写入还在路上</text>
+      <text x="820" y="171" class="tm tc">晚到</text>
+      <text x="20" y="214" class="tl">② 正确 · 先 WAIT， 再 BARRIER</text>
+      <text x="20" y="254" class="tm">wave 0</text>
+      <text x="20" y="304" class="tm">wave 1</text>
+      <text x="20" y="350" class="tm">LDS</text>
+      <text x="458" y="368" class="tm tp">wait 返回前写入已落地</text>
+      <text x="20" y="398" class="tl">③ 计数</text>
+      <text x="20" y="423" class="tm">35 个 DMA</text>
+      <text x="20" y="438" class="tm">从旧到新</text>
+      <text x="150" y="456" class="tm tp">0–10： vmcnt(24) 时已落地</text>
+      <text x="370" y="456" class="tm tc">11–14： 要用， 但可能还在路上</text>
+      <text x="640" y="456" class="tm">15–34： 允许仍在路上</text>
+    </g>
+  </svg>
+  <p class="caption" lang="en">The barrier releases both waves at the same instant, but wave 0's LDS write is still queued, so wave 1 reads stale data. A wait on the counter, placed before the barrier, is the only thing that drains the queue. The same counting explains a real FlyDSL bug: with 35 DMA ops issued and loads completing in order, <code>s_waitcnt vmcnt(N)</code> guarantees the oldest 35 − N, so <code>vmcnt(24)</code> leaves 4 needed tiles unguaranteed that <code>vmcnt(20)</code> would cover.</p>
+  <p class="caption" lang="zh">barrier 在同一时刻放行两个 wave， 但 wave 0 的 LDS 写入还在队列里， wave 1 读到了旧数据。 只有在 barrier 之前对计数器做等待， 才能排空队列。 同样的计数也解释了 FlyDSL 的一个真实 bug： 发出 35 个 DMA、 load 按顺序完成时， <code>s_waitcnt vmcnt(N)</code> 只保证最早的 35 − N 个已落地， 所以 <code>vmcnt(24)</code> 比 <code>vmcnt(20)</code> 少保证了 4 个要用的 tile。</p>
+</figure>
+
+<p lang="en"><strong>2 · Four LDS DMA paths.</strong> Production <code>gfx950</code> kernels move data into LDS in four ways: <code>raw.ptr.buffer.load.lds</code> (often with manual <code>!llvm.noalias_scopes</code>), <code>buffer.load.async.lds</code>, <code>global.load.async.lds</code>, and <code>llvm.inline_asm</code> that issues <code>buffer_load_dwordx4 ... offen lds</code> with a hand-set <code>m0</code>, as in <a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/kernels/gemm/fp4_gemm_4wave.py#L182-L186"><code>fp4_gemm_4wave.py</code> L182–L186</a>. LLVM cannot see the memory effects inside inline asm, so it inserts no waits for that path. A verifier that reads only MLIR or LLVM IR misses this path completely.</p>
+<p lang="zh"><strong>2 · 四条 LDS DMA 路径。</strong> 生产级 <code>gfx950</code> kernel 有四种把数据搬进 LDS 的方式： <code>raw.ptr.buffer.load.lds</code>（常配合手工 <code>!llvm.noalias_scopes</code>）、 <code>buffer.load.async.lds</code>、 <code>global.load.async.lds</code>， 以及用 <code>llvm.inline_asm</code> 发 <code>buffer_load_dwordx4 ... offen lds</code> 并手动设置 <code>m0</code>， 例如 <a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/kernels/gemm/fp4_gemm_4wave.py#L182-L186"><code>fp4_gemm_4wave.py</code> L182–L186</a>。 LLVM 看不见 inline asm 里的访存， 不会为这条路径插任何等待。 只读 MLIR 或 LLVM IR 的验证器会完全漏掉它。</p>
+
+<p lang="en"><strong>3 · Width-dependent 32 / 64-bank half-wave LDS.</strong> <a href="https://raw.githubusercontent.com/djsaunde/tilecert/main/docs/HARDWARE_MODELS.md">TileCert's 24/24 MI350X <code>rocprofv3</code> measurements</a> show that every <code>ds_*</code> instruction runs as two 32-lane halves. <code>b8</code> / <code>b16</code> / <code>b32</code> map mod <strong>32 banks</strong>; <code>b64</code> and <code>ds_read_b64_tr_*</code> map mod <strong>64 banks in 1 cycle</strong>; <code>b96</code> / <code>b128</code> map mod <strong>64 banks in 2 cycles</strong>. So the classic <code>Swizzle&lt;3,4,3&gt;</code> from NVIDIA and MI300X costs <strong>+4 stall cycles per wavefront</strong> on MI355X <code>ds_read_b128</code>, while <code>Swizzle&lt;4,4,4&gt;</code> gives 0 on both MI300X and MI355X (Plate VI). A bank model copied from another GPU gives a wrong answer here.</p>
+<p lang="zh"><strong>3 · 随访问宽度变化的 32 / 64-bank 半波 LDS。</strong> <a href="https://raw.githubusercontent.com/djsaunde/tilecert/main/docs/HARDWARE_MODELS.md">TileCert 在 MI350X 上用 <code>rocprofv3</code> 实测的 24/24 个计数器</a>表明： 每条 <code>ds_*</code> 指令都分成两个 32-lane 半波执行。 <code>b8</code> / <code>b16</code> / <code>b32</code> 按 <strong>32 bank</strong> 取模； <code>b64</code> 和 <code>ds_read_b64_tr_*</code> 按 <strong>64 bank、 1 拍</strong>； <code>b96</code> / <code>b128</code> 按 <strong>64 bank、 2 拍</strong>。 所以从 NVIDIA 或 MI300X 照搬来的经典 <code>Swizzle&lt;3,4,3&gt;</code>， 在 MI355X 的 <code>ds_read_b128</code> 上<strong>每个 wavefront 多 4 拍 stall</strong>； 换成 <code>Swizzle&lt;4,4,4&gt;</code> 后在 MI300X 和 MI355X 上都是 0（图 VI）。 从别的 GPU 抄来的 bank 模型， 在这里会给出错误答案。</p>
+
+<figure class="plate wide">
+  <div class="plate-meta"><span lang="en">Plate <span class="pn">VI</span> · the CDNA4 LDS is not a flat 64-bank array</span><span lang="zh">图 <span class="pn">VI</span> · CDNA4 的 LDS 不是统一的 64-bank</span><span>half-wave · swizzle</span></div>
+  <svg viewBox="0 0 960 388" role="img" aria-label="A 64-lane ds instruction issues as two 32-lane halves. Bank mapping depends on access width. On MI355X ds_read_b128, Swizzle 3,4,3 costs 4 stall cycles per wavefront and Swizzle 4,4,4 costs none.">
+    <!-- lanes -->
+    <g>
+      <rect x="40" y="70" width="192" height="26" class="box-l"/>
+      <rect x="236" y="70" width="192" height="26" class="box-a"/>
+      <path d="M46,70 V96 M52,70 V96 M58,70 V96 M64,70 V96 M70,70 V96 M76,70 V96 M82,70 V96 M88,70 V96 M94,70 V96 M100,70 V96 M106,70 V96 M112,70 V96 M118,70 V96 M124,70 V96 M130,70 V96 M136,70 V96 M142,70 V96 M148,70 V96 M154,70 V96 M160,70 V96 M166,70 V96 M172,70 V96 M178,70 V96 M184,70 V96 M190,70 V96 M196,70 V96 M202,70 V96 M208,70 V96 M214,70 V96 M220,70 V96 M226,70 V96" stroke="#2b3a94" stroke-width="0.5" opacity="0.5"/>
+      <path d="M242,70 V96 M248,70 V96 M254,70 V96 M260,70 V96 M266,70 V96 M272,70 V96 M278,70 V96 M284,70 V96 M290,70 V96 M296,70 V96 M302,70 V96 M308,70 V96 M314,70 V96 M320,70 V96 M326,70 V96 M332,70 V96 M338,70 V96 M344,70 V96 M350,70 V96 M356,70 V96 M362,70 V96 M368,70 V96 M374,70 V96 M380,70 V96 M386,70 V96 M392,70 V96 M398,70 V96 M404,70 V96 M410,70 V96 M416,70 V96 M422,70 V96" stroke="#a2670f" stroke-width="0.5" opacity="0.5"/>
+      <line x1="136" y1="98" x2="136" y2="132" class="edge-l" marker-end="url(#ar-l)"/>
+      <line x1="332" y1="98" x2="332" y2="132" class="edge" style="stroke:#a2670f" marker-end="url(#ar-g)"/>
+      <rect x="56" y="136" width="160" height="34" class="box-l"/>
+      <rect x="252" y="136" width="160" height="34" class="box-a"/>
+      <text x="44" y="88" class="tm">0</text><text x="214" y="88" class="tm">31</text>
+      <text x="240" y="88" class="tm">32</text><text x="410" y="88" class="tm">63</text>
+    </g>
+    <!-- width table -->
+    <g>
+      <line x1="480" y1="62" x2="940" y2="62" class="edge"/>
+      <rect x="480" y="70" width="460" height="32" class="cell"/>
+      <rect x="480" y="106" width="460" height="32" class="cell-p"/>
+      <rect x="480" y="142" width="460" height="32" class="cell-p"/>
+      <text x="494" y="91" class="tmk">b8 / b16 / b32</text>
+      <text x="494" y="127" class="tmk">b64 · ds_read_b64_tr_*</text>
+      <text x="494" y="163" class="tmk">b96 / b128</text>
+      <text x="720" y="91" class="tmk">mod 32</text>
+      <text x="720" y="127" class="tmk tp">mod 64</text>
+      <text x="720" y="163" class="tmk tp">mod 64</text>
+      <text x="840" y="127" class="tmk">1</text>
+      <text x="840" y="163" class="tmk">2</text>
+    </g>
+    <!-- swizzle bars -->
+    <g>
+      <line x1="20" y1="200" x2="940" y2="200" class="rule"/>
+      <line x1="330" y1="240" x2="330" y2="350" class="edge"/>
+      <rect x="330" y="250" width="320" height="30" fill="#b3124e" opacity="0.85"/>
+      <rect x="330" y="306" width="3" height="30" fill="#1d6b57"/>
+      <text x="662" y="271" class="tmk tc">+4</text>
+      <text x="344" y="327" class="tmk tp">0</text>
+      <line x1="410" y1="350" x2="410" y2="356" class="rule"/><line x1="490" y1="350" x2="490" y2="356" class="rule"/><line x1="570" y1="350" x2="570" y2="356" class="rule"/><line x1="650" y1="350" x2="650" y2="356" class="rule"/>
+      <text x="330" y="370" text-anchor="middle" class="tm">0</text><text x="410" y="370" text-anchor="middle" class="tm">1</text><text x="490" y="370" text-anchor="middle" class="tm">2</text><text x="570" y="370" text-anchor="middle" class="tm">3</text><text x="650" y="370" text-anchor="middle" class="tm">4</text>
+      <text x="40" y="270" class="tmk">Swizzle&lt;3,4,3&gt;</text>
+      <text x="40" y="326" class="tmk">Swizzle&lt;4,4,4&gt;</text>
+    </g>
+    <g lang="en">
+      <text x="40" y="38" class="tl">ONE ds_* INSTRUCTION, 64 LANES</text>
+      <text x="136" y="158" text-anchor="middle" class="tb">half 1: lanes 0–31</text>
+      <text x="332" y="158" text-anchor="middle" class="tb">half 2: lanes 32–63</text>
+      <text x="40" y="190" class="ts">banks are counted per half, so the width decides the modulus</text>
+      <text x="480" y="38" class="tl">BANK MAPPING BY ACCESS WIDTH</text>
+      <text x="720" y="54" class="tm">banks</text>
+      <text x="840" y="54" class="tm">cycles</text>
+      <text x="40" y="226" class="tl">MI355X ds_read_b128 · STALL CYCLES PER WAVEFRONT</text>
+      <text x="40" y="288" class="ts">classic, from NVIDIA / MI300X</text>
+      <text x="40" y="344" class="ts">0 on MI300X and on MI355X</text>
+      <text x="700" y="271" class="ts">regression on MI355X</text>
+      <text x="700" y="327" class="ts">conflict-free on both</text>
+      <text x="480" y="192" class="ts">source: TileCert, 24/24 MI350X rocprofv3 counters</text>
+    </g>
+    <g lang="zh">
+      <text x="40" y="38" class="tl">一条 ds_* 指令， 64 个 LANE</text>
+      <text x="136" y="158" text-anchor="middle" class="tb">半波 1： lane 0–31</text>
+      <text x="332" y="158" text-anchor="middle" class="tb">半波 2： lane 32–63</text>
+      <text x="40" y="190" class="ts">bank 按半波计数， 访问宽度决定取模方式</text>
+      <text x="480" y="38" class="tl">按访问宽度的 BANK 映射</text>
+      <text x="720" y="54" class="tm">bank</text>
+      <text x="840" y="54" class="tm">拍数</text>
+      <text x="40" y="226" class="tl">MI355X ds_read_b128 · 每个 WAVEFRONT 的 STALL 拍数</text>
+      <text x="40" y="288" class="ts">经典写法， 来自 NVIDIA / MI300X</text>
+      <text x="40" y="344" class="ts">MI300X 和 MI355X 上都是 0</text>
+      <text x="700" y="271" class="ts">在 MI355X 上退化</text>
+      <text x="700" y="327" class="ts">两代卡都无冲突</text>
+      <text x="480" y="192" class="ts">来源： TileCert， MI350X 上 24/24 个 rocprofv3 计数器</text>
+    </g>
+  </svg>
+  <p class="caption" lang="en">Bank conflicts are counted within each 32-lane half, and the modulus depends on the access width. A swizzle tuned for a flat bank array can therefore be conflict-free on one GPU and stall on the next; only a counter-calibrated model shows which.</p>
+  <p class="caption" lang="zh">bank conflict 在每个 32-lane 半波内计数， 取模方式随访问宽度变化。 所以为统一 bank 阵列调好的 swizzle， 可能在一代卡上无冲突、 在下一代卡上 stall； 只有用计数器校准过的模型才能分辨。</p>
+</figure>
+
+<p lang="en"><strong>4 · 160 KB LDS windows and hardware OOB checks.</strong> <code>ds_*</code> immediate offsets are unsigned 16-bit, so addressing past 64 KB needs manual windows. CDNA raw buffer instructions always check <code>byte_offset &gt;= num_records</code> and suppress the access when it holds. In <a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/kernels/common/buffer_ops.py#L332-L365"><code>buffer_ops.py</code></a>, <code>create_buffer_resource</code> defaults to <code>max_size=True</code> (num_records <code>0xFFFFFFFF</code>), and masked-off lanes get the offset sentinel <code>0x7FFFFFFF</code> (<a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/kernels/common/buffer_ops.py#L415-L417">L415–L417</a>). With that num_records the sentinel is in range, so the hardware does not suppress the masked access.</p>
+<p lang="zh"><strong>4 · 160 KB LDS 的分窗与硬件 OOB 检查。</strong> <code>ds_*</code> 的立即数偏移只有无符号 16 位， 超过 64 KB 必须手工分窗。 CDNA 的 raw buffer 指令固定检查 <code>byte_offset &gt;= num_records</code>， 条件成立时抑制这次访问。 在 <a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/kernels/common/buffer_ops.py#L332-L365"><code>buffer_ops.py</code></a> 里， <code>create_buffer_resource</code> 默认 <code>max_size=True</code>（num_records 为 <code>0xFFFFFFFF</code>）， 被 mask 掉的 lane 用 <code>0x7FFFFFFF</code> 作偏移哨兵（<a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/kernels/common/buffer_ops.py#L415-L417">L415–L417</a>）。 在这个 num_records 下哨兵仍在范围内， 硬件不会抑制被 mask 的访问。</p>
+<p class="section-end">∎</p>
+</section>
+
+<!-- ============ § 06 BUG HISTORY ============ -->
+<section id="bugs">
+<h2 lang="en"><span class="num">§ 06 · history over theory</span>FlyDSL's real gfx950 bug history</h2>
+<h2 lang="zh"><span class="num">§ 06 · 用历史说话</span>FlyDSL 真实的 gfx950 bug 史</h2>
+
+<p lang="en">Which verifier to build first should come from history, not taste. These are the <code>gfx950</code> bugs FlyDSL actually fixed, grouped by the layer that would catch them. Use the buttons to filter by layer.</p>
+<p lang="zh">先造哪个验证器， 应该由历史决定， 而不是凭直觉。 下表是 FlyDSL 真实修过的 <code>gfx950</code> bug， 按能拦住它们的层分组。 可以用按钮按层筛选。</p>
+
+<div class="filter" role="group" aria-label="Filter by layer">
+  <button type="button" data-filter="all" aria-pressed="true"><span lang="en">All</span><span lang="zh">全部</span></button>
+  <button type="button" data-filter="l0">Layer 0</button>
+  <button type="button" data-filter="l1">Layer 1</button>
+  <button type="button" data-filter="l2">Layer 2</button>
+  <button type="button" data-filter="l3">Layer 3A</button>
+</div>
+<div class="table-wrap wide">
+<table class="bugs">
+  <thead><tr>
+    <th><span lang="en">Bug class</span><span lang="zh">类别</span></th>
+    <th><span lang="en">FlyDSL PRs</span><span lang="zh">FlyDSL PR</span></th>
+    <th><span lang="en">Root causes</span><span lang="zh">根因</span></th>
+    <th><span lang="en">Caught at</span><span lang="zh">拦截层</span></th>
+  </tr></thead>
+  <tbody>
+    <tr data-layer="l2">
+      <td class="k"><span lang="en">Async LDS / barrier races (the #1 killer)</span><span lang="zh">异步 LDS / barrier 竞争（头号杀手）</span></td>
+      <td><a href="https://github.com/ROCm/FlyDSL/pull/1502">#1502</a> <code>gemm_a16w16</code>, <a href="https://github.com/ROCm/FlyDSL/pull/1269">#1269</a> <code>gemm_a16w16</code>, <a href="https://github.com/ROCm/FlyDSL/pull/1503">#1503</a> <code>flash_attn_fp8</code>, <a href="https://github.com/ROCm/FlyDSL/pull/1428">#1428</a> <code>fp4_gemm_4wave</code>, <a href="https://github.com/ROCm/FlyDSL/pull/1511">#1511</a> <code>conv3d</code>, <a href="https://github.com/ROCm/FlyDSL/pull/1513">#1513</a> <code>mxfp_moe</code>, <a href="https://github.com/ROCm/FlyDSL/pull/1306">#1306</a> <code>mxfp8_gemm_8wave</code></td>
+      <td><span lang="en">missing <code>lgkmcnt(0)</code> before <code>s_barrier</code>; staggered wave-group barrier mismatch; inline-asm DMA issuing 35 ops but waiting <code>vmcnt(24)</code> instead of <code>20</code>; 2-slot ring WAR race; unbalanced prologue barrier</span><span lang="zh"><code>s_barrier</code> 前缺 <code>lgkmcnt(0)</code>； 交错的两个 wave 组 barrier 错相； inline-asm DMA 发 35 个却等 <code>vmcnt(24)</code>（应为 <code>20</code>）； 2-slot ring buffer 的 WAR 覆盖； prologue 的 barrier 不平衡</span></td>
+      <td><span class="tag l2">Layer 2</span><br><span lang="en">ROCDL + <code>.s</code></span><span lang="zh">ROCDL + <code>.s</code></span></td>
+    </tr>
+    <tr data-layer="l1">
+      <td class="k"><span lang="en">Swizzle row-crossing and LDS slot overflow</span><span lang="zh">Swizzle 跨行与 LDS 槽溢出</span></td>
+      <td><a href="https://github.com/ROCm/FlyDSL/pull/1496">#1496</a> <code>gemm_a16w16_utils</code>, <a href="https://github.com/ROCm/FlyDSL/pull/1512">#1512</a> <code>moe_gemm_2stage</code></td>
+      <td><span lang="en"><code>Swizzle&lt;3,3,3&gt;</code> crossed rows at <code>block_k=32</code> (also caught by <a href="https://arxiv.org/abs/2612.14258">Revolta</a>); <code>a_ping</code> smaller than the 32-row DMA footprint overwrote <code>a_pong</code></span><span lang="zh"><code>Swizzle&lt;3,3,3&gt;</code> 在 <code>block_k=32</code> 时跨行（<a href="https://arxiv.org/abs/2612.14258">Revolta</a> 也抓到了）； <code>a_ping</code> 小于 32 行 DMA 足迹， 踩穿了 <code>a_pong</code></span></td>
+      <td><span class="tag l1">Layer 1</span><br><span lang="en">MLIR layout</span><span lang="zh">MLIR 布局层</span></td>
+    </tr>
+    <tr data-layer="l1">
+      <td class="k"><span lang="en">Buffer OOB / indirect index / fragment</span><span lang="zh">Buffer 越界 / 间接索引 / 分片</span></td>
+      <td><a href="https://github.com/ROCm/FlyDSL/pull/1571">#1571</a> <code>mxfp8_gemm_8wave</code>, <a href="https://github.com/ROCm/FlyDSL/pull/1627">#1627</a> <code>moe_sorting</code>, <a href="https://github.com/ROCm/FlyDSL/pull/1407">#1407</a> <code>FlyOps.cpp</code></td>
+      <td><span lang="en"><code>num_records_bytes</code> omitted the 32-row preshuffle padding (silent zeroing); unchecked indirect <code>eid</code>; fragment rounding past the view bounds</span><span lang="zh"><code>num_records_bytes</code> 漏算 32 行 preshuffle 填充（静默归零）； 间接 <code>eid</code> 未检查越界； fragment 向上取整读穿 view 边界</span></td>
+      <td><span class="tag l1">Layer 1</span><br><span lang="en">MLIR layout / OOB</span><span lang="zh">MLIR 布局 / OOB</span></td>
+    </tr>
+    <tr data-layer="l0">
+      <td class="k"><span lang="en">Inline-asm hazards and silicon errata</span><span lang="zh">Inline asm 冒险与硅片勘误</span></td>
+      <td><a href="https://github.com/ROCm/FlyDSL/pull/1573">#1573</a> <code>cvt_pk_bf16_f32</code>, <a href="https://github.com/ROCm/FlyDSL/pull/1567">#1567</a> <code>gfx950</code> LLVM patch</td>
+      <td><span lang="en">inline asm hid the 8-cycle MFMA → VALU wait states; <code>gfx950</code> <code>v_pk_*_f32</code> <code>op_sel</code> silicon bug</span><span lang="zh">inline asm 隐藏了 MFMA → VALU 的 8 拍等待； <code>gfx950</code> 的 <code>v_pk_*_f32</code> <code>op_sel</code> 硅片勘误</span></td>
+      <td><span class="tag l0">Layer 0</span><br><span lang="en"><code>.s</code> ISA guard</span><span lang="zh"><code>.s</code> ISA 守卫</span></td>
+    </tr>
+    <tr data-layer="l3">
+      <td class="k"><span lang="en">Numerical / arithmetic bugs</span><span lang="zh">算术 / 数值偏差</span></td>
+      <td><a href="https://github.com/ROCm/FlyDSL/pull/1578">#1578</a> <code>flash_attn_utils</code> <span lang="en">+ 6 Revolta findings</span><span lang="zh">+ Revolta 测出的 6 个缺陷</span></td>
+      <td><span lang="en">FP32 → BF16 truncation bias; arithmetic and indexing defects</span><span lang="zh">FP32 → BF16 截断导致系统性偏差； 算术与索引逻辑错误</span></td>
+      <td><span class="tag l3">Layer 3A</span><br><span lang="en">Revolta <code>gfx950</code></span><span lang="zh">Revolta <code>gfx950</code></span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="callout note">
+  <span class="ctag" lang="en">Reading the table</span>
+  <span class="ctag" lang="zh">怎么读这张表</span>
+  <p lang="en">Seven of the fifteen PRs are concurrency bugs in async LDS traffic and barriers, the largest class, and roughly half of those races cannot be seen from MLIR alone (§07, Layer 2). The order of work follows: clear Layer 0 with existing tools, then layouts and OOB, then async LDS concurrency, and pay for functional equivalence only on flagship kernels.</p>
+  <p lang="zh">15 个 PR 里有 7 个是异步 LDS 和 barrier 上的并发 bug， 是最大的一类， 其中大约一半只看 MLIR 是看不到的（见 §07 的 Layer 2）。 工作顺序因此很清楚： 先用现成工具清掉 Layer 0， 再做布局与 OOB， 再做异步 LDS 并发， 功能等价只在旗舰 kernel 上按需投入。</p>
+</div>
+<p class="section-end">∎</p>
+</section>
+
+<!-- ============ § 07 FOUR LAYERS + PLATE VII ============ -->
+<section id="layers">
+<h2 lang="en"><span class="num">§ 07 · plug-in points</span>A four-layer architecture</h2>
+<h2 lang="zh"><span class="num">§ 07 · 挂载点</span>四层架构</h2>
+
+<p lang="en">One rule places every check: attach it at the pipeline stage where the information it needs is explicit and cheapest to decide. Information is lost on the way down, because layouts become integer arithmetic. Information is also gained on the way down, because inline-asm effects and the final <code>s_waitcnt</code> placement exist only in the final ISA. So no single stage sees everything, and each layer sits where its facts are first-class. All of it runs on a CPU.</p>
+<p lang="zh">每个检查的位置都由一条规则决定： 挂在它所需信息最显式、 判定最便宜的那一级。 信息在向下 lower 的过程中会丢失， 因为布局变成了整数算术； 也会新增， 因为 inline asm 的效果和最终的 <code>s_waitcnt</code> 位置只存在于最终 ISA 里。 所以没有哪一级能看到全部， 每一层都挂在它所需事实是一等公民的地方。 全部在 CPU 上运行。</p>
+
+<figure class="plate wide">
+  <div class="plate-meta"><span lang="en">Plate <span class="pn">VII</span> · four layers on the FlyDSL gfx950 pipeline</span><span lang="zh">图 <span class="pn">VII</span> · FlyDSL gfx950 管线上的四层验证</span><span>CPU-only</span></div>
+  <svg viewBox="0 0 960 470" role="img" aria-label="FlyDSL pipeline from Python DSL through 01 Fly MLIR, 04 lowered MLIR, 08 ROCDL and 17 final ISA. Layer 1 attaches at 01 and 04, Layer 0 at the final ISA, Layer 2 joins 08 and 17, Layer 3A reads the final ISA, Layer 3B wraps L0 to L2 inside the agent loop.">
+    <g>
+      <rect x="20" y="66" width="150" height="66" class="box"/>
+      <rect x="196" y="66" width="170" height="66" class="box-p"/>
+      <rect x="392" y="66" width="170" height="66" class="box-p"/>
+      <rect x="588" y="66" width="170" height="66" class="box-a"/>
+      <rect x="784" y="66" width="156" height="66" class="box-c"/>
+      <line x1="170" y1="99" x2="194" y2="99" class="edge" marker-end="url(#ar-ink)"/>
+      <line x1="366" y1="99" x2="390" y2="99" class="edge" marker-end="url(#ar-ink)"/>
+      <line x1="562" y1="99" x2="586" y2="99" class="edge" marker-end="url(#ar-ink)"/>
+      <line x1="758" y1="99" x2="782" y2="99" class="edge" marker-end="url(#ar-ink)"/>
+      <line x1="281" y1="132" x2="281" y2="168" class="edge-d" marker-end="url(#ar-g)"/>
+      <line x1="477" y1="132" x2="477" y2="168" class="edge-d" marker-end="url(#ar-g)"/>
+      <line x1="673" y1="132" x2="673" y2="246" class="edge-d" marker-end="url(#ar-g)"/>
+      <line x1="862" y1="132" x2="862" y2="168" class="edge-d" marker-end="url(#ar-g)"/>
+      <rect x="196" y="170" width="366" height="62" class="box-p"/>
+      <rect x="784" y="170" width="156" height="62" class="box-l"/>
+      <rect x="588" y="248" width="352" height="62" class="box-c"/>
+      <rect x="784" y="326" width="156" height="52" class="box-a"/>
+      <rect x="20" y="396" width="920" height="58" class="box-a" style="stroke-dasharray:6 4"/>
+      <text x="95" y="94" text-anchor="middle" class="t">Python DSL</text>
+      <text x="281" y="92" text-anchor="middle" class="t tp">01 Fly MLIR</text>
+      <text x="477" y="92" text-anchor="middle" class="t tp">04 lowered MLIR</text>
+      <text x="673" y="92" text-anchor="middle" class="t ta">08 ROCDL / LLVM</text>
+      <text x="862" y="92" text-anchor="middle" class="t tc">17 .s + HSACO</text>
+      <text x="210" y="194" class="t tp">Layer 1</text>
+      <text x="798" y="194" class="t tk">Layer 0</text>
+      <text x="602" y="272" class="t tc">Layer 2</text>
+      <text x="798" y="348" class="t ta">Layer 3A</text>
+      <text x="34" y="420" class="t ta">Layer 3B</text>
+    </g>
+    <g lang="en">
+      <text x="20" y="40" class="tl">FLYDSL PIPELINE · CPU-ONLY COMPILE</text>
+      <text x="95" y="116" text-anchor="middle" class="ts">kernel source</text>
+      <text x="281" y="112" text-anchor="middle" class="ts">layouts, swizzles,</text>
+      <text x="281" y="127" text-anchor="middle" class="ts">allocator slots as types</text>
+      <text x="477" y="112" text-anchor="middle" class="ts">after swizzle-simplify;</text>
+      <text x="477" y="127" text-anchor="middle" class="ts">layouts become integers</text>
+      <text x="673" y="112" text-anchor="middle" class="ts">async DMA, inline asm,</text>
+      <text x="673" y="127" text-anchor="middle" class="ts">source-line metadata</text>
+      <text x="862" y="112" text-anchor="middle" class="ts">the machine ISA;</text>
+      <text x="862" y="127" text-anchor="middle" class="ts">no ptxas black box</text>
+      <text x="276" y="194" class="tb">layout, swizzle, OOB · Z3 BitVec</text>
+      <text x="210" y="216" class="ts">row preservation, inverse match, footprint ≤ slot · &lt; 100 ms</text>
+      <text x="798" y="212" class="ts">TileCert, rj_waitcheck,</text>
+      <text x="798" y="226" class="ts">ISA guard · 0.2–2 s</text>
+      <text x="670" y="272" class="tb">async LDS + barriers</text>
+      <text x="602" y="292" class="ts">wave-group phases, vmcnt / lgkmcnt FIFOs</text>
+      <text x="602" y="306" class="ts">fast 0.5–5 s · parametric 5–30 s</text>
+      <text x="798" y="366" class="ts">Revolta equivalence</text>
+      <text x="24" y="266" class="tl tc">WHY 08 AND 17 TOGETHER</text>
+      <text x="24" y="286" class="tb">08 keeps the source lines; only 17 shows the</text>
+      <text x="24" y="304" class="tb">inline-asm DMA and the waits LLVM finally placed</text>
+      <text x="24" y="344" class="tl ta">WHY 3A ONLY ON FLAGSHIPS</text>
+      <text x="24" y="364" class="tb">full equivalence is the most expensive layer;</text>
+      <text x="24" y="382" class="tb">spend it where a wrong answer costs the most</text>
+      <text x="110" y="420" class="tb">zero-trust CPU gate in the FlyDSL autotuner and agent loop: runs L0 + L1 + L2</text>
+      <text x="34" y="442" class="ts">returns PASS, or a JSON counterexample with source lines, in under 5 s per candidate</text>
+    </g>
+    <g lang="zh">
+      <text x="20" y="40" class="tl">FLYDSL 管线 · 纯 CPU 编译</text>
+      <text x="95" y="116" text-anchor="middle" class="ts">kernel 源码</text>
+      <text x="281" y="112" text-anchor="middle" class="ts">布局、 swizzle、</text>
+      <text x="281" y="127" text-anchor="middle" class="ts">分配槽位都是类型</text>
+      <text x="477" y="112" text-anchor="middle" class="ts">swizzle 化简之后；</text>
+      <text x="477" y="127" text-anchor="middle" class="ts">布局变成整数</text>
+      <text x="673" y="112" text-anchor="middle" class="ts">异步 DMA、 inline asm、</text>
+      <text x="673" y="127" text-anchor="middle" class="ts">源码行号元数据</text>
+      <text x="862" y="112" text-anchor="middle" class="ts">最终机器 ISA；</text>
+      <text x="862" y="127" text-anchor="middle" class="ts">没有 ptxas 黑盒</text>
+      <text x="276" y="194" class="tb">布局、 swizzle、 OOB · Z3 BitVec</text>
+      <text x="210" y="216" class="ts">保行性、 读写互逆、 足迹 ≤ 槽位 · &lt; 100 ms</text>
+      <text x="798" y="212" class="ts">TileCert、 rj_waitcheck、</text>
+      <text x="798" y="226" class="ts">ISA 守卫 · 0.2–2 s</text>
+      <text x="670" y="272" class="tb">异步 LDS + barrier</text>
+      <text x="602" y="292" class="ts">wave 组相位、 vmcnt / lgkmcnt 队列</text>
+      <text x="602" y="306" class="ts">快模式 0.5–5 s · 参数化 5–30 s</text>
+      <text x="798" y="366" class="ts">Revolta 功能等价</text>
+      <text x="24" y="266" class="tl tc">为什么联合 08 与 17</text>
+      <text x="24" y="286" class="tb">08 保留源码行号； 只有 17 能看到</text>
+      <text x="24" y="304" class="tb">inline-asm DMA 和 LLVM 最终插入的等待</text>
+      <text x="24" y="344" class="tl ta">为什么 3A 只用于旗舰 kernel</text>
+      <text x="24" y="364" class="tb">完整功能等价是最贵的一层；</text>
+      <text x="24" y="382" class="tb">花在算错代价最高的地方</text>
+      <text x="110" y="420" class="tb">FlyDSL autotuner 与 agent 闭环里的零信任 CPU 闸门： 运行 L0 + L1 + L2</text>
+      <text x="34" y="442" class="ts">每个候选 5 秒内返回 PASS， 或带源码行号的 JSON 反例</text>
+    </g>
+  </svg>
+  <p class="caption" lang="en">Each layer hangs from the stage where its facts are explicit: layouts at 01 and 04, machine hazards at 17, async LDS concurrency across 08 and 17. Layer 3B is not a new checker; it packages L0 to L2 as a gate inside the optimization loop, which is mechanism 4 of §04 applied to FlyDSL.</p>
+  <p class="caption" lang="zh">每一层都挂在其所需事实显式存在的那一级： 布局在 01 和 04， 机器级冒险在 17， 异步 LDS 并发跨越 08 和 17。 Layer 3B 不是新的检查器， 而是把 L0 到 L2 打包成优化闭环里的闸门， 也就是把 §04 的机制 4 用到 FlyDSL 上。</p>
+</figure>
+
+<div class="layer">
+  <div class="lh"><span class="tag l0">Layer 0</span><h3><span lang="en">Off-the-shelf AMD ISA guardrails</span><span lang="zh">现成的 AMD ISA 零规范守卫</span></h3></div>
+  <div class="lb">
+    <p lang="en"><span class="lab mech">What</span>Run <a href="https://github.com/djsaunde/tilecert">TileCert</a> (<code>tilecert-lean audit-amdgpu --arch gfx950 --suggest-fix</code>) for silicon-calibrated 32 / 64-bank conflicts, alignment and scratch spills. Run ROCm's <a href="https://rocm.github.io/rocm-systems/rocjitsu/waitcheck/">rj_waitcheck</a> on HSACO ELFs for missing <code>s_waitcnt</code>. Generalize FlyDSL's <a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/tests/unit/test_cvt_pk_bf16_f32_wait_states.py#L46-L64"><code>test_cvt_pk_bf16_f32_wait_states.py</code></a>, which today asserts at least 8 wait states between an MFMA and the conversion that reads it, into a CDNA4 ISA guard: inline-asm MFMA wait states, banned <code>v_pk_*_f32</code> <code>op_sel</code> encodings, <code>m0</code> liveness and 16-bit DS offsets.</p>
+    <p lang="zh"><span class="lab mech">做什么</span>接入 <a href="https://github.com/djsaunde/tilecert">TileCert</a>（<code>tilecert-lean audit-amdgpu --arch gfx950 --suggest-fix</code>）， 查经真卡校准的 32 / 64-bank conflict、 对齐和 scratch spill。 接入 ROCm 的 <a href="https://rocm.github.io/rocm-systems/rocjitsu/waitcheck/">rj_waitcheck</a>， 扫 HSACO ELF 里缺失的 <code>s_waitcnt</code>。 把 FlyDSL 已有的 <a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/tests/unit/test_cvt_pk_bf16_f32_wait_states.py#L46-L64"><code>test_cvt_pk_bf16_f32_wait_states.py</code></a>（目前断言 MFMA 与读取其结果的转换指令之间至少有 8 个等待周期） 泛化成 CDNA4 ISA 守卫： 检查 inline-asm 周围的 MFMA 等待周期、 禁用的 <code>v_pk_*_f32</code> <code>op_sel</code> 编码、 <code>m0</code> 存活性和 16 位 DS 偏移。</p>
+    <p lang="en"><span class="lab why">Why here</span>These hazards exist only after register allocation and scheduling, so no earlier stage has them. No per-kernel spec, 1–2 weeks to wire into CPU CI, and immediate wins on safety and on MI355X <code>Swizzle&lt;3,4,3&gt;</code> stalls.</p>
+    <p lang="zh"><span class="lab why">为什么在这里</span>这些冒险只在寄存器分配和指令调度之后才存在， 更早的阶段根本没有它们。 零手写规范， 1–2 周就能接进纯 CPU CI， 马上在安全性和 MI355X 的 <code>Swizzle&lt;3,4,3&gt;</code> stall 上见效。</p>
+  </div>
+</div>
+
+<div class="layer">
+  <div class="lh"><span class="tag l1">Layer 1</span><h3><span lang="en">FlyDSL-native layout, swizzle and OOB pass</span><span lang="zh">FlyDSL 原生的布局 / Swizzle / OOB 验证</span></h3></div>
+  <div class="lb">
+    <p lang="en"><span class="lab mech">What</span>Add an opt-in <code>fly-verify-layout</code> MLIR pass backed by Z3 BitVec. It checks swizzle validity (<code>|S| &gt;= M</code>), row preservation (<code>block_k</code>), read / write inverse match, that every copy footprint stays inside its <code>SharedAllocator</code> slot, and that <code>num_records_bytes</code>, preshuffle padding and the <code>0x7FFFFFFF</code> sentinel agree. It also runs Z3 bit-vector translation validation before and after <code>fly-int-swizzle-simplify</code>.</p>
+    <p lang="zh"><span class="lab mech">做什么</span>新增一个可选的 MLIR 验证 pass <code>fly-verify-layout</code>（接 Z3 BitVec）： 检查 swizzle 良构性（<code>|S| &gt;= M</code>）、 保行性（<code>block_k</code>）、 读写互逆； 检查每个 copy 的足迹都落在对应的 <code>SharedAllocator</code> 槽位内； 检查 <code>num_records_bytes</code>、 preshuffle 填充和 <code>0x7FFFFFFF</code> 哨兵彼此一致。 它还对 <code>fly-int-swizzle-simplify</code> 改写前后做 Z3 位向量翻译验证。</p>
+    <p lang="en"><span class="lab why">Why not at <code>.s</code></span>At <code>01_fly_canonicalize.mlir</code>, layout algebra and arena slot bounds are types, and a check takes <strong>under 100 ms</strong>. After lowering, the same facts are integer arithmetic spread across registers; recovering them is brittle and slow, which is exactly TensorLean's 51–76% tax.</p>
+    <p lang="zh"><span class="lab why">为什么不放到 <code>.s</code></span>在 <code>01_fly_canonicalize.mlir</code> 这一级， 布局代数和 arena 槽位边界都是类型， 检查一个 kernel <strong>不到 100 ms</strong>。 lower 之后， 同样的事实变成分散在寄存器里的整数算术， 反推既脆弱又慢， 也就是 TensorLean 那 51–76% 的人工成本。</p>
+  </div>
+</div>
+
+<div class="layer">
+  <div class="lh"><span class="tag l2">Layer 2</span><h3><span lang="en">CDNA4 async LDS and staggered-barrier verifier</span><span lang="zh">CDNA4 异步 LDS 与交错 barrier 验证器</span></h3></div>
+  <div class="lb">
+    <p lang="en"><span class="lab mech">What</span>The highest-value custom build. It targets all seven historical concurrency bugs.</p>
+    <p lang="zh"><span class="lab mech">做什么</span>最值得自研的一层， 直接覆盖历史上全部 7 个并发 bug。</p>
+    <ul class="tight" lang="en">
+      <li><strong>Join two stages.</strong> Take the instruction stream of <code>17_final_isa.s</code> (which captures inline-asm DMA, the effects of manual <code>noalias_scopes</code>, and LLVM's final <code>s_waitcnt</code> placement) and the source-line metadata of <code>08_convert_fly_to_rocdl.mlir</code>, and cut them into a compact <strong>CDNA4-KIR</strong> slice that drops pure floating-point arithmetic, as Meta LKV does.</li>
+      <li><strong>Model the hardware rules.</strong> Wave-group barrier phase alignment (for example <code>wave_m == 0</code> against <code>wave_m == 1</code>), <code>vmcnt</code> FIFOs across all four DMA paths with <code>m0</code> tracked, <code>lgkmcnt</code> FIFOs for <code>ds_read</code> / <code>ds_write</code>, and the CDNA4 rule that <code>s_barrier</code> drains neither queue.</li>
+      <li><strong>Ship two modes.</strong> A fast LKV-style slice (0.5–5 s) on representative tile counts (<code>K_tiles = 1, 2, 3, 4</code> plus tails) that returns exact source-line counterexamples, and a parametric TensorRace-style mode (5–30 s) that proves DRF for any <code>K</code> and unlocks SentryWard-style <code>vmcnt</code> relaxation and redundant <code>s_barrier</code> pruning.</li>
+    </ul>
+    <ul class="tight" lang="zh">
+      <li><strong>联合两级建图。</strong> 用 <code>17_final_isa.s</code> 的真实指令流（不漏 inline-asm DMA、 手工 <code>noalias_scopes</code> 的影响， 以及 LLVM 最终插入的 <code>s_waitcnt</code>）， 结合 <code>08_convert_fly_to_rocdl.mlir</code> 的源码行号， 切成精简的 <strong>CDNA4-KIR</strong>， 像 Meta LKV 一样丢掉纯浮点计算。</li>
+      <li><strong>建模硬件规则。</strong> 按 wave 组建 barrier 相位对齐（例如 <code>wave_m == 0</code> 对 <code>wave_m == 1</code>）； 建 <code>vmcnt</code> 队列， 统一覆盖 4 条 DMA 路径并追踪 <code>m0</code>； 建 <code>ds_read</code> / <code>ds_write</code> 的 <code>lgkmcnt</code> 队列； 写死 CDNA4 规则： <code>s_barrier</code> 不排空任何一个队列。</li>
+      <li><strong>两种模式。</strong> 快模式类似 LKV（0.5–5 秒）， 在代表性 tile 数（<code>K_tiles = 1, 2, 3, 4</code> 加尾块） 上切片求值， 报出精确到源码行的反例； 参数化模式类似 TensorRace（5–30 秒）， 证明任意 <code>K</code> 下的 DRF， 并解锁 SentryWard 式的 <code>vmcnt</code> 放松和冗余 <code>s_barrier</code> 删除。</li>
+    </ul>
+    <p lang="en"><span class="lab why">Why not MLIR alone</span>MLIR cannot see inline-asm DMA or LLVM's final wait placement. Skipping <code>.s</code> leaves about half of FlyDSL's real MI355X races invisible.</p>
+    <p lang="zh"><span class="lab why">为什么不能只看 MLIR</span>MLIR 看不到 inline-asm DMA， 也看不到 LLVM 最终放置的等待。 跳过 <code>.s</code>， FlyDSL 在 MI355X 上大约一半的真实竞争就看不见了。</p>
+  </div>
+</div>
+
+<div class="layer">
+  <div class="lh"><span class="tag l3">Layer 3</span><h3><span lang="en">End-to-end equivalence and the AI optimization gate</span><span lang="zh">端到端功能等价与 AI 调优闸门</span></h3></div>
+  <div class="lb">
+    <p lang="en"><span class="lab mech">3A</span><strong>Extend Revolta's <code>gfx950</code> frontend.</strong> <a href="https://github.com/francois141/revolta">Revolta</a> already has a 7,290-line Rust frontend for AMD CDNA4 <code>gfx950</code>, tested on 28 FlyDSL kernels. Adding <code>v_mfma_scale</code> (FP4 / FP8), <code>ds_read_b64_tr_*</code>, inline-asm DMA and non-zero <code>lgkmcnt</code> synchronization costs a fraction of a new prover, and gives flagship GEMM / MoE / attention kernels a mathematical equivalence sign-off.</p>
+    <p lang="zh"><span class="lab mech">3A</span><strong>扩展 Revolta 的 <code>gfx950</code> 前端。</strong> <a href="https://github.com/francois141/revolta">Revolta</a> 已经有 7,290 行 Rust 的 AMD CDNA4 <code>gfx950</code> 前端， 并在 28 个 FlyDSL kernel 上跑通。 补上 <code>v_mfma_scale</code>（FP4 / FP8）、 <code>ds_read_b64_tr_*</code>、 inline-asm DMA 和非零 <code>lgkmcnt</code> 同步， 成本远低于重造一个证明器， 可以给旗舰 GEMM / MoE / Attention kernel 做数学等价验收。</p>
+    <p lang="en"><span class="lab mech">3B</span><strong>A zero-trust CPU gate inside the agent loop.</strong> Package Layers 0, 1 and 2 as a gate that answers in under 5 s with <code>PASS</code> or a source-line JSON counterexample, and put it inside FlyDSL's autotuner and AI kernel agents (see <a href="/sources/flydsl-compiler-in-the-loop.html">270 Fences</a> and <a href="/sources/flydsl-compiler-redesign.html">Experiment 008</a>). Invalid schedules, missing waits and bank-conflict regressions die on the CPU; scarce MI355X time goes only to verified candidates.</p>
+    <p lang="zh"><span class="lab mech">3B</span><strong>agent 闭环里的零信任 CPU 闸门。</strong> 把 Layer 0、 1、 2 打包成一个 5 秒内返回 <code>PASS</code> 或带源码行号 JSON 反例的闸门， 接进 FlyDSL 的 autotuner 和 AI kernel agent 循环（参见 <a href="/sources/flydsl-compiler-in-the-loop.html">270 Fences</a> 和 <a href="/sources/flydsl-compiler-redesign.html">Experiment 008</a>）。 非法调度、 缺失的等待和 bank conflict 退化在 CPU 上就被淘汰， 稀缺的 MI355X 机时只用来给已验证的候选测速。</p>
+  </div>
+</div>
+<p class="section-end">∎</p>
+</section>
+
+<!-- ============ § 08 ROI ============ -->
+<section id="roi">
+<h2 lang="en"><span class="num">§ 08 · honest ROI</span>Return on effort, and three traps</h2>
+<h2 lang="zh"><span class="num">§ 08 · 投入产出</span>投入产出与三个陷阱</h2>
+
+<p lang="en">The table reads left to right as cost, then return. The bug share is each layer's slice of the historical FlyDSL bugs in §06.</p>
+<p lang="zh">这张表从左到右先看成本、 再看回报。 「历史 bug 占比」 是每一层在 §06 那批 FlyDSL 历史 bug 里能拦住的比例。</p>
+
+<div class="table-wrap wide">
+<table>
+  <thead><tr>
+    <th><span lang="en">Layer</span><span lang="zh">层级</span></th>
+    <th><span lang="en">Effort</span><span lang="zh">研发投入</span></th>
+    <th><span lang="en">CPU time / kernel</span><span lang="zh">单 kernel CPU 耗时</span></th>
+    <th><span lang="en">Historical bug share</span><span lang="zh">历史 bug 占比</span></th>
+    <th><span lang="en">Direct performance upside</span><span lang="zh">直接性能回报</span></th>
+    <th><span lang="en">Call</span><span lang="zh">建议</span></th>
+  </tr></thead>
+  <tbody>
+    <tr>
+      <td><span class="tag l0">Layer 0</span></td>
+      <td><span lang="en">1–2 person-weeks</span><span lang="zh">1–2 人周</span></td>
+      <td class="n">0.2–2 s</td>
+      <td><div class="share"><span class="bar l0" style="width:50px"></span><span class="v">~25%</span></div></td>
+      <td><span lang="en">immediate <code>Swizzle&lt;3,4,3&gt;</code> 4-cycle stall and spill fixes</span><span lang="zh">立刻抓出 <code>Swizzle&lt;3,4,3&gt;</code> 的 4 拍 stall 与 spill</span></td>
+      <td class="k"><span lang="en">Ship first</span><span lang="zh">立刻上线</span></td>
+    </tr>
+    <tr>
+      <td><span class="tag l1">Layer 1</span></td>
+      <td><span lang="en">1–1.5 person-months</span><span lang="zh">1–1.5 人月</span></td>
+      <td class="n">&lt; 100 ms</td>
+      <td><div class="share"><span class="bar l1" style="width:50px"></span><span class="v">~25%</span></div></td>
+      <td><span lang="en">safe layout / swizzle rewrites with instant feedback</span><span lang="zh">为自动 layout / swizzle 改写保驾， 实时反馈</span></td>
+      <td class="k"><span lang="en">First custom build</span><span lang="zh">第一优先自研</span></td>
+    </tr>
+    <tr>
+      <td><span class="tag l2">Layer 2</span></td>
+      <td><span lang="en">2–3 person-months</span><span lang="zh">2–3 人月</span></td>
+      <td class="n"><span lang="en">0.5–5 s fast<br>5–30 s param.</span><span lang="zh">0.5–5 s 快模式<br>5–30 s 参数化</span></td>
+      <td><div class="share"><span class="bar" style="width:80px"></span><span class="v"><span lang="en">~40%, highest risk</span><span lang="zh">~40%， 最高危</span></span></div></td>
+      <td><span lang="en">unlocks <code>vmcnt</code> relaxation and redundant-barrier pruning</span><span lang="zh">解锁自动放松 <code>vmcnt</code> 与删除冗余 barrier</span></td>
+      <td class="k"><span lang="en">Core moat</span><span lang="zh">核心护城河</span></td>
+    </tr>
+    <tr>
+      <td><span class="tag l3">Layer 3A</span></td>
+      <td><span lang="en">3–4 person-months</span><span lang="zh">3–4 人月</span></td>
+      <td class="n"><span lang="en">10 s – minutes</span><span lang="zh">10 s 到数分钟</span></td>
+      <td><div class="share"><span class="bar l3" style="width:20px"></span><span class="v">~10%</span></div></td>
+      <td><span lang="en">release-grade math sign-off on flagship kernels</span><span lang="zh">旗舰 kernel 的发布级数学等价验收</span></td>
+      <td class="k"><span lang="en">Selective rollout</span><span lang="zh">按旗舰 kernel 启用</span></td>
+    </tr>
+    <tr>
+      <td><span class="tag l3">Layer 3B</span></td>
+      <td><span lang="en">1–2 person-months</span><span lang="zh">1–2 人月</span></td>
+      <td class="n"><span lang="en">&lt; 5 s / candidate</span><span lang="zh">&lt; 5 s / 候选</span></td>
+      <td><span lang="en">filters 90%+ of bad agent edits</span><span lang="zh">拦截 90% 以上的 agent 非法改写</span></td>
+      <td><span lang="en">saves MI355X time and widens the agent's search</span><span lang="zh">节省 MI355X 机时， 放大 agent 的探索范围</span></td>
+      <td class="k"><span lang="en">Multiplier with agents</span><span lang="zh">配合 agent 闭环做</span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="callout cex">
+  <span class="ctag" lang="en">✕ Three low-ROI traps</span>
+  <span class="ctag" lang="zh">✕ 三个低 ROI 的陷阱</span>
+  <ol class="tight" lang="en">
+    <li><strong>Do not rebuild a KCert-scale verified compiler in Rocq from scratch.</strong> KCert needed about 704K lines of Rocq for 96 passes, and FlyDSL still changes quickly across CDNA4, CDNA5 and GFX1250. Use targeted Z3 translation validation on high-risk passes such as <code>fly-int-swizzle-simplify</code> instead.</li>
+    <li><strong>Do not block early rollout on full IEEE-754 bit-level error bounds.</strong> Tight bounds for scaled FP4 / FP8 MFMA are expensive and often too conservative. Start with exact-real equivalence, extreme-value checks (<code>-inf</code> / NaN) and FP64 reference runs on hardware.</li>
+    <li><strong>Do not trust uncalibrated CDNA4 hardware assumptions.</strong> Pair every custom conflict or latency model with a live MI355X <code>rocprofv3</code> concordance suite, as TileCert does.</li>
+  </ol>
+  <ol class="tight" lang="zh">
+    <li><strong>不要从零用 Rocq 重写 KCert 规模的已验证编译器。</strong> KCert 用了约 70.4 万行 Rocq 才覆盖 96 个 pass， 而 FlyDSL 还在 CDNA4、 CDNA5 和 GFX1250 上快速迭代。 只对 <code>fly-int-swizzle-simplify</code> 这类高风险 pass 做定向的 Z3 翻译验证就够了。</li>
+    <li><strong>不要在前期强求完整的 IEEE-754 位级误差界。</strong> 带缩放的 FP4 / FP8 MFMA 的紧误差界研究成本极高， 而且往往过于保守。 先做实数等价、 极端值（<code>-inf</code> / NaN） 检查和真卡 FP64 参考比对。</li>
+    <li><strong>不要相信未经校准的 CDNA4 硬件假设。</strong> 任何自定义的冲突或延迟模型， 都要像 TileCert 一样配一套 MI355X 实测的 <code>rocprofv3</code> 一致性测试。</li>
+  </ol>
+</div>
+<p class="section-end">∎</p>
+</section>
+
+<!-- ============ § 09 PLAN ============ -->
+<section id="plan">
+<h2 lang="en"><span class="num">§ 09 · verify the verifier</span>Iteration plan</h2>
+<h2 lang="zh"><span class="num">§ 09 · 验证验证器</span>迭代计划</h2>
+
+<p lang="en">A verifier is software. It needs falsifiable acceptance criteria at every phase, not a feeling that a few examples ran. Each phase below ends in a gate that can fail.</p>
+<p lang="zh">验证器本身也是代码。 每个阶段都需要可证伪的验收标准， 而不是「跑通了几个例子」 的感觉。 下面每个阶段都以一道可能失败的关卡结束。</p>
+
+<div class="phases">
+  <div class="phase">
+    <div class="when"><span lang="en">Phase 0 · week 1</span><span lang="zh">Phase 0 · 第 1 周</span></div>
+    <h4 lang="en">Golden bug replay corpus</h4>
+    <h4 lang="zh">历史 bug 黄金回放集</h4>
+    <p lang="en">Extract the real <code>gfx950</code> FlyDSL bugs in §06 as <code>(Buggy, Fixed)</code> pairs, plus 10–20 synthetic mutations: an off-by-one <code>vmcnt</code>, a dropped <code>lgkmcnt(0)</code>, <code>Swizzle&lt;3,4,3&gt;</code>, and <code>max_size=True</code> with <code>0x7FFFFFFF</code>. Freeze their CPU-compiled MLIR, <code>.s</code> and HSACO artifacts.</p>
+    <p lang="zh">把 §06 里 FlyDSL 真实的 <code>gfx950</code> bug 抽成 <code>(Buggy, Fixed)</code> 配对， 再加 10–20 个合成变异： 差一的 <code>vmcnt</code>、 去掉的 <code>lgkmcnt(0)</code>、 <code>Swizzle&lt;3,4,3&gt;</code>， 以及 <code>max_size=True</code> 配 <code>0x7FFFFFFF</code>。 冻结它们在 CPU 上编译出的 MLIR、 <code>.s</code> 和 HSACO。</p>
+    <div class="gate"><b>GATE</b> <span lang="en">every later layer is scored on <code>Buggy = FAIL, Fixed = PASS</code>; recall and false-positive rate are measured, not estimated.</span><span lang="zh">后续每一层都按 <code>Buggy = FAIL、 Fixed = PASS</code> 打分； 召回率和误报率要实测， 不靠估计。</span></div>
+  </div>
+  <div class="phase">
+    <div class="when"><span lang="en">Phase 1 · weeks 2–3</span><span lang="zh">Phase 1 · 第 2–3 周</span></div>
+    <h4 lang="en">Layer 0 in CPU CI</h4>
+    <h4 lang="zh">Layer 0 进 CPU CI</h4>
+    <p lang="en">Wire TileCert (with a baseline JSON that blocks new regressions), <code>rj_waitcheck</code> and the generalized CDNA4 ISA guards into <a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/scripts/check_repo.py"><code>scripts/check_repo.py</code></a>. Cross-check TileCert against MI355X <code>rocprofv3</code> for <code>ds_read_b64_tr_*</code>.</p>
+    <p lang="zh">把 TileCert（带 baseline JSON， 先卡住新增退化）、 <code>rj_waitcheck</code> 和泛化后的 CDNA4 ISA 守卫接进 <a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/scripts/check_repo.py"><code>scripts/check_repo.py</code></a>。 在 MI355X 上用 <code>rocprofv3</code> 复核 TileCert 对 <code>ds_read_b64_tr_*</code> 的结论。</p>
+    <div class="gate"><b>GATE</b> <span lang="en">full-repo CPU sweep under 2 minutes, under 5% false positives, and a ranked list of bank-conflict fixes for existing <code>gfx950</code> kernels.</span><span lang="zh">全库 CPU 扫描少于 2 分钟， 误报低于 5%， 并输出一份存量 <code>gfx950</code> kernel 的 bank conflict 修复排序清单。</span></div>
+  </div>
+  <div class="phase">
+    <div class="when"><span lang="en">Phase 2 · months 2–4</span><span lang="zh">Phase 2 · 第 2–4 个月</span></div>
+    <h4 lang="en">Layer 1 and Layer 2</h4>
+    <h4 lang="zh">交付 Layer 1 与 Layer 2</h4>
+    <p lang="en">Land <code>fly-verify-layout</code> and the CDNA4 async LDS verifier. Replace the monkeypatched FIFO unit test in <a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/tests/kernels/test_fp4_gemm_4wave.py#L142-L172"><code>tests/kernels/test_fp4_gemm_4wave.py</code></a>, and cover <code>gemm_a16w16</code>, <code>mxfp8_gemm_8wave</code>, <code>flash_attn_fp8</code> and <code>mxfp_moe</code>.</p>
+    <p lang="zh">上线 <code>fly-verify-layout</code> 和 CDNA4 异步 LDS 验证器。 取代 <a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/tests/kernels/test_fp4_gemm_4wave.py#L142-L172"><code>tests/kernels/test_fp4_gemm_4wave.py</code></a> 里靠 monkeypatch 模拟队列的脆弱单测， 覆盖 <code>gemm_a16w16</code>、 <code>mxfp8_gemm_8wave</code>、 <code>flash_attn_fp8</code> 和 <code>mxfp_moe</code>。</p>
+    <div class="gate"><b>GATE</b> <span lang="en">every layout, OOB and concurrency bug in the Phase 0 corpus is caught, with a median check time under 5 s per kernel.</span><span lang="zh">Phase 0 回放集里的布局、 OOB 和并发 bug 全部检出， 单 kernel 中位检查时间低于 5 秒。</span></div>
+  </div>
+  <div class="phase">
+    <div class="when"><span lang="en">Phase 3 · months 4–6</span><span lang="zh">Phase 3 · 第 4–6 个月</span></div>
+    <h4 lang="en">Turn verification into MI355X speedups</h4>
+    <h4 lang="zh">让验证反哺 MI355X 性能</h4>
+    <p lang="en">Upgrade flagged LDS swizzles with <code>rocprofv3</code> and <a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/scripts/run_benchmark.sh"><code>scripts/run_benchmark.sh</code></a> A/B runs. Use Layer 2 to relax conservative <code>vmcnt(0)</code> waits and prune redundant <code>s_barrier</code> ops. Wire L0–L2 into the AI kernel tuning loop, and extend Revolta for <code>v_mfma_scale</code>.</p>
+    <p lang="zh">按报告升级被标记的 LDS swizzle， 用 <code>rocprofv3</code> 和 <a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/scripts/run_benchmark.sh"><code>scripts/run_benchmark.sh</code></a> 做 A/B。 用 Layer 2 放松保守的 <code>vmcnt(0)</code>， 删除冗余的 <code>s_barrier</code>。 把 L0–L2 接进 AI kernel 调优闭环， 并给 Revolta 补上 <code>v_mfma_scale</code>。</p>
+    <div class="gate"><b>GATE</b> <span lang="en">reproducible end-to-end speedups on at least two flagship MI355X kernels, and over 90% of invalid agent candidates rejected on the CPU.</span><span lang="zh">至少 2 个旗舰 MI355X kernel 拿到可复现的端到端加速， AI 调优闭环在 CPU 侧拦下 90% 以上的非法候选。</span></div>
+  </div>
+</div>
+<p class="section-end">∎</p>
+</section>
+
+<!-- ============ § 10 LIMITS ============ -->
+<section id="limits">
+<h2 lang="en"><span class="num">§ 10 · what this rests on</span>Limits of this evidence</h2>
+<h2 lang="zh"><span class="num">§ 10 · 依据</span>证据边界</h2>
+<div class="callout assume">
+  <span class="ctag" lang="en">⊨ Assumptions</span>
+  <span class="ctag" lang="zh">⊨ 假设</span>
+  <ul class="tight" lang="en">
+    <li>External numbers and bug counts come from the linked public papers, blog posts and repositories. They were not re-measured for this page.</li>
+    <li>The saved text of <a href="https://arxiv.org/abs/2611.33817">SentryWard</a> was truncated from late Section 8 through Section 10. This page cites only its intact sections: the abstract, §1–§8 and Appendices A–B.</li>
+    <li>FlyDSL pipeline details and bug history come from commit <a href="https://github.com/ROCm/FlyDSL/commit/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8"><code>c6eef71</code></a>. <code>COMPILE_ONLY=1</code> compilation was not run on the writing host, because <code>build-fly/</code> is not built there; the capability is read from <code>jit_function.py</code> and existing unit tests.</li>
+    <li>Efforts, bug shares and phase timings in §08 and §09 are planning estimates, not measurements.</li>
+    <li>The <code>vmcnt</code> arithmetic in Plate V uses the counter's documented meaning and in-order load completion to explain the reported fix; it was not re-run on hardware for this page.</li>
+  </ul>
+  <ul class="tight" lang="zh">
+    <li>所有外部数字和 bug 数量都来自文中链接的公开论文、 博客和仓库， 本页没有重新测量。</li>
+    <li><a href="https://arxiv.org/abs/2611.33817">SentryWard</a> 保存下来的文本从 Section 8 末到 Section 10 有截断。 本页只引用其完整保留的部分： 摘要、 §1–§8 和附录 A–B。</li>
+    <li>FlyDSL 的管线细节和历史 bug 来自 commit <a href="https://github.com/ROCm/FlyDSL/commit/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8"><code>c6eef71</code></a>。 写作所用的机器没有构建 <code>build-fly/</code>， 所以没有实跑 <code>COMPILE_ONLY=1</code> 编译； 这项能力依据 <code>jit_function.py</code> 和现有单测确认。</li>
+    <li>§08 和 §09 里的研发投入、 bug 占比和阶段时长是规划估计， 不是测量值。</li>
+    <li>图 V 里的 <code>vmcnt</code> 计算依据计数器的文档语义和 load 按序完成来解释已报告的修复， 本页没有在硬件上重跑。</li>
+  </ul>
+</div>
+</section>
+
+<!-- ============ § 11 EPILOGUE ============ -->
+<section id="epilogue">
+<h2 lang="en"><span class="num">§ 11 · ∀ instead of ∃</span>Epilogue</h2>
+<h2 lang="zh"><span class="num">§ 11 · 从 ∃ 到 ∀</span>尾声</h2>
+<p lang="en">A test asks whether this run went wrong. A verifier asks whether any run can go wrong, under stated assumptions. The second question used to be too expensive for real kernels. The five reductions made it cheap by using structure that ML kernels already have, and the NVIDIA results show that a cheap enough answer is more than a safety gate: it lets an optimizer take risks it could not take before. On MI355X, the plan is to put that check where FlyDSL's bugs actually were: in async LDS traffic and barriers, in layouts and buffer bounds, and in a final ISA that no black box rewrites.</p>
+<p lang="zh">测试问的是「这一次运行有没有出错」， 验证器问的是「在声明的假设下， 有没有任何一次运行会出错」。 第二个问题过去对真实 kernel 来说太贵了。 五个归约利用 ML kernel 本来就有的结构， 让它变得便宜； NVIDIA 生态的结果说明， 足够便宜的答案不只是一道安全闸门， 它还让优化器敢冒以前不敢冒的风险。 在 MI355X 上， 计划是把这项检查放到 FlyDSL 的 bug 真正出现过的地方： 异步 LDS 访问和 barrier、 布局和 buffer 边界， 以及一份没有黑盒改写的最终 ISA。</p>
+<p class="section-end">∎</p>
+</section>
+
+<!-- ============ § 12 REFERENCES ============ -->
+<section id="references">
+<h2 lang="en"><span class="num">§ 12 · sources</span>References</h2>
+<h2 lang="zh"><span class="num">§ 12 · 来源</span>参考资料</h2>
+
+<div class="refs-h" lang="en">On this site</div>
+<div class="refs-h" lang="zh">本站相关</div>
+<ol class="refs">
+  <li><a href="/sources/unit-pass-model-fail.html">Green Test, Red Model</a> · <span lang="en">why kernels pass unit tests and fail in models</span><span lang="zh">为什么 kernel 单测通过、 跑模型出错</span></li>
+  <li><a href="/en/blog/neon-vs-opus-kernel-trajectories/">Measure First or Model First</a> · <span lang="en">two coding agents on one FlyDSL GEMM task</span><span lang="zh">两个 coding agent 做同一个 FlyDSL GEMM 任务</span></li>
+  <li><a href="/sources/flydsl-compiler-in-the-loop.html">270 Fences</a> · <a href="/sources/flydsl-compiler-redesign.html">Experiment 008</a> · <span lang="en">the FlyDSL compiler in the agent loop</span><span lang="zh">agent 闭环里的 FlyDSL 编译器</span></li>
+  <li><a href="/en/blog/gpu-kernel-formal-verification/">EN</a> / <a href="/zh/blog/gpu-kernel-formal-verification/">中文</a> · <span lang="en">the markdown version of this post</span><span lang="zh">本文的 markdown 版本</span></li>
+</ol>
+
+<div class="refs-h" lang="en">Verifiers and papers</div>
+<div class="refs-h" lang="zh">验证器与论文</div>
+<ol class="refs">
+  <li><a href="https://arxiv.org/abs/2612.05654">TensorLean</a> · <span lang="en">ISA-level proofs, semiring recurrences, round-off bounds; the 143-kernel audit</span><span lang="zh">ISA 级证明、 半环递推、 舍入误差界； 143 个 kernel 的审计</span></li>
+  <li><a href="https://theory.stanford.edu/~aiken/publications/papers/oopsla26c.pdf">Volta</a> · <span lang="en">confluence in Agda; decidable exponential-polynomial identities</span><span lang="zh">Agda 中的合流性； 指数多项式恒等式可判定</span></li>
+  <li><a href="https://arxiv.org/abs/2612.14258">Revolta</a> · <a href="https://github.com/francois141/revolta">code</a> · <span lang="en">lifting; the gfx950 frontend tested on 28 FlyDSL kernels</span><span lang="zh">语义提升； 在 28 个 FlyDSL kernel 上测过的 gfx950 前端</span></li>
+  <li><a href="https://arxiv.org/abs/2612.03145">TensorRace</a> · <span lang="en">static occurrence counting for async barriers</span><span lang="zh">异步 barrier 的静态出现次数比较</span></li>
+  <li><a href="https://arxiv.org/abs/2611.33817">SentryWard</a> · <span lang="en">min-cut closure; verification-guided sync deletion</span><span lang="zh">最小割规约； 验证驱动的同步删除</span></li>
+  <li><a href="https://blog.mlc.ai/2026/12/14/automated-checking-of-gpu-megakernels-with-task-decomposition">MegaVerify</a> · <span lang="en">task decomposition for megakernels</span><span lang="zh">megakernel 的任务切分</span></li>
+  <li><a href="https://blog.mlc.ai/2026/11/24/what-must-we-trust-verifying-production-gpu-kernels-with-a-core-assumption-split">TxVerify</a> · <a href="https://github.com/mlc-ai/tx-verify">code</a> · <span lang="en">core / assumption split</span><span lang="zh">Core / Assumption 拆分</span></li>
+  <li><a href="https://arxiv.org/abs/2612.18795">KCert</a> · <span lang="en">verified MLIR passes in Rocq; proof-driven search</span><span lang="zh">Rocq 中已验证的 MLIR pass； 证明驱动的搜索</span></li>
+  <li><a href="https://github.com/facebookresearch/lean_kernel_verify">lean_kernel_verify (LKV)</a> · <span lang="en">small-shape slicing in Lean 4</span><span lang="zh">Lean 4 中的小形状切片</span></li>
+  <li><a href="https://github.com/djsaunde/tilecert">TileCert</a> · <a href="https://djsaunde.github.io/tilecert.html">overview</a> · <a href="https://raw.githubusercontent.com/djsaunde/tilecert/main/docs/HARDWARE_MODELS.md">hardware models</a> · <span lang="en">layout and bank-conflict proofs calibrated on silicon</span><span lang="zh">经真卡校准的布局与 bank conflict 证明</span></li>
+  <li><a href="https://arxiv.org/abs/2611.18754">KernelArmor</a> · <span lang="en">safety audit of agent-written kernels; verification in the loop</span><span lang="zh">AI 生成 kernel 的安全审计； 闭环内验证</span></li>
+  <li><a href="https://arxiv.org/abs/2405.05751">Mirage</a> · <a href="https://arxiv.org/abs/2612.23724">VeriTile</a> · <a href="https://arxiv.org/html/2611.02028">LARK</a> · <a href="https://doi.org/10.1145/3519939.3523446">Exo</a> · <a href="https://doi.org/10.1145/3776693">Pico</a></li>
+  <li><a href="https://drops.dagstuhl.de/storage/04dagstuhl-reports/volume03/issue04/13142/DagRep.3.4.17/DagRep.3.4.17.pdf">GPUVerify</a> · <a href="https://cogumbreiro.github.io/assets/faial-fmsd23.pdf">Faial</a> · <span lang="en">barrier-only predecessors</span><span lang="zh">只认 barrier 的前代工具</span></li>
+  <li><a href="https://rocm.github.io/rocm-systems/rocjitsu/waitcheck/">rocjitsu rj_waitcheck</a> · <a href="https://github.com/ROCm/aorta/issues/316">ROCm/aorta#316</a> · <span lang="en">ROCm ISA guardrails in gfx950 nightly CI</span><span lang="zh">gfx950 nightly CI 里的 ROCm ISA 守卫</span></li>
+</ol>
+
+<div class="refs-h" lang="en">Upstream cases (TileCert)</div>
+<div class="refs-h" lang="zh">上游案例（TileCert）</div>
+<ol class="refs">
+  <li><a href="https://github.com/ggml-org/llama.cpp/pull/34262">ggml-org/llama.cpp#34262</a> · <a href="https://github.com/pytorch/pytorch/pull/209355">pytorch/pytorch#209355</a> · <a href="https://github.com/Dao-AILab/quack/pull/288">Dao-AILab/quack#288</a> · <a href="https://github.com/pytorch/FBGEMM/pull/6979">pytorch/FBGEMM#6979</a></li>
+</ol>
+
+<div class="refs-h" lang="en">FlyDSL at c6eef71</div>
+<div class="refs-h" lang="zh">FlyDSL（c6eef71）</div>
+<ol class="refs">
+  <li><span lang="en">Bug-fix PRs:</span><span lang="zh">修复 PR：</span> <a href="https://github.com/ROCm/FlyDSL/pull/1269">#1269</a>, <a href="https://github.com/ROCm/FlyDSL/pull/1306">#1306</a>, <a href="https://github.com/ROCm/FlyDSL/pull/1407">#1407</a>, <a href="https://github.com/ROCm/FlyDSL/pull/1428">#1428</a>, <a href="https://github.com/ROCm/FlyDSL/pull/1496">#1496</a>, <a href="https://github.com/ROCm/FlyDSL/pull/1502">#1502</a>, <a href="https://github.com/ROCm/FlyDSL/pull/1503">#1503</a>, <a href="https://github.com/ROCm/FlyDSL/pull/1511">#1511</a>, <a href="https://github.com/ROCm/FlyDSL/pull/1512">#1512</a>, <a href="https://github.com/ROCm/FlyDSL/pull/1513">#1513</a>, <a href="https://github.com/ROCm/FlyDSL/pull/1567">#1567</a>, <a href="https://github.com/ROCm/FlyDSL/pull/1571">#1571</a>, <a href="https://github.com/ROCm/FlyDSL/pull/1573">#1573</a>, <a href="https://github.com/ROCm/FlyDSL/pull/1578">#1578</a>, <a href="https://github.com/ROCm/FlyDSL/pull/1627">#1627</a></li>
+  <li><span lang="en">Files:</span><span lang="zh">文件：</span> <a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/kernels/common/buffer_ops.py"><code>kernels/common/buffer_ops.py</code></a>, <a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/kernels/gemm/fp4_gemm_4wave.py"><code>kernels/gemm/fp4_gemm_4wave.py</code></a>, <a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/kernels/gemm/gemm_a16w16_gfx950.py"><code>kernels/gemm/gemm_a16w16_gfx950.py</code></a>, <a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/python/flydsl/compiler/jit_function.py"><code>python/flydsl/compiler/jit_function.py</code></a>, <a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/tests/unit/test_cvt_pk_bf16_f32_wait_states.py"><code>tests/unit/test_cvt_pk_bf16_f32_wait_states.py</code></a>, <a href="https://github.com/ROCm/FlyDSL/blob/c6eef71e4d9814a1d284ebe23fdfcfd2caeba6a8/tests/kernels/test_fp4_gemm_4wave.py"><code>tests/kernels/test_fp4_gemm_4wave.py</code></a></li>
+</ol>
+</section>
+
+</main>
+</div>
+
+<footer class="colophon">
+  <div class="grid">
+    <div><div class="k" lang="en">Sources</div><div class="k" lang="zh">来源</div><span lang="en">Public papers, blogs and repositories linked inline; FlyDSL at c6eef71; read 2026-12-19</span><span lang="zh">文中链接的公开论文、 博客与仓库； FlyDSL 取 c6eef71； 2026-12-19 阅读</span></div>
+    <div><div class="k" lang="en">Typography</div><div class="k" lang="zh">字体</div>Gloock · STIX Two Text · Ubuntu Sans Mono</div>
+    <div><div class="k" lang="en">Palette</div><div class="k" lang="zh">配色</div><span lang="en">chalk paper · indigo ink · viridian proof · raspberry counterexample · ochre assumption</span><span lang="zh">粉笔纸 · 靛墨 · 证明绿 · 反例红 · 假设赭</span></div>
+    <div><div class="k" lang="en">Compiled for</div><div class="k" lang="zh">发布于</div>jinnpan.com · 2026.12</div>
+  </div>
+</footer>
+
+<script>
+(function() {
+  var KEY = 'gpu-kernel-formal-verification-source-lang', body = document.body, stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) {}
+  if (stored === 'en' || stored === 'zh') { body.setAttribute('data-lang', stored); }
+  else { var nav = (navigator.language || 'en').toLowerCase(); body.setAttribute('data-lang', nav.indexOf('zh') === 0 ? 'zh' : 'en'); }
+  document.querySelectorAll('.lang-toggle button[data-set]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var v = btn.getAttribute('data-set'); body.setAttribute('data-lang', v);
+      try { localStorage.setItem(KEY, v); } catch (e) {}
+    });
+  });
+})();
+(function() {
+  var table = document.querySelector('table.bugs');
+  var buttons = document.querySelectorAll('.filter button[data-filter]');
+  buttons.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var v = btn.getAttribute('data-filter');
+      if (v === 'all') { table.removeAttribute('data-filter'); } else { table.setAttribute('data-filter', v); }
+      buttons.forEach(function(b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+    });
+  });
+})();
+</script>
+</body>
+</html>

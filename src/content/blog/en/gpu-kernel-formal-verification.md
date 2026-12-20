@@ -15,6 +15,8 @@ Between late 2025 and December 2026, formal verification for GPU kernels crossed
 2. **How does the NVIDIA ecosystem turn formal verification into actual kernel speedups?**
 3. **If we add formal verification to FlyDSL + MI355X (`gfx950` / CDNA4), where does each piece plug in, what is the ROI, and how should we iterate?**
 
+> Full read: [/sources/gpu-kernel-formal-verification.html](/sources/gpu-kernel-formal-verification.html) is a bilingual HTML version with seven hand-drawn plates (the test-versus-proof space, the five reductions, mbarrier happens-before, the verified search loop, the CDNA4 barrier race, the half-wave LDS bank model, and the four layers on the FlyDSL pipeline) and a bug-history table you can filter by layer.
+
 ---
 
 ## 1. Why testing runs out of road

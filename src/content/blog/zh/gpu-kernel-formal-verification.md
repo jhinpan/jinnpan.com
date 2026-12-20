@@ -15,6 +15,8 @@ lang: "zh"
 2. **NVIDIA 生态里的工具怎么用形式化证明直接帮 kernel 提速？**
 3. **如果要给 FlyDSL + MI355X（`gfx950` / CDNA4） 加上形式化证明， 应该加在哪一层、 投入产出怎么算、 怎么迭代？**
 
+> 完整阅读： [/sources/gpu-kernel-formal-verification.html](/sources/gpu-kernel-formal-verification.html) 是一份中英双语的 HTML 版本， 带 7 张手绘图（测试与证明的覆盖范围、 五个归约、 mbarrier 偏序、 验证驱动的搜索闭环、 CDNA4 barrier 竞争、 半波 LDS bank 模型、 FlyDSL 管线上的四层验证）， 以及一张可以按层筛选的 bug 历史表。
+
 ---
 
 ## 一、 为什么测试会碰到天花板
