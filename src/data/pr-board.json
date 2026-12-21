@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T19:56:40.377Z",
+  "generatedAt": "2026-12-21T22:56:51.013Z",
   "login": "jhinpan",
   "staleDays": {
     "ready": 14,
@@ -19,7 +19,7 @@
   },
   "merged": {
     "AMD-AGI/AgentKernelArena": 2,
-    "AMD-AGI/Primus-Turbo": 2,
+    "AMD-AGI/Primus-Turbo": 4,
     "amdpilot-org/AMD-Skills": 10,
     "amdpilot-org/amdpilot-evals": 7,
     "amdpilot-org/kimi-cli": 9,
@@ -52,64 +52,6 @@
     "zhaochenyang20/Awesome-ML-SYS-Tutorial": 14
   },
   "prs": [
-    {
-      "repo": "AMD-AGI/Primus-Turbo",
-      "number": 760,
-      "title": "opt(attention): add a 64-head sparse-MLA forward kernel for gfx950",
-      "url": "https://github.com/AMD-AGI/Primus-Turbo/pull/760",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "medium",
-      "draft": false,
-      "ci": "success",
-      "createdAt": "2026-12-04T07:12:29Z",
-      "updatedAt": "2026-12-17T12:43:33Z",
-      "additions": 678,
-      "deletions": 1,
-      "lane": "in-progress",
-      "reasons": [
-        {
-          "code": "waiting-review",
-          "by": [
-            "RuibinCheung",
-            "Xiaoming-AMD",
-            "lhzhang333",
-            "lorri-rao",
-            "wenxie-amd",
-            "xiaobochen-amd"
-          ]
-        }
-      ]
-    },
-    {
-      "repo": "AMD-AGI/Primus-Turbo",
-      "number": 761,
-      "title": "opt(attention): add 64-head sparse-MLA backward kernels for gfx950",
-      "url": "https://github.com/AMD-AGI/Primus-Turbo/pull/761",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "medium",
-      "draft": false,
-      "ci": "success",
-      "createdAt": "2026-12-04T07:12:32Z",
-      "updatedAt": "2026-12-17T12:43:56Z",
-      "additions": 2945,
-      "deletions": 17,
-      "lane": "in-progress",
-      "reasons": [
-        {
-          "code": "waiting-review",
-          "by": [
-            "RuibinCheung",
-            "Xiaoming-AMD",
-            "lhzhang333",
-            "lorri-rao",
-            "wenxie-amd",
-            "xiaobochen-amd"
-          ]
-        }
-      ]
-    },
     {
       "repo": "AMD-AGI/Primus-Turbo",
       "number": 772,
@@ -155,7 +97,7 @@
           "by": [
             "valar-cop"
           ],
-          "days": 3
+          "days": 4
         }
       ]
     },
@@ -183,7 +125,7 @@
           "by": [
             "ZLkanyo009"
           ],
-          "days": 9
+          "days": 10
         }
       ]
     },
@@ -198,13 +140,20 @@
       "draft": false,
       "ci": "pending",
       "createdAt": "2026-10-11T09:11:15Z",
-      "updatedAt": "2026-12-17T12:44:22Z",
+      "updatedAt": "2026-12-21T22:55:30Z",
       "additions": 520,
       "deletions": 5,
-      "lane": "in-progress",
+      "lane": "follow-up",
       "reasons": [
         {
-          "code": "ci-running"
+          "code": "conflict"
+        },
+        {
+          "code": "reply-needed",
+          "by": [
+            "junhaha666"
+          ],
+          "days": 0
         }
       ]
     },
@@ -238,15 +187,18 @@
       "role": "author",
       "importance": "high",
       "draft": false,
-      "ci": "pending",
+      "ci": "success",
       "createdAt": "2026-12-07T23:58:49Z",
-      "updatedAt": "2026-12-17T09:26:54Z",
+      "updatedAt": "2026-12-21T03:10:01Z",
       "additions": 1,
       "deletions": 1,
-      "lane": "in-progress",
+      "lane": "follow-up",
       "reasons": [
         {
-          "code": "ci-running"
+          "code": "approved",
+          "by": [
+            "demonsan"
+          ]
         }
       ]
     },
@@ -289,6 +241,10 @@
       "reasons": [
         {
           "code": "ci-failing"
+        },
+        {
+          "code": "stale",
+          "days": 14
         }
       ]
     },
@@ -339,27 +295,6 @@
     },
     {
       "repo": "ROCm/FlyDSL",
-      "number": 1540,
-      "title": "[Kernel][Perf] Pick the gfx950 A16W16 GEMM launch from the tile count",
-      "url": "https://github.com/ROCm/FlyDSL/pull/1540",
-      "author": "Arist12",
-      "role": "reviewer",
-      "importance": "high",
-      "draft": false,
-      "ci": "failure",
-      "createdAt": "2026-11-28T04:09:43Z",
-      "updatedAt": "2026-12-08T00:35:18Z",
-      "additions": 67,
-      "deletions": 4,
-      "lane": "review",
-      "reasons": [
-        {
-          "code": "re-review"
-        }
-      ]
-    },
-    {
-      "repo": "ROCm/FlyDSL",
       "number": 1572,
       "title": "[Bugfix] Reject fx.rocdl.wave_id() before gfx12 instead of aborting in instruction selection",
       "url": "https://github.com/ROCm/FlyDSL/pull/1572",
@@ -400,6 +335,10 @@
       "reasons": [
         {
           "code": "ci-failing"
+        },
+        {
+          "code": "stale",
+          "days": 14
         }
       ]
     },
@@ -639,7 +578,7 @@
         },
         {
           "code": "stale",
-          "days": 35
+          "days": 36
         }
       ]
     },
@@ -664,7 +603,7 @@
         },
         {
           "code": "stale",
-          "days": 31
+          "days": 32
         }
       ]
     },
@@ -686,7 +625,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 32
+          "days": 34
         }
       ]
     },
@@ -711,7 +650,7 @@
         },
         {
           "code": "stale",
-          "days": 31
+          "days": 32
         }
       ]
     },
@@ -733,7 +672,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 32
+          "days": 33
         }
       ]
     },
@@ -748,9 +687,9 @@
       "draft": false,
       "ci": "success",
       "createdAt": "2026-12-04T15:18:31Z",
-      "updatedAt": "2026-12-20T12:26:21Z",
-      "additions": 960,
-      "deletions": 197,
+      "updatedAt": "2026-12-21T17:47:24Z",
+      "additions": 965,
+      "deletions": 198,
       "lane": "review",
       "reasons": [
         {
@@ -793,7 +732,7 @@
       "draft": false,
       "ci": "failure",
       "createdAt": "2026-12-11T22:37:11Z",
-      "updatedAt": "2026-12-18T15:00:12Z",
+      "updatedAt": "2026-12-21T04:08:12Z",
       "additions": 6804,
       "deletions": 354,
       "lane": "review",
@@ -866,7 +805,7 @@
         },
         {
           "code": "stale",
-          "days": 43
+          "days": 44
         }
       ]
     },
@@ -891,7 +830,7 @@
         },
         {
           "code": "stale",
-          "days": 39
+          "days": 40
         }
       ]
     }
