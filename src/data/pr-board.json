@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T22:56:51.013Z",
+  "generatedAt": "2026-12-22T21:23:43.795Z",
   "login": "jhinpan",
   "staleDays": {
     "ready": 14,
@@ -38,7 +38,7 @@
     "MoonshotAI/kimi-cli": 1,
     "NVIDIA-NeMo/RL": 1,
     "radixark/miles": 1,
-    "ROCm/aiter": 7,
+    "ROCm/aiter": 8,
     "ROCm/FlyDSL": 52,
     "SemiAnalysisAI/InferenceX": 1,
     "sgl-project/sgl-amd-mono": 11,
@@ -82,7 +82,7 @@
       "role": "author",
       "importance": "high",
       "draft": false,
-      "ci": "failure",
+      "ci": "success",
       "createdAt": "2026-10-10T04:26:07Z",
       "updatedAt": "2026-12-17T09:27:20Z",
       "additions": 179,
@@ -90,14 +90,11 @@
       "lane": "follow-up",
       "reasons": [
         {
-          "code": "ci-failing"
-        },
-        {
           "code": "reply-needed",
           "by": [
             "valar-cop"
           ],
-          "days": 4
+          "days": 5
         }
       ]
     },
@@ -110,7 +107,7 @@
       "role": "author",
       "importance": "high",
       "draft": false,
-      "ci": "failure",
+      "ci": "none",
       "createdAt": "2026-10-10T04:46:30Z",
       "updatedAt": "2026-12-11T04:29:11Z",
       "additions": 20,
@@ -118,14 +115,11 @@
       "lane": "follow-up",
       "reasons": [
         {
-          "code": "ci-failing"
-        },
-        {
           "code": "reply-needed",
           "by": [
             "ZLkanyo009"
           ],
-          "days": 10
+          "days": 11
         }
       ]
     },
@@ -145,9 +139,6 @@
       "deletions": 5,
       "lane": "follow-up",
       "reasons": [
-        {
-          "code": "conflict"
-        },
         {
           "code": "reply-needed",
           "by": [
@@ -175,30 +166,6 @@
       "reasons": [
         {
           "code": "re-review"
-        }
-      ]
-    },
-    {
-      "repo": "ROCm/aiter",
-      "number": 9406,
-      "title": "[Config] [Perf] Kimi-K3 gfx950: use torch for the BF16 GEMM (1024, 1536, 7168)",
-      "url": "https://github.com/ROCm/aiter/pull/9406",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "high",
-      "draft": false,
-      "ci": "success",
-      "createdAt": "2026-12-07T23:58:49Z",
-      "updatedAt": "2026-12-21T03:10:01Z",
-      "additions": 1,
-      "deletions": 1,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "approved",
-          "by": [
-            "demonsan"
-          ]
         }
       ]
     },
@@ -365,27 +332,6 @@
     },
     {
       "repo": "ROCm/FlyDSL",
-      "number": 1615,
-      "title": "[Bugfix] Preserve full benchmark keys in the table parsed by CI",
-      "url": "https://github.com/ROCm/FlyDSL/pull/1615",
-      "author": "Zhuoxi2000",
-      "role": "reviewer",
-      "importance": "high",
-      "draft": false,
-      "ci": "success",
-      "createdAt": "2026-12-13T17:13:24Z",
-      "updatedAt": "2026-12-17T15:19:58Z",
-      "additions": 53,
-      "deletions": 5,
-      "lane": "review",
-      "reasons": [
-        {
-          "code": "re-review"
-        }
-      ]
-    },
-    {
-      "repo": "ROCm/FlyDSL",
       "number": 1632,
       "title": "[Kernel][Bugfix] Use K_SWZ_ROWMASK for FlashAttention K LDS DMA swizzle",
       "url": "https://github.com/ROCm/FlyDSL/pull/1632",
@@ -440,15 +386,10 @@
       "updatedAt": "2026-12-19T10:36:03Z",
       "additions": 108,
       "deletions": 7,
-      "lane": "in-progress",
+      "lane": "follow-up",
       "reasons": [
         {
-          "code": "waiting-review",
-          "by": [
-            "coderfeli",
-            "sjfeng1999",
-            "xudoyuan"
-          ]
+          "code": "conflict"
         }
       ]
     },
@@ -493,15 +434,10 @@
       "updatedAt": "2026-12-20T11:44:10Z",
       "additions": 681,
       "deletions": 43,
-      "lane": "in-progress",
+      "lane": "follow-up",
       "reasons": [
         {
-          "code": "waiting-review",
-          "by": [
-            "coderfeli",
-            "sjfeng1999",
-            "xudoyuan"
-          ]
+          "code": "conflict"
         }
       ]
     },
@@ -558,6 +494,48 @@
       ]
     },
     {
+      "repo": "ROCm/FlyDSL",
+      "number": 1644,
+      "title": "[Bugfix] Use the selected dtype in the RDNA3 GEMM benchmark and check tensor types",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1644",
+      "author": "menglcai-amd",
+      "role": "reviewer",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2026-12-22T09:04:32Z",
+      "updatedAt": "2026-12-22T18:03:10Z",
+      "additions": 87,
+      "deletions": 1,
+      "lane": "review",
+      "reasons": [
+        {
+          "code": "review-requested"
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1645,
+      "title": "[Kernel][Perf] Optimize BF16 forward convolutions on gfx950",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1645",
+      "author": "amd-nprotaso",
+      "role": "reviewer",
+      "importance": "high",
+      "draft": false,
+      "ci": "failure",
+      "createdAt": "2026-12-22T15:56:58Z",
+      "updatedAt": "2026-12-22T15:57:00Z",
+      "additions": 2151,
+      "deletions": 500,
+      "lane": "review",
+      "reasons": [
+        {
+          "code": "review-requested"
+        }
+      ]
+    },
+    {
       "repo": "sgl-project/sgl-amd-mono",
       "number": 136,
       "title": "[Feat] glm53: Enable monokernels for MoRI PD decode",
@@ -574,11 +552,8 @@
       "lane": "follow-up",
       "reasons": [
         {
-          "code": "conflict"
-        },
-        {
           "code": "stale",
-          "days": 36
+          "days": 37
         }
       ]
     },
@@ -603,7 +578,7 @@
         },
         {
           "code": "stale",
-          "days": 32
+          "days": 33
         }
       ]
     },
@@ -646,11 +621,8 @@
       "lane": "follow-up",
       "reasons": [
         {
-          "code": "conflict"
-        },
-        {
           "code": "stale",
-          "days": 32
+          "days": 33
         }
       ]
     },
@@ -672,28 +644,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 33
-        }
-      ]
-    },
-    {
-      "repo": "sgl-project/sgl-amd-mono",
-      "number": 268,
-      "title": "[Feat] [MI355X] glm53_flash: Serve the block-FP8 checkpoint on the monokernel",
-      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/268",
-      "author": "Jacob0226",
-      "role": "reviewer",
-      "importance": "high",
-      "draft": false,
-      "ci": "success",
-      "createdAt": "2026-12-04T15:18:31Z",
-      "updatedAt": "2026-12-21T17:47:24Z",
-      "additions": 965,
-      "deletions": 198,
-      "lane": "review",
-      "reasons": [
-        {
-          "code": "review-requested"
+          "days": 34
         }
       ]
     },
@@ -706,39 +657,15 @@
       "role": "author",
       "importance": "high",
       "draft": false,
-      "ci": "failure",
+      "ci": "pending",
       "createdAt": "2026-12-07T23:25:15Z",
-      "updatedAt": "2026-12-17T15:55:53Z",
-      "additions": 92,
-      "deletions": 103,
-      "lane": "follow-up",
+      "updatedAt": "2026-12-22T18:01:36Z",
+      "additions": 101,
+      "deletions": 128,
+      "lane": "in-progress",
       "reasons": [
         {
-          "code": "ci-failing"
-        },
-        {
-          "code": "conflict"
-        }
-      ]
-    },
-    {
-      "repo": "sgl-project/sgl-amd-mono",
-      "number": 329,
-      "title": "[Feat] [MI355X] glm53_flash: Run the wide launch on the block-FP8 checkpoint",
-      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/329",
-      "author": "Raiden-Makoto",
-      "role": "reviewer",
-      "importance": "high",
-      "draft": false,
-      "ci": "failure",
-      "createdAt": "2026-12-11T22:37:11Z",
-      "updatedAt": "2026-12-21T04:08:12Z",
-      "additions": 6804,
-      "deletions": 354,
-      "lane": "review",
-      "reasons": [
-        {
-          "code": "re-review"
+          "code": "ci-running"
         }
       ]
     },
@@ -805,7 +732,7 @@
         },
         {
           "code": "stale",
-          "days": 44
+          "days": 45
         }
       ]
     },
@@ -830,7 +757,7 @@
         },
         {
           "code": "stale",
-          "days": 40
+          "days": 41
         }
       ]
     }
