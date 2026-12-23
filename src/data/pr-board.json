@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T21:23:43.795Z",
+  "generatedAt": "2026-12-23T21:14:09.428Z",
   "login": "jhinpan",
   "staleDays": {
     "ready": 14,
@@ -94,7 +94,7 @@
           "by": [
             "valar-cop"
           ],
-          "days": 5
+          "days": 6
         }
       ]
     },
@@ -119,7 +119,7 @@
           "by": [
             "ZLkanyo009"
           ],
-          "days": 11
+          "days": 12
         }
       ]
     },
@@ -140,11 +140,14 @@
       "lane": "follow-up",
       "reasons": [
         {
+          "code": "conflict"
+        },
+        {
           "code": "reply-needed",
           "by": [
             "junhaha666"
           ],
-          "days": 0
+          "days": 1
         }
       ]
     },
@@ -211,7 +214,7 @@
         },
         {
           "code": "stale",
-          "days": 14
+          "days": 15
         }
       ]
     },
@@ -305,7 +308,28 @@
         },
         {
           "code": "stale",
-          "days": 14
+          "days": 15
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1600,
+      "title": "[DSL][LLT] Introduce a low-level tuning framework for FlyDSL",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1600",
+      "author": "Phil-amd",
+      "role": "reviewer",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2026-12-08T02:54:34Z",
+      "updatedAt": "2026-12-23T15:38:49Z",
+      "additions": 8659,
+      "deletions": 30,
+      "lane": "review",
+      "reasons": [
+        {
+          "code": "re-review"
         }
       ]
     },
@@ -523,11 +547,53 @@
       "role": "reviewer",
       "importance": "high",
       "draft": false,
-      "ci": "failure",
+      "ci": "success",
       "createdAt": "2026-12-22T15:56:58Z",
-      "updatedAt": "2026-12-22T15:57:00Z",
+      "updatedAt": "2026-12-23T13:52:49Z",
       "additions": 2151,
       "deletions": 500,
+      "lane": "review",
+      "reasons": [
+        {
+          "code": "review-requested"
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1647,
+      "title": "Bump aws-actions/configure-aws-credentials from 6.3.2 to 6.3.3 in the github-actions group",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1647",
+      "author": "dependabot",
+      "role": "reviewer",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2026-12-23T03:15:29Z",
+      "updatedAt": "2026-12-23T06:16:33Z",
+      "additions": 6,
+      "deletions": 6,
+      "lane": "review",
+      "reasons": [
+        {
+          "code": "review-requested"
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1653,
+      "title": "[Bugfix] Port the #1269 and #1502 HTI waits to the monokernel gemm_a16w16 copy",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1653",
+      "author": "francois141",
+      "role": "reviewer",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2026-12-23T20:34:01Z",
+      "updatedAt": "2026-12-23T20:34:20Z",
+      "additions": 17,
+      "deletions": 0,
       "lane": "review",
       "reasons": [
         {
@@ -553,7 +619,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 37
+          "days": 38
         }
       ]
     },
@@ -578,7 +644,7 @@
         },
         {
           "code": "stale",
-          "days": 33
+          "days": 34
         }
       ]
     },
@@ -600,7 +666,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 34
+          "days": 35
         }
       ]
     },
@@ -622,7 +688,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 33
+          "days": 34
         }
       ]
     },
@@ -644,7 +710,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 34
+          "days": 35
         }
       ]
     },
@@ -657,15 +723,36 @@
       "role": "author",
       "importance": "high",
       "draft": false,
-      "ci": "pending",
+      "ci": "failure",
       "createdAt": "2026-12-07T23:25:15Z",
-      "updatedAt": "2026-12-22T18:01:36Z",
+      "updatedAt": "2026-12-23T03:48:09Z",
       "additions": 101,
       "deletions": 128,
-      "lane": "in-progress",
+      "lane": "follow-up",
       "reasons": [
         {
-          "code": "ci-running"
+          "code": "ci-failing"
+        }
+      ]
+    },
+    {
+      "repo": "sgl-project/sgl-amd-mono",
+      "number": 363,
+      "title": "[Fix] [MI355X] glm53_flash: Add missing barriers after the last pool digit and the expert up sums",
+      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/363",
+      "author": "kevinwang-gfx9",
+      "role": "reviewer",
+      "importance": "high",
+      "draft": false,
+      "ci": "failure",
+      "createdAt": "2026-12-23T10:31:59Z",
+      "updatedAt": "2026-12-23T10:32:00Z",
+      "additions": 5,
+      "deletions": 0,
+      "lane": "review",
+      "reasons": [
+        {
+          "code": "review-requested"
         }
       ]
     },
@@ -687,6 +774,10 @@
       "reasons": [
         {
           "code": "ci-failing"
+        },
+        {
+          "code": "stale",
+          "days": 14
         }
       ]
     },
@@ -708,6 +799,10 @@
       "reasons": [
         {
           "code": "ci-failing"
+        },
+        {
+          "code": "stale",
+          "days": 14
         }
       ]
     },
@@ -732,7 +827,7 @@
         },
         {
           "code": "stale",
-          "days": 45
+          "days": 46
         }
       ]
     },
@@ -757,7 +852,7 @@
         },
         {
           "code": "stale",
-          "days": 41
+          "days": 42
         }
       ]
     }
