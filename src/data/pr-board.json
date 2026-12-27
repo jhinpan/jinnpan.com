@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T20:03:44.459Z",
+  "generatedAt": "2026-12-27T20:33:31.285Z",
   "login": "jhinpan",
   "staleDays": {
     "ready": 14,
@@ -94,7 +94,7 @@
           "by": [
             "valar-cop"
           ],
-          "days": 9
+          "days": 10
         }
       ]
     },
@@ -119,11 +119,11 @@
           "by": [
             "ZLkanyo009"
           ],
-          "days": 15
+          "days": 16
         },
         {
           "code": "stale",
-          "days": 15
+          "days": 16
         }
       ]
     },
@@ -151,7 +151,7 @@
           "by": [
             "junhaha666"
           ],
-          "days": 4
+          "days": 5
         }
       ]
     },
@@ -218,7 +218,7 @@
         },
         {
           "code": "stale",
-          "days": 18
+          "days": 19
         }
       ]
     },
@@ -312,28 +312,7 @@
         },
         {
           "code": "stale",
-          "days": 18
-        }
-      ]
-    },
-    {
-      "repo": "ROCm/FlyDSL",
-      "number": 1600,
-      "title": "[DSL][LLT] Introduce a low-level tuning framework for FlyDSL",
-      "url": "https://github.com/ROCm/FlyDSL/pull/1600",
-      "author": "Phil-amd",
-      "role": "reviewer",
-      "importance": "high",
-      "draft": false,
-      "ci": "success",
-      "createdAt": "2026-12-08T02:54:34Z",
-      "updatedAt": "2026-12-25T09:36:40Z",
-      "additions": 7168,
-      "deletions": 8,
-      "lane": "review",
-      "reasons": [
-        {
-          "code": "re-review"
+          "days": 19
         }
       ]
     },
@@ -414,10 +393,15 @@
       "updatedAt": "2026-12-19T10:36:03Z",
       "additions": 108,
       "deletions": 7,
-      "lane": "follow-up",
+      "lane": "in-progress",
       "reasons": [
         {
-          "code": "conflict"
+          "code": "waiting-review",
+          "by": [
+            "coderfeli",
+            "sjfeng1999",
+            "xudoyuan"
+          ]
         }
       ]
     },
@@ -462,10 +446,15 @@
       "updatedAt": "2026-12-20T11:44:10Z",
       "additions": 681,
       "deletions": 43,
-      "lane": "follow-up",
+      "lane": "in-progress",
       "reasons": [
         {
-          "code": "conflict"
+          "code": "waiting-review",
+          "by": [
+            "coderfeli",
+            "sjfeng1999",
+            "xudoyuan"
+          ]
         }
       ]
     },
@@ -533,6 +522,27 @@
       ]
     },
     {
+      "repo": "ROCm/FlyDSL",
+      "number": 1687,
+      "title": "[Kernel][Bugfix] Reject strided bf16/f16 rows and mixed output dtypes in rmsnorm_autotuned",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1687",
+      "author": "johnodin99",
+      "role": "reviewer",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2026-12-27T12:08:29Z",
+      "updatedAt": "2026-12-27T12:08:47Z",
+      "additions": 47,
+      "deletions": 1,
+      "lane": "review",
+      "reasons": [
+        {
+          "code": "review-requested"
+        }
+      ]
+    },
+    {
       "repo": "sgl-project/sgl-amd-mono",
       "number": 136,
       "title": "[Feat] glm53: Enable monokernels for MoRI PD decode",
@@ -549,11 +559,8 @@
       "lane": "follow-up",
       "reasons": [
         {
-          "code": "conflict"
-        },
-        {
           "code": "stale",
-          "days": 41
+          "days": 42
         }
       ]
     },
@@ -578,7 +585,7 @@
         },
         {
           "code": "stale",
-          "days": 37
+          "days": 38
         }
       ]
     },
@@ -600,7 +607,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 38
+          "days": 39
         }
       ]
     },
@@ -621,11 +628,8 @@
       "lane": "follow-up",
       "reasons": [
         {
-          "code": "conflict"
-        },
-        {
           "code": "stale",
-          "days": 37
+          "days": 38
         }
       ]
     },
@@ -647,7 +651,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 38
+          "days": 39
         }
       ]
     },
@@ -669,9 +673,6 @@
       "reasons": [
         {
           "code": "ci-failing"
-        },
-        {
-          "code": "conflict"
         }
       ]
     },
@@ -717,7 +718,7 @@
         },
         {
           "code": "stale",
-          "days": 17
+          "days": 18
         }
       ]
     },
@@ -742,7 +743,7 @@
         },
         {
           "code": "stale",
-          "days": 17
+          "days": 18
         }
       ]
     },
@@ -767,7 +768,7 @@
         },
         {
           "code": "stale",
-          "days": 49
+          "days": 50
         }
       ]
     },
@@ -792,7 +793,7 @@
         },
         {
           "code": "stale",
-          "days": 45
+          "days": 46
         }
       ]
     }
