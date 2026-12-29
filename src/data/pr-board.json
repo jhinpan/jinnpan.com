@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T00:36:00.928Z",
+  "generatedAt": "2026-12-29T22:08:20.902Z",
   "login": "jhinpan",
   "staleDays": {
     "ready": 14,
@@ -82,19 +82,15 @@
       "role": "author",
       "importance": "high",
       "draft": false,
-      "ci": "success",
+      "ci": "pending",
       "createdAt": "2026-10-10T04:26:07Z",
-      "updatedAt": "2026-12-17T09:27:20Z",
-      "additions": 179,
+      "updatedAt": "2026-12-29T07:03:25Z",
+      "additions": 178,
       "deletions": 7,
-      "lane": "follow-up",
+      "lane": "in-progress",
       "reasons": [
         {
-          "code": "reply-needed",
-          "by": [
-            "valar-cop"
-          ],
-          "days": 11
+          "code": "ci-running"
         }
       ]
     },
@@ -119,11 +115,11 @@
           "by": [
             "ZLkanyo009"
           ],
-          "days": 17
+          "days": 18
         },
         {
           "code": "stale",
-          "days": 17
+          "days": 18
         }
       ]
     },
@@ -138,20 +134,13 @@
       "draft": false,
       "ci": "pending",
       "createdAt": "2026-10-11T09:11:15Z",
-      "updatedAt": "2026-12-21T22:55:30Z",
-      "additions": 520,
+      "updatedAt": "2026-12-29T07:03:22Z",
+      "additions": 519,
       "deletions": 5,
-      "lane": "follow-up",
+      "lane": "in-progress",
       "reasons": [
         {
-          "code": "conflict"
-        },
-        {
-          "code": "reply-needed",
-          "by": [
-            "junhaha666"
-          ],
-          "days": 7
+          "code": "ci-running"
         }
       ]
     },
@@ -584,22 +573,15 @@
       "role": "author",
       "importance": "high",
       "draft": false,
-      "ci": "success",
+      "ci": "failure",
       "createdAt": "2026-11-16T00:49:29Z",
-      "updatedAt": "2026-12-28T08:28:02Z",
-      "additions": 2980,
-      "deletions": 153,
+      "updatedAt": "2026-12-29T07:03:01Z",
+      "additions": 2970,
+      "deletions": 142,
       "lane": "follow-up",
       "reasons": [
         {
-          "code": "conflict"
-        },
-        {
-          "code": "reply-needed",
-          "by": [
-            "HaiShaw"
-          ],
-          "days": 0
+          "code": "ci-failing"
         }
       ]
     },
@@ -612,19 +594,15 @@
       "role": "author",
       "importance": "high",
       "draft": false,
-      "ci": "success",
+      "ci": "failure",
       "createdAt": "2026-11-16T00:50:21Z",
-      "updatedAt": "2026-12-28T08:28:04Z",
-      "additions": 3548,
-      "deletions": 14,
+      "updatedAt": "2026-12-29T08:26:17Z",
+      "additions": 3808,
+      "deletions": 12,
       "lane": "follow-up",
       "reasons": [
         {
-          "code": "reply-needed",
-          "by": [
-            "HaiShaw"
-          ],
-          "days": 0
+          "code": "ci-failing"
         }
       ]
     },
@@ -637,19 +615,15 @@
       "role": "author",
       "importance": "high",
       "draft": false,
-      "ci": "success",
+      "ci": "failure",
       "createdAt": "2026-11-18T04:16:57Z",
-      "updatedAt": "2026-12-28T08:33:10Z",
-      "additions": 995,
-      "deletions": 185,
+      "updatedAt": "2026-12-29T07:03:03Z",
+      "additions": 1092,
+      "deletions": 191,
       "lane": "follow-up",
       "reasons": [
         {
-          "code": "reply-needed",
-          "by": [
-            "HaiShaw"
-          ],
-          "days": 0
+          "code": "ci-failing"
         }
       ]
     },
@@ -662,16 +636,15 @@
       "role": "author",
       "importance": "high",
       "draft": false,
-      "ci": "success",
+      "ci": "failure",
       "createdAt": "2026-11-18T04:58:44Z",
-      "updatedAt": "2026-11-18T19:07:09Z",
-      "additions": 31,
+      "updatedAt": "2026-12-29T07:37:57Z",
+      "additions": 41,
       "deletions": 17,
       "lane": "follow-up",
       "reasons": [
         {
-          "code": "stale",
-          "days": 40
+          "code": "ci-failing"
         }
       ]
     },
@@ -693,30 +666,6 @@
       "reasons": [
         {
           "code": "ci-failing"
-        },
-        {
-          "code": "conflict"
-        }
-      ]
-    },
-    {
-      "repo": "sgl-project/sgl-amd-mono",
-      "number": 363,
-      "title": "[Fix] [MI355X] glm53_flash: Add missing barriers to the pool select and expert sums",
-      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/363",
-      "author": "kevinwang-gfx9",
-      "role": "reviewer",
-      "importance": "high",
-      "draft": false,
-      "ci": "success",
-      "createdAt": "2026-12-23T10:31:59Z",
-      "updatedAt": "2026-12-28T15:41:38Z",
-      "additions": 80,
-      "deletions": 3,
-      "lane": "review",
-      "reasons": [
-        {
-          "code": "review-requested"
         }
       ]
     },
@@ -766,7 +715,32 @@
         },
         {
           "code": "stale",
-          "days": 19
+          "days": 20
+        }
+      ]
+    },
+    {
+      "repo": "sgl-project/sglang",
+      "number": 62785,
+      "title": "[Fix] [AMD] dspark: Keep a plugin's draft sampler on TP vocab shards",
+      "url": "https://github.com/sgl-project/sglang/pull/62785",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "pending",
+      "createdAt": "2026-12-29T08:25:51Z",
+      "updatedAt": "2026-12-29T21:59:18Z",
+      "additions": 64,
+      "deletions": 1,
+      "lane": "follow-up",
+      "reasons": [
+        {
+          "code": "reply-needed",
+          "by": [
+            "sglang-bot"
+          ],
+          "days": 0
         }
       ]
     },
@@ -791,7 +765,7 @@
         },
         {
           "code": "stale",
-          "days": 51
+          "days": 52
         }
       ]
     },
@@ -816,7 +790,7 @@
         },
         {
           "code": "stale",
-          "days": 47
+          "days": 48
         }
       ]
     }
