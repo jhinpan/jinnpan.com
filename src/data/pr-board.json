@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-27T20:33:31.285Z",
+  "generatedAt": "2026-12-29T00:36:00.928Z",
   "login": "jhinpan",
   "staleDays": {
     "ready": 14,
@@ -94,7 +94,7 @@
           "by": [
             "valar-cop"
           ],
-          "days": 10
+          "days": 11
         }
       ]
     },
@@ -119,11 +119,11 @@
           "by": [
             "ZLkanyo009"
           ],
-          "days": 16
+          "days": 17
         },
         {
           "code": "stale",
-          "days": 16
+          "days": 17
         }
       ]
     },
@@ -151,7 +151,7 @@
           "by": [
             "junhaha666"
           ],
-          "days": 5
+          "days": 7
         }
       ]
     },
@@ -218,7 +218,7 @@
         },
         {
           "code": "stale",
-          "days": 19
+          "days": 21
         }
       ]
     },
@@ -312,7 +312,7 @@
         },
         {
           "code": "stale",
-          "days": 19
+          "days": 21
         }
       ]
     },
@@ -393,15 +393,10 @@
       "updatedAt": "2026-12-19T10:36:03Z",
       "additions": 108,
       "deletions": 7,
-      "lane": "in-progress",
+      "lane": "follow-up",
       "reasons": [
         {
-          "code": "waiting-review",
-          "by": [
-            "coderfeli",
-            "sjfeng1999",
-            "xudoyuan"
-          ]
+          "code": "conflict"
         }
       ]
     },
@@ -446,15 +441,10 @@
       "updatedAt": "2026-12-20T11:44:10Z",
       "additions": 681,
       "deletions": 43,
-      "lane": "in-progress",
+      "lane": "follow-up",
       "reasons": [
         {
-          "code": "waiting-review",
-          "by": [
-            "coderfeli",
-            "sjfeng1999",
-            "xudoyuan"
-          ]
+          "code": "conflict"
         }
       ]
     },
@@ -524,7 +514,7 @@
     {
       "repo": "ROCm/FlyDSL",
       "number": 1687,
-      "title": "[Kernel][Bugfix] Reject strided bf16/f16 rows and mixed output dtypes in rmsnorm_autotuned",
+      "title": "[Kernel][Bugfix] Reject bf16/f16 rows with a stride or another output dtype in rmsnorm_autotuned",
       "url": "https://github.com/ROCm/FlyDSL/pull/1687",
       "author": "johnodin99",
       "role": "reviewer",
@@ -532,9 +522,30 @@
       "draft": false,
       "ci": "success",
       "createdAt": "2026-12-27T12:08:29Z",
-      "updatedAt": "2026-12-27T12:08:47Z",
-      "additions": 47,
+      "updatedAt": "2026-12-28T15:16:41Z",
+      "additions": 62,
       "deletions": 1,
+      "lane": "review",
+      "reasons": [
+        {
+          "code": "review-requested"
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1689,
+      "title": "[DSL] Unify instruction scheduling modes in ScheduleRegion",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1689",
+      "author": "Phil-amd",
+      "role": "reviewer",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2026-12-28T03:32:39Z",
+      "updatedAt": "2026-12-29T00:13:34Z",
+      "additions": 216,
+      "deletions": 279,
       "lane": "review",
       "reasons": [
         {
@@ -560,7 +571,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 42
+          "days": 44
         }
       ]
     },
@@ -575,7 +586,7 @@
       "draft": false,
       "ci": "success",
       "createdAt": "2026-11-16T00:49:29Z",
-      "updatedAt": "2026-11-19T07:14:37Z",
+      "updatedAt": "2026-12-28T08:28:02Z",
       "additions": 2980,
       "deletions": 153,
       "lane": "follow-up",
@@ -584,8 +595,11 @@
           "code": "conflict"
         },
         {
-          "code": "stale",
-          "days": 38
+          "code": "reply-needed",
+          "by": [
+            "HaiShaw"
+          ],
+          "days": 0
         }
       ]
     },
@@ -600,14 +614,17 @@
       "draft": false,
       "ci": "success",
       "createdAt": "2026-11-16T00:50:21Z",
-      "updatedAt": "2026-11-17T22:50:08Z",
+      "updatedAt": "2026-12-28T08:28:04Z",
       "additions": 3548,
       "deletions": 14,
       "lane": "follow-up",
       "reasons": [
         {
-          "code": "stale",
-          "days": 39
+          "code": "reply-needed",
+          "by": [
+            "HaiShaw"
+          ],
+          "days": 0
         }
       ]
     },
@@ -622,14 +639,17 @@
       "draft": false,
       "ci": "success",
       "createdAt": "2026-11-18T04:16:57Z",
-      "updatedAt": "2026-11-19T19:44:25Z",
+      "updatedAt": "2026-12-28T08:33:10Z",
       "additions": 995,
       "deletions": 185,
       "lane": "follow-up",
       "reasons": [
         {
-          "code": "stale",
-          "days": 38
+          "code": "reply-needed",
+          "by": [
+            "HaiShaw"
+          ],
+          "days": 0
         }
       ]
     },
@@ -651,7 +671,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 39
+          "days": 40
         }
       ]
     },
@@ -673,6 +693,9 @@
       "reasons": [
         {
           "code": "ci-failing"
+        },
+        {
+          "code": "conflict"
         }
       ]
     },
@@ -685,9 +708,9 @@
       "role": "reviewer",
       "importance": "high",
       "draft": false,
-      "ci": "failure",
+      "ci": "success",
       "createdAt": "2026-12-23T10:31:59Z",
-      "updatedAt": "2026-12-24T16:03:59Z",
+      "updatedAt": "2026-12-28T15:41:38Z",
       "additions": 80,
       "deletions": 3,
       "lane": "review",
@@ -718,7 +741,7 @@
         },
         {
           "code": "stale",
-          "days": 18
+          "days": 20
         }
       ]
     },
@@ -743,7 +766,7 @@
         },
         {
           "code": "stale",
-          "days": 18
+          "days": 19
         }
       ]
     },
@@ -768,7 +791,7 @@
         },
         {
           "code": "stale",
-          "days": 50
+          "days": 51
         }
       ]
     },
@@ -793,7 +816,7 @@
         },
         {
           "code": "stale",
-          "days": 46
+          "days": 47
         }
       ]
     }
