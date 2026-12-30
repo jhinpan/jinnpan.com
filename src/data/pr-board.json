@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T22:08:20.902Z",
+  "generatedAt": "2026-12-30T21:58:39.987Z",
   "login": "jhinpan",
   "staleDays": {
     "ready": 14,
@@ -43,7 +43,7 @@
     "SemiAnalysisAI/InferenceX": 1,
     "sgl-project/sgl-amd-mono": 11,
     "sgl-project/sgl-project.github.io": 1,
-    "sgl-project/sglang": 11,
+    "sgl-project/sglang": 12,
     "sgl-project/SpecForge": 2,
     "THUDM/slime": 7,
     "verl-project/verl": 1,
@@ -115,11 +115,11 @@
           "by": [
             "ZLkanyo009"
           ],
-          "days": 18
+          "days": 19
         },
         {
           "code": "stale",
-          "days": 18
+          "days": 19
         }
       ]
     },
@@ -207,7 +207,7 @@
         },
         {
           "code": "stale",
-          "days": 21
+          "days": 22
         }
       ]
     },
@@ -301,7 +301,7 @@
         },
         {
           "code": "stale",
-          "days": 21
+          "days": 22
         }
       ]
     },
@@ -543,6 +543,77 @@
       ]
     },
     {
+      "repo": "ROCm/FlyDSL",
+      "number": 1694,
+      "title": "[Dialect][DSL] Allow register-file-only placement (start_idx=None) in register_allocation",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1694",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "failure",
+      "createdAt": "2026-12-30T02:06:08Z",
+      "updatedAt": "2026-12-30T02:06:09Z",
+      "additions": 120,
+      "deletions": 24,
+      "lane": "follow-up",
+      "reasons": [
+        {
+          "code": "ci-failing"
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1695,
+      "title": "[Kernel][Perf] Use CDNA4 MFMA128, conflict-free swizzle, and two-regime dispatch in moe_gemm2",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1695",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2026-12-30T03:38:47Z",
+      "updatedAt": "2026-12-30T05:17:13Z",
+      "additions": 479,
+      "deletions": 225,
+      "lane": "in-progress",
+      "reasons": [
+        {
+          "code": "waiting-review",
+          "by": [
+            "binding7012",
+            "yadaish"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1696,
+      "title": "[Kernel][Perf] Use CDNA4 MFMA128, rolled ping-pong, and two-regime dispatch in moe_gemm1",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1696",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2026-12-30T03:38:49Z",
+      "updatedAt": "2026-12-30T05:17:15Z",
+      "additions": 415,
+      "deletions": 177,
+      "lane": "in-progress",
+      "reasons": [
+        {
+          "code": "waiting-review",
+          "by": [
+            "binding7012",
+            "yadaish"
+          ]
+        }
+      ]
+    },
+    {
       "repo": "sgl-project/sgl-amd-mono",
       "number": 136,
       "title": "[Feat] glm53: Enable monokernels for MoRI PD decode",
@@ -560,7 +631,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 44
+          "days": 45
         }
       ]
     },
@@ -670,6 +741,111 @@
       ]
     },
     {
+      "repo": "sgl-project/sgl-amd-mono",
+      "number": 352,
+      "title": "[Feat] [MI300X] minimax_m31: Add MiniMax-M3.1-Flash DSpark verify and draft monokernels",
+      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/352",
+      "author": "amd-Wang-TianLe",
+      "role": "reviewer",
+      "importance": "high",
+      "draft": false,
+      "ci": "failure",
+      "createdAt": "2026-12-20T18:37:49Z",
+      "updatedAt": "2026-12-30T08:38:25Z",
+      "additions": 67588,
+      "deletions": 225,
+      "lane": "review",
+      "reasons": [
+        {
+          "code": "review-requested"
+        }
+      ]
+    },
+    {
+      "repo": "sgl-project/sgl-amd-mono",
+      "number": 410,
+      "title": "[Feat] [GFX950] minimax_m31: Run the target and DSpark draft forwards in Mono",
+      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/410",
+      "author": "kevin-mii",
+      "role": "reviewer",
+      "importance": "high",
+      "draft": false,
+      "ci": "pending",
+      "createdAt": "2026-12-29T00:04:22Z",
+      "updatedAt": "2026-12-30T21:35:19Z",
+      "additions": 58627,
+      "deletions": 122,
+      "lane": "review",
+      "reasons": [
+        {
+          "code": "review-requested"
+        }
+      ]
+    },
+    {
+      "repo": "sgl-project/sgl-amd-mono",
+      "number": 432,
+      "title": "[Refactor] [AMD] common: Centralize shared hooks, make code_addr lazy, and exact-gate gfx1250",
+      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/432",
+      "author": "kevin-mii",
+      "role": "reviewer",
+      "importance": "high",
+      "draft": false,
+      "ci": "pending",
+      "createdAt": "2026-12-30T20:21:14Z",
+      "updatedAt": "2026-12-30T21:00:40Z",
+      "additions": 416,
+      "deletions": 175,
+      "lane": "review",
+      "reasons": [
+        {
+          "code": "review-requested"
+        }
+      ]
+    },
+    {
+      "repo": "sgl-project/sgl-amd-mono",
+      "number": 435,
+      "title": "[Refactor] cleanup: Retire pre-#45389 srt.monokernels fallbacks and trim ast_drift",
+      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/435",
+      "author": "kevin-mii",
+      "role": "reviewer",
+      "importance": "high",
+      "draft": false,
+      "ci": "pending",
+      "createdAt": "2026-12-30T21:37:36Z",
+      "updatedAt": "2026-12-30T21:37:39Z",
+      "additions": 229,
+      "deletions": 684,
+      "lane": "review",
+      "reasons": [
+        {
+          "code": "review-requested"
+        }
+      ]
+    },
+    {
+      "repo": "sgl-project/sgl-amd-mono",
+      "number": 437,
+      "title": "[Test] glm53_flash: Add Tier 3 meta-device structural smoke test",
+      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/437",
+      "author": "kevin-mii",
+      "role": "reviewer",
+      "importance": "high",
+      "draft": false,
+      "ci": "pending",
+      "createdAt": "2026-12-30T21:56:54Z",
+      "updatedAt": "2026-12-30T21:56:55Z",
+      "additions": 231,
+      "deletions": 0,
+      "lane": "review",
+      "reasons": [
+        {
+          "code": "review-requested"
+        }
+      ]
+    },
+    {
       "repo": "sgl-project/sglang",
       "number": 50665,
       "title": "[Perf] [AMD] minimax: Let decode and verify steps run without host seq_lens on ROCm",
@@ -690,7 +866,7 @@
         },
         {
           "code": "stale",
-          "days": 20
+          "days": 21
         }
       ]
     },
@@ -715,32 +891,7 @@
         },
         {
           "code": "stale",
-          "days": 20
-        }
-      ]
-    },
-    {
-      "repo": "sgl-project/sglang",
-      "number": 62785,
-      "title": "[Fix] [AMD] dspark: Keep a plugin's draft sampler on TP vocab shards",
-      "url": "https://github.com/sgl-project/sglang/pull/62785",
-      "author": "jhinpan",
-      "role": "author",
-      "importance": "high",
-      "draft": false,
-      "ci": "pending",
-      "createdAt": "2026-12-29T08:25:51Z",
-      "updatedAt": "2026-12-29T21:59:18Z",
-      "additions": 64,
-      "deletions": 1,
-      "lane": "follow-up",
-      "reasons": [
-        {
-          "code": "reply-needed",
-          "by": [
-            "sglang-bot"
-          ],
-          "days": 0
+          "days": 21
         }
       ]
     },
@@ -765,7 +916,7 @@
         },
         {
           "code": "stale",
-          "days": 52
+          "days": 53
         }
       ]
     },
@@ -790,7 +941,7 @@
         },
         {
           "code": "stale",
-          "days": 48
+          "days": 49
         }
       ]
     }
