@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T21:50:16.479Z",
+  "generatedAt": "2027-01-01T22:07:20.960Z",
   "login": "jhinpan",
   "staleDays": {
     "ready": 14,
@@ -175,11 +175,11 @@
           "by": [
             "ZLkanyo009"
           ],
-          "days": 20
+          "days": 21
         },
         {
           "code": "stale",
-          "days": 20
+          "days": 21
         }
       ]
     },
@@ -226,6 +226,87 @@
       ]
     },
     {
+      "repo": "ROCm/aiter",
+      "number": 10546,
+      "title": "[FlyDSL] [Perf] Roll 8-wave FP8 GEMM K-loop and coalesce 128b nt epilogue",
+      "url": "https://github.com/ROCm/aiter/pull/10546",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "failure",
+      "createdAt": "2027-01-01T12:10:14Z",
+      "updatedAt": "2027-01-01T13:58:45Z",
+      "additions": 491,
+      "deletions": 81,
+      "lane": "follow-up",
+      "reasons": [
+        {
+          "code": "ci-failing"
+        },
+        {
+          "code": "reply-needed",
+          "by": [
+            "aiter-bot"
+          ],
+          "days": 0
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/aiter",
+      "number": 10547,
+      "title": "[FlyDSL] [Perf] Fix preshuffle GEMM asyncmark waits, AGPR32 spill, and 128b nt epilogue",
+      "url": "https://github.com/ROCm/aiter/pull/10547",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "pending",
+      "createdAt": "2027-01-01T12:10:16Z",
+      "updatedAt": "2027-01-01T13:58:39Z",
+      "additions": 218,
+      "deletions": 103,
+      "lane": "follow-up",
+      "reasons": [
+        {
+          "code": "reply-needed",
+          "by": [
+            "aiter-bot"
+          ],
+          "days": 0
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/aiter",
+      "number": 10548,
+      "title": "[FlyDSL] [Fix] Pass explicit vmcnt/lgkmcnt kwargs to rocdl.s_waitcnt in mixed MoE stage 1",
+      "url": "https://github.com/ROCm/aiter/pull/10548",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "failure",
+      "createdAt": "2027-01-01T12:10:18Z",
+      "updatedAt": "2027-01-01T13:58:32Z",
+      "additions": 2,
+      "deletions": 2,
+      "lane": "follow-up",
+      "reasons": [
+        {
+          "code": "ci-failing"
+        },
+        {
+          "code": "reply-needed",
+          "by": [
+            "aiter-bot"
+          ],
+          "days": 0
+        }
+      ]
+    },
+    {
       "repo": "ROCm/FlyDSL",
       "number": 1056,
       "title": "Support vLLM paged KV cache layouts on the gfx950 attention kernel",
@@ -267,7 +348,7 @@
         },
         {
           "code": "stale",
-          "days": 23
+          "days": 24
         }
       ]
     },
@@ -310,7 +391,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 14
+          "days": 15
         }
       ]
     },
@@ -332,7 +413,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 14
+          "days": 15
         }
       ]
     },
@@ -357,7 +438,7 @@
         },
         {
           "code": "stale",
-          "days": 23
+          "days": 24
         }
       ]
     },
@@ -691,6 +772,356 @@
       ]
     },
     {
+      "repo": "ROCm/FlyDSL",
+      "number": 1707,
+      "title": "[Kernel][Perf] Add CDNA4 async DMA, AGPR placement, and fused 2xM-block pair kernels in moe_gemm2",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1707",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2026-12-31T23:38:24Z",
+      "updatedAt": "2026-12-31T23:38:43Z",
+      "additions": 1305,
+      "deletions": 277,
+      "lane": "in-progress",
+      "reasons": [
+        {
+          "code": "waiting-review",
+          "by": [
+            "binding7012",
+            "yadaish"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1708,
+      "title": "[Kernel][Perf] Add CDNA4 conflict-free LDS, async DMA, super-block fusion, and 2D XCD tiling in moe_gemm1",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1708",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2026-12-31T23:38:27Z",
+      "updatedAt": "2026-12-31T23:38:43Z",
+      "additions": 1563,
+      "deletions": 224,
+      "lane": "in-progress",
+      "reasons": [
+        {
+          "code": "waiting-review",
+          "by": [
+            "binding7012",
+            "yadaish"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1713,
+      "title": "[ROCDL][Bugfix] Unwrap constant Numeric aux or raise TypeError in raw_ptr_buffer_load_lds",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1713",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2027-01-01T00:03:09Z",
+      "updatedAt": "2027-01-01T00:03:10Z",
+      "additions": 150,
+      "deletions": 6,
+      "lane": "in-progress",
+      "reasons": [
+        {
+          "code": "waiting-review",
+          "by": [
+            "coderfeli",
+            "sjfeng1999",
+            "xudoyuan"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1714,
+      "title": "[Kernel][Perf] Use packed dot2 accumulation, 512-thread register buffering, and nt stores in softmax_bwd",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1714",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2027-01-01T00:08:03Z",
+      "updatedAt": "2027-01-01T00:08:26Z",
+      "additions": 189,
+      "deletions": 71,
+      "lane": "in-progress",
+      "reasons": [
+        {
+          "code": "waiting-review",
+          "by": [
+            "Phil-amd"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1715,
+      "title": "[Kernel][Perf] Add per-wave out-of-band tile skipping and coalesced nt Q/O staging in swa_gfx950",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1715",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2027-01-01T00:08:22Z",
+      "updatedAt": "2027-01-01T00:08:38Z",
+      "additions": 445,
+      "deletions": 233,
+      "lane": "in-progress",
+      "reasons": [
+        {
+          "code": "waiting-review",
+          "by": [
+            "binding7012",
+            "fsx950223",
+            "yanguahe"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1716,
+      "title": "[Kernel][Perf] Fix waitcnt bitfield bug, eliminate scratch spill via AGPR32, and roll K-loop in preshuffle_gemm",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1716",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2027-01-01T00:12:10Z",
+      "updatedAt": "2027-01-01T00:12:27Z",
+      "additions": 149,
+      "deletions": 50,
+      "lane": "in-progress",
+      "reasons": [
+        {
+          "code": "waiting-review",
+          "by": [
+            "coderfeli",
+            "solinzby1"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1717,
+      "title": "[Kernel][Perf] Add non-temporal KV loads, peeled V-load pipelining, and auto-partitioning in pa_decode_tile",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1717",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2027-01-01T00:12:17Z",
+      "updatedAt": "2027-01-01T00:12:35Z",
+      "additions": 283,
+      "deletions": 238,
+      "lane": "in-progress",
+      "reasons": [
+        {
+          "code": "waiting-review",
+          "by": [
+            "binding7012",
+            "fsx950223",
+            "yanguahe"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1718,
+      "title": "[Test][Bugfix] Dispatch genuine FP8 FlashAttention path on standalone --dtype fp8 CLI",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1718",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2027-01-01T00:13:47Z",
+      "updatedAt": "2027-01-01T09:49:02Z",
+      "additions": 136,
+      "deletions": 56,
+      "lane": "in-progress",
+      "reasons": [
+        {
+          "code": "waiting-review",
+          "by": [
+            "binding7012",
+            "fsx950223",
+            "yanguahe"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1719,
+      "title": "[Kernel][Perf] Roll K-loop, add 2D XCD swizzle, and coalesce 128-bit nt epilogue in fp8_gemm_8wave",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1719",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2027-01-01T00:16:07Z",
+      "updatedAt": "2027-01-01T00:16:24Z",
+      "additions": 402,
+      "deletions": 153,
+      "lane": "in-progress",
+      "reasons": [
+        {
+          "code": "waiting-review",
+          "by": [
+            "coderfeli",
+            "solinzby1"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1720,
+      "title": "[Kernel][Perf] Add L2 weight reuse, 2xM-block AGPR32 pairing, and zero-conflict epilogues in mxfp_moe",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1720",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2027-01-01T00:18:54Z",
+      "updatedAt": "2027-01-01T00:19:17Z",
+      "additions": 1617,
+      "deletions": 188,
+      "lane": "in-progress",
+      "reasons": [
+        {
+          "code": "waiting-review",
+          "by": [
+            "binding7012",
+            "yadaish"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1721,
+      "title": "[Kernel][Perf] Add 2D XCD swizzle, sc0/sc1 async DMAs, and tightened vmcnt in fp4_gemm_4wave",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1721",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2027-01-01T00:19:24Z",
+      "updatedAt": "2027-01-01T00:19:44Z",
+      "additions": 29,
+      "deletions": 8,
+      "lane": "in-progress",
+      "reasons": [
+        {
+          "code": "waiting-review",
+          "by": [
+            "coderfeli",
+            "solinzby1"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1722,
+      "title": "[Kernel][Perf] Add CDNA4 async DMA, zero-conflict Q LDS, AGPR32, and causal Q-block pairing in gfx950 FlashAttention",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1722",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2027-01-01T00:21:40Z",
+      "updatedAt": "2027-01-01T00:22:02Z",
+      "additions": 904,
+      "deletions": 263,
+      "lane": "in-progress",
+      "reasons": [
+        {
+          "code": "waiting-review",
+          "by": [
+            "binding7012",
+            "fsx950223",
+            "yanguahe"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1723,
+      "title": "[LLVM][Perf] Unpack v_pk_*_f32 in gfx940/gfx950 MFMA scheduling regions before MachineScheduler",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1723",
+      "author": "jhinpan",
+      "role": "author",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2027-01-01T00:53:02Z",
+      "updatedAt": "2027-01-01T00:53:03Z",
+      "additions": 621,
+      "deletions": 0,
+      "lane": "in-progress",
+      "reasons": [
+        {
+          "code": "waiting-review",
+          "by": [
+            "Phil-amd",
+            "jli-melchior"
+          ]
+        }
+      ]
+    },
+    {
+      "repo": "ROCm/FlyDSL",
+      "number": 1724,
+      "title": "[Kernel] Add channels-last and channels-first GroupNorm (+ fused SiLU) kernel",
+      "url": "https://github.com/ROCm/FlyDSL/pull/1724",
+      "author": "abhiksark",
+      "role": "reviewer",
+      "importance": "high",
+      "draft": false,
+      "ci": "success",
+      "createdAt": "2027-01-01T03:22:39Z",
+      "updatedAt": "2027-01-01T03:22:41Z",
+      "additions": 2034,
+      "deletions": 0,
+      "lane": "review",
+      "reasons": [
+        {
+          "code": "review-requested"
+        }
+      ]
+    },
+    {
       "repo": "sgl-project/sgl-amd-mono",
       "number": 136,
       "title": "[Feat] glm53: Enable monokernels for MoRI PD decode",
@@ -708,7 +1139,7 @@
       "reasons": [
         {
           "code": "stale",
-          "days": 46
+          "days": 47
         }
       ]
     },
@@ -817,6 +1248,30 @@
       "reasons": [
         {
           "code": "ci-failing"
+        },
+        {
+          "code": "conflict"
+        }
+      ]
+    },
+    {
+      "repo": "sgl-project/sgl-amd-mono",
+      "number": 350,
+      "title": "[Feat] [MI300X] glm53_flash: Add GLM-5.3-Flash MTP verify monokernels",
+      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/350",
+      "author": "amd-Wang-TianLe",
+      "role": "reviewer",
+      "importance": "high",
+      "draft": false,
+      "ci": "failure",
+      "createdAt": "2026-12-20T09:19:06Z",
+      "updatedAt": "2027-01-01T05:21:22Z",
+      "additions": 22027,
+      "deletions": 196,
+      "lane": "review",
+      "reasons": [
+        {
+          "code": "review-requested"
         }
       ]
     },
@@ -831,30 +1286,9 @@
       "draft": false,
       "ci": "failure",
       "createdAt": "2026-12-20T18:37:49Z",
-      "updatedAt": "2026-12-31T12:48:19Z",
-      "additions": 68228,
+      "updatedAt": "2027-01-01T22:03:37Z",
+      "additions": 68395,
       "deletions": 222,
-      "lane": "review",
-      "reasons": [
-        {
-          "code": "review-requested"
-        }
-      ]
-    },
-    {
-      "repo": "sgl-project/sgl-amd-mono",
-      "number": 458,
-      "title": "[CI] ci: Add fast PR gate (MONO_CI_PR_FAST), promote all active models to nightly, and add opt-in accuracy/full labels",
-      "url": "https://github.com/sgl-project/sgl-amd-mono/pull/458",
-      "author": "kevin-mii",
-      "role": "reviewer",
-      "importance": "high",
-      "draft": false,
-      "ci": "failure",
-      "createdAt": "2026-12-31T20:41:49Z",
-      "updatedAt": "2026-12-31T20:41:51Z",
-      "additions": 638,
-      "deletions": 121,
       "lane": "review",
       "reasons": [
         {
@@ -883,7 +1317,7 @@
         },
         {
           "code": "stale",
-          "days": 22
+          "days": 23
         }
       ]
     },
@@ -898,7 +1332,7 @@
       "draft": false,
       "ci": "failure",
       "createdAt": "2026-11-19T00:40:18Z",
-      "updatedAt": "2026-12-09T01:50:57Z",
+      "updatedAt": "2027-01-01T14:58:17Z",
       "additions": 68,
       "deletions": 1,
       "lane": "follow-up",
@@ -907,8 +1341,11 @@
           "code": "ci-failing"
         },
         {
-          "code": "stale",
-          "days": 22
+          "code": "reply-needed",
+          "by": [
+            "HaiShaw"
+          ],
+          "days": 0
         }
       ]
     },
@@ -933,7 +1370,7 @@
         },
         {
           "code": "stale",
-          "days": 54
+          "days": 55
         }
       ]
     },
@@ -958,7 +1395,7 @@
         },
         {
           "code": "stale",
-          "days": 50
+          "days": 51
         }
       ]
     }
