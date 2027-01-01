@@ -1,8 +1,8 @@
 ---
-import { getCollection } from "astro:content";
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
 import { PROJECTS } from "@consts";
+import { PROJECTS_DATA } from "@data/projects";
 import { BOARD_DATE, mergedCount, mergedUrl } from "@data/pr-board";
 import type { Lang } from "@lib/utils";
 import "@styles/pages.css";
@@ -49,13 +49,12 @@ const i18n = {
 
 const t = i18n[lang];
 
-const projects = (await getCollection("projects")).filter((project) => !project.data.draft);
-const byDate = (a: (typeof projects)[number], b: (typeof projects)[number]) =>
-  b.data.date.valueOf() - a.data.date.valueOf();
-const now = projects
-  .filter((project) => project.data.group === "now")
-  .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99) || byDate(a, b));
-const earlier = projects.filter((project) => project.data.group === "earlier").sort(byDate);
+const byDate = (a: (typeof PROJECTS_DATA)[number], b: (typeof PROJECTS_DATA)[number]) =>
+  new Date(b.date).valueOf() - new Date(a.date).valueOf();
+const now = PROJECTS_DATA
+  .filter((project) => project.group === "now")
+  .sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || byDate(a, b));
+const earlier = PROJECTS_DATA.filter((project) => project.group === "earlier").sort(byDate);
 ---
 
 <Layout title={PROJECTS.TITLE} description={PROJECTS.DESCRIPTION} lang={lang}>
@@ -79,33 +78,33 @@ const earlier = projects.filter((project) => project.data.group === "earlier").s
               <div class="animate">
                 <div class="work-card">
                   <div class="work-card-top">
-                    <h3>{project.data.title}</h3>
-                    {project.data.role && <span class="work-role">{project.data.role}</span>}
+                    <h3>{project.title}</h3>
+                    {project.role && <span class="work-role">{project.role}</span>}
                   </div>
-                  <p>{project.data.description}</p>
+                  <p>{project.description}</p>
                   <div class="work-links">
-                    {project.data.repo && mergedCount(project.data.repo) > 0 && (
-                      <a class="page-link" href={mergedUrl(project.data.repo)} target="_blank" rel="noopener">
-                        <b>{mergedCount(project.data.repo)}</b> {t.merged(mergedCount(project.data.repo))}
+                    {project.repo && mergedCount(project.repo) > 0 && (
+                      <a class="page-link" href={mergedUrl(project.repo)} target="_blank" rel="noopener">
+                        <b>{mergedCount(project.repo)}</b> {t.merged(mergedCount(project.repo))}
                       </a>
                     )}
-                    {project.data.reading && (
-                      <a class="page-link" href={project.data.reading}>
+                    {project.reading && (
+                      <a class="page-link" href={project.reading}>
                         {t.reading} &rarr;
                       </a>
                     )}
                     <a class="page-link" href={`/${lang}/projects/${project.id}`}>
                       {t.notes} &rarr;
                     </a>
-                    {project.data.repoURL ? (
-                      <a class="page-link" href={project.data.repoURL} target="_blank" rel="noopener">
+                    {project.repoURL ? (
+                      <a class="page-link" href={project.repoURL} target="_blank" rel="noopener">
                         {t.repo} &nearr;
                       </a>
                     ) : (
                       <span class="work-role">{t.private}</span>
                     )}
                     <span class="work-since">
-                      {t.since} {project.data.date.getUTCFullYear()}
+                      {t.since} {new Date(project.date).getUTCFullYear()}
                     </span>
                   </div>
                 </div>
@@ -124,21 +123,21 @@ const earlier = projects.filter((project) => project.data.group === "earlier").s
             earlier.map((project) => (
               <div class="work-row animate">
                 <h3>
-                  {project.data.title}
-                  <span>{project.data.date.getUTCFullYear()}</span>
+                  {project.title}
+                  <span>{new Date(project.date).getUTCFullYear()}</span>
                 </h3>
-                <p>{project.data.description}</p>
+                <p>{project.description}</p>
                 <div class="work-row-links">
-                  {project.data.repo && mergedCount(project.data.repo) > 0 && (
-                    <a class="page-link" href={mergedUrl(project.data.repo)} target="_blank" rel="noopener">
-                      <b>{mergedCount(project.data.repo)}</b> {t.merged(mergedCount(project.data.repo))}
+                  {project.repo && mergedCount(project.repo) > 0 && (
+                    <a class="page-link" href={mergedUrl(project.repo)} target="_blank" rel="noopener">
+                      <b>{mergedCount(project.repo)}</b> {t.merged(mergedCount(project.repo))}
                     </a>
                   )}
                   <a class="page-link" href={`/${lang}/projects/${project.id}`}>
                     {t.notes} &rarr;
                   </a>
-                  {project.data.repoURL && (
-                    <a class="page-link" href={project.data.repoURL} target="_blank" rel="noopener">
+                  {project.repoURL && (
+                    <a class="page-link" href={project.repoURL} target="_blank" rel="noopener">
                       {t.repo} &nearr;
                     </a>
                   )}

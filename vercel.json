@@ -1,0 +1,49 @@
+{
+  "redirects": [
+    {
+      "source": "/:lang(en|zh)/blog/glm53-pd-monokernel",
+      "destination": "/sources/glm53-pd-monokernel-mi355x.html",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(en|zh)/blog/glm53-pd-monokernel/",
+      "destination": "/sources/glm53-pd-monokernel-mi355x.html",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(en|zh)/blog/:slug",
+      "destination": "/sources/:slug.html",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(en|zh)/blog/:slug/",
+      "destination": "/sources/:slug.html",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(en|zh)/blog",
+      "destination": "/sources/",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(en|zh)/blog/",
+      "destination": "/sources/",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(en|zh)/tags",
+      "destination": "/sources/",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(en|zh)/tags/",
+      "destination": "/sources/",
+      "permanent": true
+    },
+    {
+      "source": "/:lang(en|zh)/tags/:tag*",
+      "destination": "/sources/",
+      "permanent": true
+    }
+  ]
+}

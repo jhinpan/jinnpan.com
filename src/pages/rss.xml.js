@@ -1,28 +1,31 @@
 import rss from "@astrojs/rss";
 import { SITE } from "@consts";
-import { getCollection } from "astro:content";
-import { getPostUrl } from "@lib/utils";
+import { LATEST } from "@data/home";
+import { PROJECTS_DATA } from "@data/projects";
 
-export async function GET(context) {
-  const blog = (await getCollection("blog")).filter((post) => !post.data.draft);
+export function GET(context) {
+  const libraryItems = LATEST.map((item) => ({
+    title: item.title.en,
+    description: item.description ?? `${item.label} · ${item.title.en}`,
+    pubDate: new Date(item.date),
+    link: item.href,
+  }));
 
-  const projects = (await getCollection("projects")).filter(
-    (project) => !project.data.draft,
-  );
+  const projectItems = PROJECTS_DATA.map((project) => ({
+    title: project.title,
+    description: project.description,
+    pubDate: new Date(project.date),
+    link: `/en/projects/${project.id}/`,
+  }));
 
-  const items = [...blog, ...projects].sort(
-    (a, b) => new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf(),
+  const items = [...libraryItems, ...projectItems].sort(
+    (a, b) => b.pubDate.valueOf() - a.pubDate.valueOf(),
   );
 
   return rss({
     title: SITE.TITLE,
     description: SITE.DESCRIPTION,
     site: context.site,
-    items: items.map((item) => ({
-      title: item.data.title,
-      description: item.data.description,
-      pubDate: item.data.date,
-      link: getPostUrl(item),
-    })),
+    items,
   });
 }

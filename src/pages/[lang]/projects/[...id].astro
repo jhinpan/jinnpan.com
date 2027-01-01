@@ -1,34 +1,28 @@
 ---
-import { type CollectionEntry, getCollection, render } from "astro:content";
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
 import FormattedDate from "@components/FormattedDate.astro";
-import { readingTime } from "@lib/utils";
 import BackToPrevious from "@components/BackToPrevious.astro";
 import Link from "@components/Link.astro";
-import TableOfContents from "@components/TableOfContents.astro";
+import { PROJECTS_DATA, type Project } from "@data/projects";
 import type { Lang } from "@lib/utils";
 
-export async function getStaticPaths() {
-  const projects = (await getCollection("projects"))
-    .filter((project) => !project.data.draft)
-    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-
+export function getStaticPaths() {
   const langs: Lang[] = ["zh", "en"];
   return langs.flatMap((lang) =>
-    projects.map((project) => ({
+    PROJECTS_DATA.map((project) => ({
       params: { lang, id: project.id },
       props: project,
-    }))
+    })),
   );
 }
 
 const { lang } = Astro.params as { lang: Lang };
-const project = Astro.props;
-const { Content, headings } = await render(project);
+const project = Astro.props as Project;
+const dateObj = new Date(project.date);
 ---
 
-<Layout title={project.data.title} description={project.data.description} lang={lang}>
+<Layout title={project.title} description={project.description} lang={lang}>
   <Container>
     <div class="animate">
       <BackToPrevious href={`/${lang}/projects`}>
@@ -38,35 +32,54 @@ const { Content, headings } = await render(project);
     <div class="animate my-10 space-y-1">
       <div class="flex items-center gap-1.5">
         <div class="font-base text-sm">
-          <FormattedDate date={project.data.date} />
+          <FormattedDate date={dateObj} />
         </div>
-        &bull;
-        {project.body && (
-          <div class="font-base text-sm">
-            {readingTime(project.body)}
-          </div>
-        )}
       </div>
       <h1 class="text-3xl font-semibold text-black dark:text-white">
-        {project.data.title}
+        {project.title}
       </h1>
       {
-        (project.data.demoURL || project.data.repoURL) && (
+        (project.demoURL || project.repoURL) && (
           <nav class="flex gap-1">
-            {project.data.demoURL && (
-              <Link href={project.data.demoURL} external>demo</Link>
+            {project.demoURL && (
+              <Link href={project.demoURL} external>demo</Link>
             )}
-            {project.data.demoURL && project.data.repoURL && <span>/</span>}
-            {project.data.repoURL && (
-              <Link href={project.data.repoURL} external>repo</Link>
+            {project.demoURL && project.repoURL && <span>/</span>}
+            {project.repoURL && (
+              <Link href={project.repoURL} external>repo</Link>
             )}
           </nav>
         )
       }
     </div>
-    <TableOfContents headings={headings} />
-    <article class="animate">
-      <Content />
+    <article class="animate space-y-4">
+      {project.paragraphs.map((text) => <p>{text}</p>)}
+      {
+        project.highlights && project.highlights.length > 0 && (
+          <div class="space-y-2">
+            <p class="font-medium text-black dark:text-white">
+              {lang === "zh" ? "核心特性：" : "Key features:"}
+            </p>
+            <ul class="list-disc space-y-1 pl-5">
+              {project.highlights.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        )
+      }
+      {
+        project.related && project.related.length > 0 && (
+          <p>
+            {lang === "zh" ? "延伸阅读：" : "Related reading: "}
+            {project.related.map((item, idx) => (
+              <>
+                {idx > 0 && ", "}
+                <Link href={item.href}>{item.label}</Link>
+              </>
+            ))}
+            .
+          </p>
+        )
+      }
     </article>
   </Container>
 </Layout>

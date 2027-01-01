@@ -20,10 +20,10 @@ const PROD_URL = "https://jinnpan.com";
 const PAGES = [
   { path: "/en/", name: "home-en" },
   { path: "/zh/", name: "home-zh" },
-  { path: "/en/blog", name: "blog-en" },
-  { path: "/zh/blog", name: "blog-zh" },
-  { path: "/en/blog/attention-mechanisms", name: "post-en" },
-  { path: "/zh/blog/attention-mechanisms", name: "post-zh" },
+  { path: "/sources/", name: "library" },
+  { path: "/sources/2026-in-review.html", name: "post-2026" },
+  { path: "/en/projects", name: "projects-en" },
+  { path: "/zh/projects", name: "projects-zh" },
 ];
 
 const PIXEL_DIFF_THRESHOLD = 0.005; // 0.5%

@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Long-Sequence MoE RL Training: From First Principles to MI300X · Jin Pan</title>
+<meta name="description" content="A first-principles read of Yan Bai&#x27;s long-sequence MoE RL optimizations — Path B recompute, linear cross-entropy, FSDP2, chunked expert-parallel overlap — and what each one means on AMD MI300X / MI355X." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #f3f5f8;
+  --bg2: #e8edf4;
+  --card: #fbfcfe;
+  --ink: #131b2c;
+  --ink2: #2c374b;
+  --ink3: #5b677e;
+  --ink4: #8c96aa;
+  --rule: #cdd6e4;
+  --rule2: #aebbd0;
+  --accent: #1d4ed8;
+  --accent-soft: #e0e9ff;
+  --link: #b45309;
+  --grid: rgba(19, 27, 44, 0.035);
+  --display: 'Fraunces', 'Noto Serif SC', Georgia, serif;
+  --serif: 'Source Serif 4', 'Noto Serif SC', Georgia, serif;
+  --sans: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --rail-w: 232px;
+  --max-content: 740px;
+  --astro-code-background: #1a1d22;
+  --astro-code-foreground: #ede9e0;
+  --astro-code-token-constant: #8ac6f2;
+  --astro-code-token-string: #9bd6a8;
+  --astro-code-token-comment: #858d99;
+  --astro-code-token-keyword: #f2a868;
+  --astro-code-token-parameter: #ede9e0;
+  --astro-code-token-function: #7dc4ff;
+  --astro-code-token-string-expression: #9bd6a8;
+  --astro-code-token-punctuation: #a3abb8;
+  --astro-code-token-link: #7dc4ff;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  padding-left: var(--rail-w);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 16.5px;
+  line-height: 1.78;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+body[data-lang="zh"] {
+  font-size: 16px;
+  line-height: 1.88;
+}
+
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover { color: var(--accent); }
+
+code {
+  font-family: var(--mono);
+  font-size: 0.84em;
+  background: var(--bg2);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 1px 5px;
+  color: var(--ink);
+}
+pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: inherit;
+}
+
+/* ============ LANGUAGE TOGGLE ============ */
+body[data-lang="en"] [lang="zh"]:not(html) { display: none !important; }
+body[data-lang="zh"] [lang="en"]:not(html) { display: none !important; }
+
+.lang-toggle {
+  position: fixed;
+  top: 16px;
+  right: 18px;
+  z-index: 300;
+  display: inline-flex;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.16);
+}
+.lang-toggle button {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--rule2);
+  color: var(--ink2);
+  padding: 7px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+}
+.lang-toggle button:last-child { border-right: none; }
+.lang-toggle button:hover { color: var(--accent); }
+body[data-lang="en"] .lang-toggle button[data-set="en"],
+body[data-lang="zh"] .lang-toggle button[data-set="zh"] {
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* ============ LEFT RAIL ============ */
+.rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--rail-w);
+  height: 100vh;
+  overflow-y: auto;
+  padding: 26px 18px 34px;
+  background: var(--bg2);
+  border-right: 1px solid var(--rule2);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+}
+.rail-home {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  text-decoration: none;
+  margin-bottom: 22px;
+}
+.rail-home:hover { color: var(--accent); }
+
+.rail-stamp {
+  border: 1px solid var(--rule2);
+  background: var(--card);
+  padding: 10px 11px;
+  margin-bottom: 22px;
+}
+.rail-stamp .title {
+  display: block;
+  font-family: var(--display);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.rail-stamp .sub {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink3);
+}
+
+.rail-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink4);
+  margin: 0 0 8px;
+}
+.rail nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rail nav a {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 6px;
+  align-items: baseline;
+  padding: 5px 8px;
+  margin: 0 -8px;
+  border-radius: 3px;
+  font-family: var(--sans);
+  font-size: 12px;
+  line-height: 1.42;
+  color: var(--ink2);
+  text-decoration: none;
+}
+.rail nav a .no {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink4);
+}
+.rail nav a:hover { background: rgba(128, 128, 128, 0.09); color: var(--ink); }
+.rail nav a.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.rail nav a.active .no { color: var(--accent); }
+
+.rail-foot {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink3);
+  line-height: 1.65;
+}
+
+/* ============ PAGE SHELL ============ */
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 54px clamp(20px, 5vw, 56px) 92px;
+}
+.mobile-bar {
+  display: none;
+  margin-bottom: 22px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.mobile-bar a { color: var(--ink3); text-decoration: none; }
+
+/* ============ MASTHEAD ============ */
+.masthead {
+  max-width: 820px;
+  padding-bottom: 30px;
+  border-bottom: 2px solid var(--ink);
+}
+.kicker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 14px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+.kicker { color: var(--accent); font-weight: 600; }
+.date-pill {
+  padding: 2px 8px;
+  border: 1px solid var(--rule2);
+  background: var(--card);
+  color: var(--ink3);
+}
+.masthead h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(30px, 4.4vw, 46px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+}
+body[data-lang="zh"] .masthead h1 {
+  font-size: clamp(27px, 3.8vw, 40px);
+  line-height: 1.28;
+}
+.subtitle {
+  margin: 16px 0 0;
+  max-width: 700px;
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--ink2);
+}
+body[data-lang="zh"] .subtitle { font-size: 16.5px; line-height: 1.8; }
+
+.spec-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 24px;
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+}
+.spec-cell {
+  padding: 11px 13px;
+  border-left: 1px solid var(--rule2);
+}
+.spec-cell:first-child { border-left: none; }
+.spec-cell .k {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+.spec-cell .v {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ============ ARTICLE ============ */
+.article {
+  max-width: var(--max-content);
+  margin-top: 34px;
+}
+.article p { margin: 0 0 1.2em; color: var(--ink2); }
+.article ul, .article ol {
+  margin: 0 0 1.3em;
+  padding-left: 1.4em;
+  color: var(--ink2);
+}
+.article li { margin-bottom: 0.45em; }
+.article li > ul, .article li > ol { margin-top: 0.4em; margin-bottom: 0.4em; }
+.article strong { color: var(--ink); font-weight: 700; }
+.article hr {
+  border: none;
+  border-top: 1px solid var(--rule2);
+  margin: 34px 0;
+}
+
+.article section {
+  margin-top: 52px;
+  scroll-margin-top: 26px;
+}
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding-bottom: 9px;
+  border-bottom: 1.5px solid var(--rule2);
+}
+.sec-no {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.sec-head h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(22px, 2.7vw, 28px);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.article h3 {
+  margin: 28px 0 12px;
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.article h4 {
+  margin: 22px 0 8px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+/* Blockquotes as editorial callouts */
+.article blockquote {
+  margin: 24px 0;
+  padding: 15px 18px 15px 20px;
+  border-left: 3px solid var(--accent);
+  border-top: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  background: var(--card);
+}
+.article blockquote p:last-child { margin-bottom: 0; }
+
+/* Tables */
+.table-wrap {
+  margin: 22px 0;
+  overflow-x: auto;
+  border: 1px solid var(--rule2);
+  background: var(--card);
+}
+.article table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.article th {
+  text-align: left;
+  padding: 10px 12px;
+  background: var(--bg2);
+  border-bottom: 1.5px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.article td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink2);
+  vertical-align: top;
+}
+.article tr:last-child td { border-bottom: none; }
+
+/* Code blocks */
+.code-wrap {
+  margin: 22px 0;
+  border: 1px solid var(--rule2);
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--astro-code-background);
+}
+.code-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: #9ca3af;
+}
+.code-lang { text-transform: uppercase; letter-spacing: 0.08em; }
+.code-copy {
+  appearance: none;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #d1d5db;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.code-copy:hover { border-color: var(--accent); color: #ffffff; }
+.code-wrap pre {
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  overflow-x: auto;
+}
+
+/* Plates & images */
+.plate {
+  margin: 30px 0;
+  max-width: 860px;
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.08);
+}
+.plate.wide {
+  width: min(860px, calc(100vw - var(--rail-w) - 80px));
+}
+.plate-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--rule2);
+  background: var(--bg2);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+.plate-meta b { color: var(--accent); }
+.plate-canvas { padding: 16px 16px 10px; }
+.plate svg { display: block; width: 100%; height: auto; }
+.plate-img-wrap {
+  padding: 14px;
+  background: #ffffff;
+}
+.plate-img-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+}
+.caption {
+  margin: 0;
+  padding: 10px 15px 12px;
+  border-top: 1px dashed var(--rule2);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink3);
+  font-style: italic;
+}
+body[data-lang="zh"] .caption { font-style: normal; }
+
+/* KaTeX overflow safety */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 0;
+}
+
+/* Colophon */
+.colophon {
+  margin-top: 68px;
+  padding-top: 20px;
+  border-top: 2px solid var(--ink);
+  max-width: 820px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 24px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink3);
+}
+.colophon a {
+  color: var(--ink2);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule2);
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+@media (max-width: 1060px) {
+  .plate.wide { width: 100%; }
+}
+@media (max-width: 860px) {
+  body { padding-left: 0; }
+  .rail { display: none; }
+  .mobile-bar { display: block; }
+  .page { padding: 24px 18px 72px; }
+  .spec-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spec-cell:nth-child(odd) { border-left: none; }
+  .spec-cell:nth-child(n+3) { border-top: 1px solid var(--rule2); }
+}
+</style>
+</head>
+<body data-lang="en">
+
+<div class="lang-toggle" role="group" aria-label="Language">
+  <button type="button" data-set="en" aria-label="English">EN</button>
+  <button type="button" data-set="zh" aria-label="中文">中文</button>
+</div>
+
+<aside class="rail" aria-label="Outline">
+  <a class="rail-home" href="/sources/">
+    <span lang="en">&larr; The Library</span>
+    <span lang="zh">&larr; 返回文库</span>
+  </a>
+
+  <div class="rail-stamp">
+    <span class="title" lang="en">Long-Sequence MoE RL</span>
+    <span class="title" lang="zh">长序列 MoE RL</span>
+    <span class="sub">128K · FSDP2 · MI300X / MI355X</span>
+  </div>
+
+  <p class="rail-label">
+    <span lang="en">Sections</span>
+    <span lang="zh">目录</span>
+  </p>
+  <nav>
+    <a href="#1-rl-is-not-pretraining-and-that-changes-the-tar"><span class="no">01</span><span lang="en">1. RL is not pretraining, and that changes the target</span><span lang="zh">1. RL 不是 pretrain， 优化目标完全不同</span></a>
+    <a href="#2-path-b-spend-the-cheap-resource-to-buy-the-sca"><span class="no">02</span><span lang="en">2. Path B: spend the cheap resource to buy the scarce one</span><span lang="zh">2. Path B： 花便宜的资源去买稀缺的资源</span></a>
+    <a href="#3-linear-cross-entropy-don-t-build-a-32-gb-tenso"><span class="no">03</span><span lang="en">3. Linear cross-entropy: don’t build a 32 GB tensor to get a scalar</span><span lang="zh">3. Linear cross-entropy： 别为了一个标量去建一个 32 GB 的张量</span></a>
+    <a href="#4-fsdp2-shard-the-memory-you-can-t-recompute-awa"><span class="no">04</span><span lang="en">4. FSDP2: shard the memory you can’t recompute away</span><span lang="zh">4. FSDP2： 把你重计算不掉的显存切开</span></a>
+    <a href="#5-chunked-expert-parallel-overlap-hide-the-all-t"><span class="no">05</span><span lang="en">5. Chunked expert-parallel overlap: hide the all-to-all under the GEMM</span><span lang="zh">5. Chunked expert-parallel overlap： 把 all-to-all 藏到 GEMM 底下</span></a>
+    <a href="#6-the-recipe-collapse-the-4d-sweep"><span class="no">06</span><span lang="en">6. The recipe: collapse the 4D sweep</span><span lang="zh">6. Recipe： 把 4D sweep 塌缩掉</span></a>
+    <a href="#7-reading-the-numbers-honestly"><span class="no">07</span><span lang="en">7. Reading the numbers honestly</span><span lang="zh">7. 老老实实读数字</span></a>
+    <a href="#8-through-an-amd-lens"><span class="no">08</span><span lang="en">8. Through an AMD lens</span><span lang="zh">8. 换上 AMD 的视角</span></a>
+    <a href="#9-what-i-d-do-on-rocm"><span class="no">09</span><span lang="en">9. What I’d do on ROCm</span><span lang="zh">9. 我会在 ROCm 上怎么做</span></a>
+  </nav>
+
+  <div class="rail-foot">
+    <div>Jin Pan · jinnpan.com</div>
+    <div>2026-06-18</div>
+  </div>
+</aside>
+
+<div class="page">
+  <div class="mobile-bar">
+    <a href="/sources/">
+      <span lang="en">&larr; The Library</span>
+      <span lang="zh">&larr; 返回文库</span>
+    </a>
+  </div>
+
+  <header class="masthead">
+    <div class="kicker-row">
+      <span class="kicker" lang="en">Analysis · MoE RL · 128K Context</span>
+      <span class="kicker" lang="zh">系统分析 · 长序列 MoE RL</span>
+      <span class="date-pill">2026-06-18</span>
+    </div>
+    <h1 lang="en">Long-Sequence MoE RL Training: From First Principles to MI300X</h1>
+    <h1 lang="zh">长序列 MoE RL 训练：从第一性原理到 MI300X</h1>
+    <p class="subtitle" lang="en">A first-principles read of Yan Bai&#x27;s long-sequence MoE RL optimizations — Path B recompute, linear cross-entropy, FSDP2, chunked expert-parallel overlap — and what each one means on AMD MI300X / MI355X.</p>
+    <p class="subtitle" lang="zh">从第一性原理重新推导 Yan Bai 的长序列 MoE RL 优化（Path B 重计算、 linear cross-entropy、 FSDP2、 chunked expert-parallel overlap）， 以及它们在 AMD MI300X / MI355X 上各自意味着什么。</p>
+    <div class="spec-strip">
+      <div class="spec-cell"><span class="k" lang="en">Context</span><span class="k" lang="zh">上下文</span><span class="v">128K tokens</span></div>
+      <div class="spec-cell"><span class="k" lang="en">Model</span><span class="k" lang="zh">模型</span><span class="v">Qwen3.5-35B MoE</span></div>
+      <div class="spec-cell"><span class="k" lang="en">Stack</span><span class="k" lang="zh">框架</span><span class="v">FSDP2 · EP · CP</span></div>
+      <div class="spec-cell"><span class="k" lang="en">Targets</span><span class="k" lang="zh">硬件</span><span class="v">MI300X / MI355X</span></div>
+    </div>
+  </header>
+
+  <main class="article">
+    <div class="intro-block">
+      <div lang="en"><p>Yan Bai published a sharp write-up on training Qwen3.5-35B at 128K context on 32 H100s for RL: <a href="https://iseekyan.github.io/zh/posts/qwen35-long-sequence-moe-rl/">Long-Sequence MoE RL Training Optimization</a>. It’s worth reading on its own. This post is not a translation. I want to re-derive the moves from first principles, check the numbers, and then ask the question the original doesn’t: what changes when the GPU underneath is an MI300X instead of an H100?</p><p>That last part is the whole point for me. Most of the long-context training playbook was written against 80 GB of HBM and NVLink. AMD parts have 2.4–3.6× the memory and a different interconnect, so some of these tricks get more important and some get less. The only way to know which is to understand <em>why</em> each one works, not just <em>that</em> it works.</p></div>
+      <div lang="zh"><p>Yan Bai 写了一篇很扎实的文章， 讲在 32 张 H100 上做 Qwen3.5-35B 的 128K 长序列 RL 训练： <a href="https://iseekyan.github.io/zh/posts/qwen35-long-sequence-moe-rl/">长序列 MoE RL 训练优化</a>。 原文值得自己读一遍。 这篇不是翻译。 我想做的是从第一性原理把这些招数重新推一遍， 核对数字， 然后问一个原文没问的问题： 当底下的卡从 H100 换成 MI300X， 哪些东西会变？</p><p>对我来说最后这一点才是重点。 长上下文训练这套打法， 基本都是针对 80 GB HBM 和 NVLink 写出来的。 AMD 的卡有 2.4–3.6 倍的显存， 互联也不一样， 所以有些招会变得更重要， 有些会变得没那么必要。 想分清哪个是哪个， 唯一的办法是搞懂每个招<em>为什么</em>管用， 而不是只知道它管用。</p></div>
+    </div>
+    <figure class="plate wide">
+      <div class="plate-meta">
+        <span><b>Plate I</b> · <span lang="en">Long-Sequence MoE RL</span><span lang="zh">长序列 MoE RL</span></span>
+        <span>128K · FSDP2 · MI300X / MI355X</span>
+      </div>
+      <div class="plate-canvas">
+        <svg viewBox="0 0 780 230" role="img" aria-label="Four levers for 128K MoE RL training memory and throughput">
+          <rect x="0" y="0" width="780" height="230" fill="#fbfcfe" />
+          <text x="24" y="28" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#5b677e" letter-spacing="1">FOUR LEVERS THAT KEEP 128K MOE RL INSIDE HBM &amp; HIGH MFU</text>
+          <g font-family="Source Serif 4, Noto Serif SC, serif">
+            <rect x="24" y="46" width="170" height="156" rx="3" fill="#f3f5f8" stroke="#131b2c" stroke-width="1.4" />
+            <rect x="24" y="46" width="170" height="28" fill="#1d4ed8" />
+            <text x="36" y="64" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#fff">01 · PATH B RECOMPUTE</text>
+            <text x="36" y="98" font-size="13" font-weight="600" fill="#131b2c">Drop cheap activations</text>
+            <text x="36" y="120" font-size="12" fill="#2c374b">Keep FlashAttn outputs;</text>
+            <text x="36" y="138" font-size="12" fill="#2c374b">recompute norms &amp; MLPs</text>
+            <text x="36" y="176" font-family="JetBrains Mono, monospace" font-size="10" fill="#1d4ed8">Saves ~60-70% act VRAM</text>
+
+            <rect x="210" y="46" width="170" height="156" rx="3" fill="#f3f5f8" stroke="#131b2c" stroke-width="1.4" />
+            <rect x="210" y="46" width="170" height="28" fill="#1d4ed8" />
+            <text x="222" y="64" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#fff">02 · LINEAR X-ENTROPY</text>
+            <text x="222" y="98" font-size="13" font-weight="600" fill="#131b2c">No full [T, V] logits</text>
+            <text x="222" y="120" font-size="12" fill="#2c374b">Chunked fused projection</text>
+            <text x="222" y="138" font-size="12" fill="#2c374b">+ cross-entropy kernel</text>
+            <text x="222" y="176" font-family="JetBrains Mono, monospace" font-size="10" fill="#1d4ed8">Kills ~38 GiB logit spike</text>
+
+            <rect x="396" y="46" width="170" height="156" rx="3" fill="#f3f5f8" stroke="#131b2c" stroke-width="1.4" />
+            <rect x="396" y="46" width="170" height="28" fill="#b45309" />
+            <text x="408" y="64" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#fff">03 · FSDP2 + DTensor</text>
+            <text x="408" y="98" font-size="13" font-weight="600" fill="#131b2c">Clean 2D DeviceMesh</text>
+            <text x="408" y="120" font-size="12" fill="#2c374b">Per-param sharding;</text>
+            <text x="408" y="138" font-size="12" fill="#2c374b">decoupled EP vs FSDP</text>
+            <text x="408" y="176" font-family="JetBrains Mono, monospace" font-size="10" fill="#b45309">Predictable comms</text>
+
+            <rect x="582" y="46" width="174" height="156" rx="3" fill="#f3f5f8" stroke="#131b2c" stroke-width="1.4" />
+            <rect x="582" y="46" width="174" height="28" fill="#b45309" />
+            <text x="594" y="64" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#fff">04 · CHUNKED EP</text>
+            <text x="594" y="98" font-size="13" font-weight="600" fill="#131b2c">Overlap All-to-All</text>
+            <text x="594" y="120" font-size="12" fill="#2c374b">Split tokens into chunks;</text>
+            <text x="594" y="138" font-size="12" fill="#2c374b">hide RCCL behind GEMM</text>
+            <text x="594" y="176" font-family="JetBrains Mono, monospace" font-size="10" fill="#b45309">MI300X / MI355X fit</text>
+          </g>
+        </svg></div>
+      <figcaption class="caption" lang="en">Plate I · The four coupled mechanisms that stop 128K-context MoE RL from OOMing or stalling on expert All-to-All.</figcaption>
+      <figcaption class="caption" lang="zh">图版 I · 让 128K 上下文 MoE RL 不在显存或 All-to-All 通信上崩掉的四根支柱。</figcaption>
+    </figure>
+    <section id="1-rl-is-not-pretraining-and-that-changes-the-tar">
+      <div class="sec-head">
+        <span class="sec-no">01</span>
+        <h2 lang="en">1. RL is not pretraining, and that changes the target</h2>
+        <h2 lang="zh">1. RL 不是 pretrain， 优化目标完全不同</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>The first thing the post gets right is a framing point, not a kernel. Pretraining is one giant job that runs for weeks on a fixed, maximal card count. There, the objective is pure MFU: every percent of the roofline you leave on the floor multiplies across the entire run, so people will pay any complexity cost (hand-tuned 4D parallelism, bespoke per-topology sweeps) to claw back utilization.</p><p>RL post-training has a different shape. Each step is rollout (autoregressive generation, memory- and latency-bound) followed by train (the policy update, compute-bound). And you don’t run one job. You run many small experiments in parallel (reward tweaks, KL coefficients, data mixes), each on a handful of cards, spawning and dying as ideas come and go.</p><p>So the binding constraint flips. It is no longer “peak MFU of one job.” It is robustness, simplicity, and the ability to redeploy onto whatever card count is free right now without re-deriving a parallelism plan. A config that runs at 90% of peak but boots reliably on any node count beats a 98%-MFU config that needs a fresh sweep every time the batch shape moves. Hold that thought; it justifies almost every decision that follows.</p></div>
+      <div class="sec-body" lang="zh"><p>原文做对的第一件事是一个 framing， 而不是某个 kernel。 Pretrain 是一个跑几周的巨型任务， 卡数固定且拉满。 在那里目标就是纯 MFU： 你在 roofline 上漏掉的每一个百分点， 都会乘以整个训练周期的长度。 所以人们愿意付任何复杂度代价（手调 4D 并行、 针对每种拓扑做专门的 sweep）只为把利用率抠回来。</p><p>RL post-training 的形态完全不同。 每一步是 rollout（自回归生成， memory-bound 且 latency-bound）接着 train（策略更新， compute-bound）。 而且你不是跑一个任务。 你是并行跑很多个小实验（调 reward、 调 KL 系数、 换数据配比）， 每个只占几张卡， 想法来了就起、 没用就停。</p><p>于是 binding constraint 翻转了。 它不再是「某一个任务的峰值 MFU」， 而是鲁棒性、 简单性， 以及能把任务随时重新部署到当下空闲的任意卡数上、 不用重新推导一套并行方案。 一个跑在峰值 90% 但在任意节点数上都能可靠启动的配置， 胜过一个 98% MFU、 但 batch shape 一变就得重新 sweep 的配置。 记住这句话， 后面几乎每个决定都是它推出来的。</p></div>
+    </section>    <section id="2-path-b-spend-the-cheap-resource-to-buy-the-sca">
+      <div class="sec-head">
+        <span class="sec-no">02</span>
+        <h2 lang="en">2. Path B: spend the cheap resource to buy the scarce one</h2>
+        <h2 lang="zh">2. Path B： 花便宜的资源去买稀缺的资源</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>At 128K context, activation memory is the problem. There are two ways out.</p><p><strong>Path A</strong> keeps activations small by splitting the sequence across more cards: more context/sequence parallelism, so each rank holds a shorter slice. It saves memory, but it adds a parallel dimension, more collectives, and a topology you have to re-tune whenever the layout changes.</p><p><strong>Path B</strong> does the opposite. It accepts <em>full activation recomputation</em> (regenerate activations in the backward pass instead of storing them) and uses the freed memory to <em>grow</em> the local sequence per card. You trade compute for memory and for simplicity: fewer ranks, fewer collectives, one fat sequence per GPU.</p><p>Here’s the arbitrage, and it’s worth doing the arithmetic. Normal training costs about 6N FLOPs per token (2N forward + 4N backward). Full recompute re-runs the forward inside the backward, so you pay 8N instead of 6N, a fixed <strong>+33% FLOP tax</strong>. That sounds bad until you look at where the achieved throughput sits: ~186 TFLOPs/GPU against an H100’s ~989 TFLOPs dense bf16 peak is about <strong>19% MFU</strong>. The machine is ~81% idle on compute. Spending an abundant resource (FLOPs) to relieve the binding one (memory) is textbook roofline reasoning. And the longer local sequence is a bonus: bigger GEMMs run at better efficiency, and you launch fewer kernels, which matters precisely in the low-MFU regime where launch overhead bites.</p><p>The tell is the result the post reports: <strong>37–38 GB peak on an 80 GB H100</strong>. Path B didn’t just fit; it left half the card empty, which is exactly the headroom you need to pack several RL experiments onto one node.</p></div>
+      <div class="sec-body" lang="zh"><p>在 128K 上下文下， 瓶颈是 activation 显存。 出路有两条。</p><p><strong>Path A</strong> 通过把序列切到更多卡上来压小 activation： 加大 context / sequence parallelism， 让每张卡只持有更短的一段。 它省显存， 但代价是多一个并行维度、 更多 collective， 以及一套每次 layout 变化都得重调的拓扑。</p><p><strong>Path B</strong> 反着来。 它接受<em>完整的 activation 重计算</em>（在 backward 里重新生成 activation， 而不是把它存下来）， 然后用省下来的显存去<em>加长</em>单卡的本地序列。 你拿 compute 换 memory、 换简单： 更少的 rank、 更少的 collective、 每张卡一段又粗又长的序列。</p><p>这里的套利逻辑值得把算术写出来。 正常训练每个 token 大约花 6N FLOPs（forward 2N + backward 4N）。 完整重计算会在 backward 里再跑一遍 forward， 所以你付的是 8N 而不是 6N， 一笔固定的 <strong>+33% FLOP 税</strong>。 听起来很亏， 直到你看实际吞吐落在哪里： ~186 TFLOPs/GPU 对上 H100 的 ~989 TFLOPs dense bf16 峰值， 大约是 <strong>19% MFU</strong>。 机器在 compute 上空着大约 81%。 花一个充裕的资源（FLOPs）去缓解那个真正卡你的资源（memory）， 是教科书式的 roofline 推理。 而更长的本地序列还是个赠品： 更大的 GEMM 跑得更高效， kernel launch 次数也更少， 这恰恰在 launch overhead 咬人的低 MFU 区间里最值钱。</p><p>证据就是原文报的结果： <strong>80 GB 的 H100 上峰值只用了 37–38 GB</strong>。 Path B 不只是塞进去了， 它还空出了半张卡， 而这正是你把好几个 RL 实验塞到一个节点上所需要的余量。</p></div>
+    </section>    <section id="3-linear-cross-entropy-don-t-build-a-32-gb-tenso">
+      <div class="sec-head">
+        <span class="sec-no">03</span>
+        <h2 lang="en">3. Linear cross-entropy: don’t build a 32 GB tensor to get a scalar</h2>
+        <h2 lang="zh">3. Linear cross-entropy： 别为了一个标量去建一个 32 GB 的张量</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>The language-model head computes logits <code>Z = H Wᵀ</code> of shape <code>[tokens × vocab]</code>, then reduces them through softmax to a single cross-entropy loss per token. The naive implementation materializes <code>Z</code> <em>and</em> its gradient <code>dZ</code> as dense <code>[tokens × vocab]</code> tensors. That is almost pure waste: <code>Z</code> is an intermediate you immediately reduce away, and the only thing the backward pass actually needs is <code>dZ = softmax(Z) − onehot(target)</code>.</p><p>For the post’s example config (65,536 tokens, vocab 124,160, bf16), one copy of the logits is:</p><div class="code-wrap"><div class="code-bar"><span class="code-lang">plaintext</span><button class="code-copy" type="button">Copy</button></div><pre class="astro-code css-variables" data-language="plaintext" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0"><code><span class="line"><span>65,536 × 124,160 × 2 bytes = 16.27 GB</span></span></code></pre></div><p>You need the logits and their gradient co-resident in a naive backward, so it’s ~2 copies: <strong>32.55 GB</strong>. (Nice coincidence worth knowing: a single fp32 copy is also 32.55 GB, since 4 bytes × one copy = 2 bytes × two copies. The number is the same either way.)</p><p>Fused linear cross-entropy never builds that tensor. It tiles the token axis into blocks; for each block it computes that slice of logits on the fly, reduces it with the same numerically-stable running-max + log-sum-exp recurrence FlashAttention uses, and accumulates the loss keeping only O(block) scalars. In the backward it <em>recomputes</em> the logit tile (cheap; the inputs are still resident), forms <code>dZ</code> for that tile directly, and immediately contracts it into <code>dWᵀ</code> and <code>dH</code>. The tile dies inside the loop. Peak vocab-dimension residency drops from <code>[tokens × vocab]</code> (16 GB) to <code>[block × vocab]</code> (sub-GB).</p><p>This is the Liger-Kernel “fused linear cross-entropy” pattern; Apple’s “Cut Cross-Entropy” pushes it further by keeping tiles in SRAM and indexing only the target logit. The cost is one extra projection GEMM in the backward (cheap FLOPs again) to remove a 32 GB transient. Same trade as Path B, applied to the one kernel where activation memory, not compute, is the wall.</p></div>
+      <div class="sec-body" lang="zh"><p>语言模型的 head 计算 logits <code>Z = H Wᵀ</code>， 形状是 <code>[tokens × vocab]</code>， 然后通过 softmax 把它归约成每个 token 一个 cross-entropy loss。 朴素实现会把 <code>Z</code> <em>以及</em>它的梯度 <code>dZ</code> 都实例化成稠密的 <code>[tokens × vocab]</code> 张量。 这几乎是纯浪费： <code>Z</code> 是一个你马上就要归约掉的中间量， 而 backward 真正需要的只有 <code>dZ = softmax(Z) − onehot(target)</code>。</p><p>按原文的示例配置（65,536 个 token、 vocab 124,160、 bf16）， 一份 logits 就是：</p><div class="code-wrap"><div class="code-bar"><span class="code-lang">plaintext</span><button class="code-copy" type="button">Copy</button></div><pre class="astro-code css-variables" data-language="plaintext" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0"><code><span class="line"><span>65,536 × 124,160 × 2 bytes = 16.27 GB</span></span></code></pre></div><p>朴素 backward 里 logits 和它的梯度要同时驻留， 所以是约 2 份： <strong>32.55 GB</strong>。（一个值得记住的巧合： 一份 fp32 的 logits 也是 32.55 GB， 因为 4 bytes × 1 份 = 2 bytes × 2 份。 怎么算都是这个数。）</p><p>Fused linear cross-entropy 根本不建那个张量。 它把 token 轴切成 block； 对每个 block， 它在线计算这一片 logits， 用和 FlashAttention 同样的数值稳定 running-max + log-sum-exp 递推把它归约掉， 只保留 O(block) 个标量来累加 loss。 在 backward 里它<em>重新计算</em>这一片 logits（很便宜， 输入还驻留着）， 直接为这一片构造 <code>dZ</code>， 然后立刻把它收缩进 <code>dWᵀ</code> 和 <code>dH</code>。 这一片在循环内部就消亡了。 vocab 维度的峰值驻留从 <code>[tokens × vocab]</code>（16 GB）降到 <code>[block × vocab]</code>（不到 1 GB）。</p><p>这就是 Liger-Kernel 的「fused linear cross-entropy」模式； Apple 的「Cut Cross-Entropy」更进一步， 把 tile 留在 SRAM 里、 只索引 target logit。 代价是 backward 里多一次 projection GEMM（又是便宜的 FLOPs）， 用来换掉一个 32 GB 的临时张量。 和 Path B 一样的交易， 只是用在了那个唯一被 activation 显存（而非 compute）卡住的 kernel 上。</p></div>
+    </section>    <section id="4-fsdp2-shard-the-memory-you-can-t-recompute-awa">
+      <div class="sec-head">
+        <span class="sec-no">04</span>
+        <h2 lang="en">4. FSDP2: shard the memory you can’t recompute away</h2>
+        <h2 lang="zh">4. FSDP2： 把你重计算不掉的显存切开</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>Recompute and linear CE both attack <em>activation</em> memory. But there’s a floor you can’t recompute past: the persistent state. For mixed-precision Adam that’s, per parameter, a bf16 weight + a gradient + an fp32 master weight + the two Adam moments, roughly <strong>16–18 bytes per parameter</strong> and completely independent of sequence length. You can’t regenerate it; the only lever is to shard it across ranks.</p><p>FSDP1 sharded a flattened <code>FlatParameter</code>: it concatenated many tensors into one opaque buffer per unit, then chunked that buffer across the data-parallel group. The flat blob fights mixed dtypes, makes per-tensor handling awkward, and composes badly with other parallel axes because it has no idea which logical tensor maps to which mesh dimension.</p><p>FSDP2 replaces that with <strong>per-parameter <code>DTensor</code> sharding</strong>. Each parameter stays its own tensor, sharded on a named <code>DeviceMesh</code> axis, with grads and optimizer states inheriting the same sharding. Because the unit of sharding is the logical tensor on a named mesh dim, FSDP2 composes cleanly with tensor / context / expert parallelism on a shared mesh. A parameter is just a <code>DTensor</code> with placements across several dims. The compute mechanic is unchanged: all-gather the full parameter just-in-time, use it, free it. You trade a bit of communication for a smaller resident footprint.</p><p>The post reports static memory dropping from <strong>55.91 GB to 47.03 GB</strong>, a drop of 8.88 GB or about 16%. I can’t reproduce the absolute numbers without the param count and DP degree, but the arithmetic is self-consistent and the magnitude is right for sharding params + grads + optimizer state across the global DP dimension. The reason it’s worth doing here is the same RL-specific reason as everything else: once activations are crushed (recompute + linear CE), persistent state <em>is</em> the dominant resident cost, so sharding it is the highest-leverage move left.</p></div>
+      <div class="sec-body" lang="zh"><p>重计算和 linear CE 攻的都是 <em>activation</em> 显存。 但有一层地板你重计算不过去： 持久状态。 对 mixed-precision Adam 来说， 每个参数要存一个 bf16 权重 + 一份梯度 + 一份 fp32 master 权重 + 两个 Adam moment， 大约 <strong>每参数 16–18 bytes</strong>， 完全和序列长度无关。 你没法重新生成它； 唯一的杠杆是把它切到各个 rank 上。</p><p>FSDP1 切的是一个扁平化的 <code>FlatParameter</code>： 它把很多张量拼进每个 unit 一个不透明的 buffer， 再把这个 buffer 切到 data-parallel group 上。 这个扁平 blob 跟混合 dtype 打架、 让逐张量处理变得别扭， 而且和其它并行轴组合得很差， 因为它根本不知道哪个逻辑张量对应哪个 mesh 维度。</p><p>FSDP2 把它换成<strong>逐参数的 <code>DTensor</code> 切分</strong>。 每个参数仍是它自己的张量， 切在某个命名的 <code>DeviceMesh</code> 轴上， 梯度和 optimizer state 继承同样的切分。 因为切分的单位是命名 mesh 维度上的逻辑张量， FSDP2 能在一个共享 mesh 上和 tensor / context / expert parallelism 干净地组合。 一个参数就是一个在多个维度上都有 placement 的 <code>DTensor</code>。 compute 的机制没变： 即时 all-gather 出完整参数、 用掉、 释放。 你拿一点通信换更小的驻留占用。</p><p>原文报的静态显存从 <strong>55.91 GB 降到 47.03 GB</strong>， 降了 8.88 GB， 约 16%。 没有参数量和 DP degree， 我没法复现这个绝对值， 但算术是自洽的， 而且这个量级对于「把 params + grads + optimizer state 切到全局 DP 维度上」是对的。 在这里值得做的理由， 和其它一切是同一个 RL 专属理由： 一旦 activation 被压扁（重计算 + linear CE）， 持久状态<em>就是</em>占用的大头， 所以切它是剩下杠杆里最高的那个。</p></div>
+    </section>    <section id="5-chunked-expert-parallel-overlap-hide-the-all-t">
+      <div class="sec-head">
+        <span class="sec-no">05</span>
+        <h2 lang="en">5. Chunked expert-parallel overlap: hide the all-to-all under the GEMM</h2>
+        <h2 lang="zh">5. Chunked expert-parallel overlap： 把 all-to-all 藏到 GEMM 底下</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>An MoE layer with expert parallelism has a fixed dataflow. The router picks experts per token; a <strong>dispatch</strong> all-to-all ships each token to the rank that owns its experts; each rank runs its local expert GEMMs; a <strong>combine</strong> all-to-all routes the outputs back. Done naively, these are three serial stages, and the all-to-all is a global, bandwidth-heavy collective during which the matrix cores sit idle:</p><div class="code-wrap"><div class="code-bar"><span class="code-lang">plaintext</span><button class="code-copy" type="button">Copy</button></div><pre class="astro-code css-variables" data-language="plaintext" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0"><code><span class="line"><span>Serial (per MoE layer):</span></span>
+<span class="line"><span>  NIC : [ dispatch ]················[ combine ]</span></span>
+<span class="line"><span>  CU  : ···········[ expert GEMM ]···········</span></span>
+<span class="line"><span>  time ──────────────────────────────────────▶</span></span>
+<span class="line"><span>  cost ≈ T_dispatch + T_gemm + T_combine</span></span></code></pre></div><p>Chunking the <em>token</em> dimension breaks the dependency, because routing is per-token — each chunk is an independent unit of work. Split the local tokens into chunks and software-pipeline them: dispatch chunk <code>i+1</code> while the matrix cores compute chunk <code>i</code> while you combine chunk <code>i−1</code>. Communication and compute now occupy different hardware (the network engine vs the matrix cores), so they run concurrently:</p><div class="code-wrap"><div class="code-bar"><span class="code-lang">plaintext</span><button class="code-copy" type="button">Copy</button></div><pre class="astro-code css-variables" data-language="plaintext" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0"><code><span class="line"><span>Pipelined (token-chunked, 3 chunks):</span></span>
+<span class="line"><span>  NIC : D0  D1  C0  D2  C1      C2</span></span>
+<span class="line"><span>  CU  :     G0  G1      G2</span></span>
+<span class="line"><span>  time ──────────────────────────────────────▶</span></span>
+<span class="line"><span>  cost → max(T_comm, T_gemm) + one ramp + one drain</span></span></code></pre></div><p>The post measures a <strong>23.97% speedup at 64K sequence</strong>. Invert it under a simple two-term model and the implied all-to-all fraction is ~19% of the un-overlapped layer time (<code>1 / (1 − 0.19) ≈ 1.24</code>), entirely plausible for that much token traffic. The detail I like: the win <em>grows</em> with sequence length, but not because there’s proportionally more communication (comm and compute both scale linearly in tokens). It grows because longer sequences mean more chunks, and a deeper pipeline amortizes the fixed ramp/drain cost. With a 2048-token chunk, 16K → 32K → 64K is 8 → 16 → 32 chunks, and overlap efficiency <code>k/(k+1)</code> climbs 0.89 → 0.94 → 0.97.</p></div>
+      <div class="sec-body" lang="zh"><p>带 expert parallelism 的 MoE 层有一套固定的 dataflow。 router 为每个 token 选 expert； 一次 <strong>dispatch</strong> all-to-all 把每个 token 送到持有它 expert 的 rank； 每个 rank 跑本地的 expert GEMM； 一次 <strong>combine</strong> all-to-all 把输出送回去。 朴素地做， 这是三个串行阶段， 而 all-to-all 是一个全局的、 吃带宽的 collective， 它跑的时候 matrix core 在干等：</p><div class="code-wrap"><div class="code-bar"><span class="code-lang">plaintext</span><button class="code-copy" type="button">Copy</button></div><pre class="astro-code css-variables" data-language="plaintext" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0"><code><span class="line"><span>串行（每个 MoE 层）:</span></span>
+<span class="line"><span>  NIC : [ dispatch ]················[ combine ]</span></span>
+<span class="line"><span>  CU  : ···········[ expert GEMM ]···········</span></span>
+<span class="line"><span>  time ──────────────────────────────────────▶</span></span>
+<span class="line"><span>  cost ≈ T_dispatch + T_gemm + T_combine</span></span></code></pre></div><p>切 <em>token</em> 维度能打破这个依赖， 因为 routing 是逐 token 的： 每个 chunk 都是一个独立的工作单元。 把本地 token 切成若干 chunk， 然后软件流水： 在 matrix core 算 chunk <code>i</code> 的同时 dispatch chunk <code>i+1</code>、 同时 combine chunk <code>i−1</code>。 通信和计算现在占的是不同的硬件（网络引擎 vs matrix core）， 所以它们能并发：</p><div class="code-wrap"><div class="code-bar"><span class="code-lang">plaintext</span><button class="code-copy" type="button">Copy</button></div><pre class="astro-code css-variables" data-language="plaintext" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0"><code><span class="line"><span>流水化（按 token 切成 3 个 chunk）:</span></span>
+<span class="line"><span>  NIC : D0  D1  C0  D2  C1      C2</span></span>
+<span class="line"><span>  CU  :     G0  G1      G2</span></span>
+<span class="line"><span>  time ──────────────────────────────────────▶</span></span>
+<span class="line"><span>  cost → max(T_comm, T_gemm) + 一次 ramp + 一次 drain</span></span></code></pre></div><p>原文测到 <strong>64K 序列下 23.97% 的加速</strong>。 用一个简单的双项模型反推， 隐含的 all-to-all 占比约是未重叠层时间的 19%（<code>1 / (1 − 0.19) ≈ 1.24</code>）， 对这么大的 token 流量来说完全合理。 我喜欢的细节是： 这个收益<em>随序列变长而变大</em>， 但不是因为通信占比变大了（通信和计算都随 token 线性增长）。 它变大是因为更长的序列意味着更多的 chunk， 而更深的流水把固定的 ramp / drain 成本摊薄了。 用 2048 的 chunk， 16K → 32K → 64K 是 8 → 16 → 32 个 chunk， overlap 效率 <code>k/(k+1)</code> 从 0.89 → 0.94 → 0.97 一路爬。</p></div>
+    </section>    <section id="6-the-recipe-collapse-the-4d-sweep">
+      <div class="sec-head">
+        <span class="sec-no">06</span>
+        <h2 lang="en">6. The recipe: collapse the 4D sweep</h2>
+        <h2 lang="zh">6. Recipe： 把 4D sweep 塌缩掉</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>The last move is the most underrated. A naive parallelism search is a 4D grid over PP / TP / EP / CP. Three values each is 81 configs, and in RL each one costs real GPU-hours and a healthy fraction OOM or die on a shape mismatch before they ever produce a number.</p><p>The post’s insight is that three of the four dimensions each have a single dominant binding constraint, so you can solve them independently instead of jointly:</p><div class="table-wrap"><table><thead><tr><th>Dim</th><th>Bound by</th><th>Rule</th></tr></thead><tbody><tr><td><strong>EP</strong></td><td>expert count + load balance</td><td>Set by model size — pick EP so experts-per-rank lands in a sane range. Nearly discrete; little to sweep.</td></tr><tr><td><strong>CP</strong></td><td>activation memory (∝ local seq)</td><td>Set CP so local sequence hits a 16K–32K window. <code>CP=8 → 16K</code>, <code>CP=4 → 32K</code> from 128K context. One inequality, not a sweep.</td></tr><tr><td><strong>TP</strong></td><td>per-layer compute/comm (all-reduce every layer)</td><td>Only when a layer won’t fit or saturate one rank.</td></tr><tr><td><strong>PP</strong></td><td>pipeline bubble <code>(P−1)/(microbatches+P−1)</code></td><td>Only when chasing peak.</td></tr></tbody></table></div><p>That turns 81 configs into roughly one, plus a small PP tie-break. The few percent of MFU you give up buys a ~50–80× cut in config-search iterations, and in RL, iteration speed <em>is</em> the binding constraint. This is the same logic as Path B, one level up: optimize the loop, not the lap.</p><p>The engineering that holds it together is what the author calls <strong>bumblebee / Megatron-Lite</strong>: a design with tight primitive boundaries so each optimization (loss = linear CE, optimizer = FSDP2, comm = chunked EP overlap) is a swappable module, each verified against a paired baseline. That’s not a footnote. A small change radius plus A/B-verifiable modules is exactly what lets you trust a stack you’re constantly reconfiguring, which is the whole RL bet.</p></div>
+      <div class="sec-body" lang="zh"><p>最后这一招最被低估。 朴素的并行搜索是一个 PP / TP / EP / CP 的 4D 网格。 每维三个值就是 81 个配置， 而在 RL 里每个都要烧真实的 GPU 时， 还有相当一部分在产出任何数字之前就 OOM 或者因为 shape 不对而挂掉。</p><p>原文的洞见是： 四个维度里有三个各自有一个<em>主导</em>的 binding constraint， 所以你可以独立求解、 而不是联合求解：</p><div class="table-wrap"><table><thead><tr><th>维度</th><th>被什么约束</th><th>规则</th></tr></thead><tbody><tr><td><strong>EP</strong></td><td>expert 数 + 负载均衡</td><td>由模型规模定： 选一个让 experts-per-rank 落在合理区间的 EP。 近乎离散， 没什么好 sweep 的。</td></tr><tr><td><strong>CP</strong></td><td>activation 显存（∝ 本地序列）</td><td>让 CP 把本地序列压到 16K–32K 窗口。 从 128K 上下文算， <code>CP=8 → 16K</code>、 <code>CP=4 → 32K</code>。 一个不等式， 不是一次 sweep。</td></tr><tr><td><strong>TP</strong></td><td>每层 compute / comm（每层一次 all-reduce）</td><td>只在某层装不下或喂不饱一张卡时才用。</td></tr><tr><td><strong>PP</strong></td><td>流水气泡 <code>(P−1)/(microbatches+P−1)</code></td><td>只在追峰值时才用。</td></tr></tbody></table></div><p>这就把 81 个配置变成大约 1 个， 外加一个小小的 PP 收尾微调。 你让出的那几个百分点 MFU， 换来的是配置搜索迭代次数的 ~50–80 倍削减， 而在 RL 里， 迭代速度<em>就是</em> binding constraint。 这和 Path B 是同一个逻辑， 只是上升了一层： 优化那个循环， 而不是那一圈。</p><p>把这一切兜住的工程， 是作者称之为 <strong>bumblebee / Megatron-Lite</strong> 的设计： 一套有着紧致 primitive 边界的架构， 让每个优化（loss = linear CE， optimizer = FSDP2， comm = chunked EP overlap）都成为一个可替换的模块， 每个都对着一个成对的 baseline 来验证。 这不是脚注。 小的改动半径加上可 A/B 验证的模块， 恰恰是你能信任一个被你不停重新配置的 stack 的前提， 而这正是整个 RL 的赌注。</p></div>
+    </section>    <section id="7-reading-the-numbers-honestly">
+      <div class="sec-head">
+        <span class="sec-no">07</span>
+        <h2 lang="en">7. Reading the numbers honestly</h2>
+        <h2 lang="zh">7. 老老实实读数字</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>Before porting anything, two notes so the comparison stays clean.</p><p><strong>Always use the dense peak.</strong> The H100’s bf16 tensor peak is 989 TFLOPs dense. The 1979 number you see quoted is with 2:4 structured sparsity, which never applies to dense training. Divide 186 by 1979 and you’d report a wrong ~9.4% MFU. The honest figure is ~18.8%.</p><p><strong>There are two honest MFUs, actually.</strong> ~18.8% is hardware-FLOP MFU. But Path B’s full recompute means ~33% of those FLOPs are the recompute forward, not model work. If the reported TFLOPs count recompute as useful, the model-FLOP rate you’d compare against a no-recompute baseline is closer to ~14%. Neither is wrong; they answer different questions. Just don’t mix them.</p><p>Two things from the source I’m taking on faith rather than verifying: “Qwen3.5-35B” is past my knowledge horizon, and its quoted vocab of 124,160 doesn’t match the Qwen3 vocab I know (151,936). Still, 124,160 = 970 × 128 is cleanly TP-aligned, so it’s a sensible number for the math. Treat both as the post’s stated config, not gospel.</p></div>
+      <div class="sec-body" lang="zh"><p>在把任何东西往 AMD 上搬之前， 有两点要先说清楚， 好让比较保持干净。</p><p><strong>永远用 dense 峰值。</strong> H100 的 bf16 tensor 峰值是 dense 989 TFLOPs。 你常看到的 1979 那个数是带 2:4 结构化稀疏的， 而稀疏从不适用于 dense 训练。 用 186 除以 1979， 你会报出一个错误的 ~9.4% MFU。 老实的数字是 ~18.8%。</p><p><strong>其实有两个老实的 MFU。</strong> ~18.8% 是 hardware-FLOP MFU。 但 Path B 的完整重计算意味着这些 FLOPs 里有约 33% 是那次重计算 forward， 不是 model work。 如果报出的 TFLOPs 把重计算算作有效工作， 那么你拿去和一个不重计算的 baseline 比的 model-FLOP 速率， 更接近 ~14%。 两个都不算错； 它们回答的是不同的问题。 只是别把它们混着用。</p><p>原文里有两点我是当作既定前提、 而非自己核实过的： 「Qwen3.5-35B」超出了我的知识时点， 而它给的 vocab 124,160 和我知道的 Qwen3 vocab（151,936）对不上。 不过 124,160 = 970 × 128， 对 TP 是对齐的， 所以作为算术输入是个合理的数。 把这两个都当成原文给定的配置， 别当真理。</p></div>
+    </section>    <section id="8-through-an-amd-lens">
+      <div class="sec-head">
+        <span class="sec-no">08</span>
+        <h2 lang="en">8. Through an AMD lens</h2>
+        <h2 lang="zh">8. 换上 AMD 的视角</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>Now the part I actually care about. Three of these four tricks are framework-level and port to ROCm essentially unchanged: FSDP2 is PyTorch <code>DTensor</code>/<code>DeviceMesh</code>, linear CE is an algebra trick, the EP overlap is a scheduling pattern. But <em>how much each one matters</em> shifts, because the scarce resource is different.</p><div class="table-wrap"><table><thead><tr><th>GPU</th><th>HBM</th><th>BW</th><th>Dense bf16 peak</th><th>186 TFLOPs is</th></tr></thead><tbody><tr><td>H100 SXM</td><td>80 GB</td><td>3.35 TB/s</td><td>989 TFLOPs</td><td>~18.8%</td></tr><tr><td>MI300X</td><td>192 GB</td><td>5.3 TB/s</td><td>1307 TFLOPs</td><td>~14.2%</td></tr><tr><td>MI355X</td><td>288 GB HBM3E</td><td>8 TB/s</td><td>2500 TFLOPs</td><td>~7.5%</td></tr></tbody></table></div><p>The whole memory story relaxes on AMD. A 38 GB peak is 20% of an MI300X and 13% of an MI355X. So:</p><ul>
+<li><strong>Path B gets <em>more</em> attractive, the recompute tax <em>less</em> necessary.</strong> With 192–288 GB you can keep more activations resident and recompute <em>less</em> of the 33% tax, or grow the local sequence even further before CP is needed at all. The instinct (“grow the sequence, spend FLOPs”) is right; the optimal recompute fraction is just lower. The compute headroom is also larger (186 TFLOPs is ~14% of MI300X and ~7.5% of MI355X dense peak), so the “spend FLOPs” side of every trade is even cheaper.</li>
+<li><strong>CP often shrinks or disappears.</strong> The inequality that forces sequence splitting at 128K on 80 GB loosens by 2.4–3.6×. For many context lengths you can drop CP entirely, which removes a parallel dimension and a class of collectives. The recipe’s “set CP for a 16K–32K local window” becomes “set CP only if you actually overflow.”</li>
+<li><strong>FSDP2’s memory motive weakens but its composition value stays.</strong> You may shard across fewer ranks and keep more optimizer state local, freeing HBM for a longer sequence or for co-locating the rollout engine with training. The clean <code>DTensor</code> composition with the EP mesh is still worth it.</li>
+<li><strong>The collective tricks need re-profiling, not re-porting.</strong> Every all-to-all and all-gather here runs over <strong>RCCL, not NCCL</strong>, intra-node over Infinity Fabric / xGMI rather than NVLink/NVSwitch. The chunked-EP overlap depends on the collective and the GEMM occupying independent streams; whether that overlap actually materializes is an empirical question on ROCm. And RCCL’s topology differs from NVSwitch’s flat bisection, so the realized comm fraction may be <em>higher</em> — which means overlap helps <em>more</em>, not less. Re-profile chunk size with rocprof; don’t inherit the NVIDIA tile config.</li>
+</ul><p>One kernel-level note for the linear CE port: AMD wavefronts are <strong>64-wide</strong>, not 32. The per-block token tile and the softmax reduction should be sized to 64-lane waves and LDS. A direct port of an NVIDIA tile config will under-occupy. Liger-Kernel already has ROCm Triton paths for fused linear CE, but verify numerics against a paired torch baseline — the running-max correction is load-bearing, and a tile implementation that skips it overflows at bf16.</p></div>
+      <div class="sec-body" lang="zh"><p>现在到我真正关心的部分。 这四招里有三招是框架层面的， 搬到 ROCm 上基本不用改： FSDP2 是 PyTorch 的 <code>DTensor</code> / <code>DeviceMesh</code>， linear CE 是一个代数技巧， EP overlap 是一个调度模式。 但<em>每一招有多重要</em>会变， 因为稀缺资源不一样了。</p><div class="table-wrap"><table><thead><tr><th>GPU</th><th>HBM</th><th>带宽</th><th>Dense bf16 峰值</th><th>186 TFLOPs 占</th></tr></thead><tbody><tr><td>H100 SXM</td><td>80 GB</td><td>3.35 TB/s</td><td>989 TFLOPs</td><td>~18.8%</td></tr><tr><td>MI300X</td><td>192 GB</td><td>5.3 TB/s</td><td>1307 TFLOPs</td><td>~14.2%</td></tr><tr><td>MI355X</td><td>288 GB HBM3E</td><td>8 TB/s</td><td>2500 TFLOPs</td><td>~7.5%</td></tr></tbody></table></div><p>整个显存故事在 AMD 上都松了下来。 38 GB 的峰值在 MI300X 上是 20%， 在 MI355X 上是 13%。 于是：</p><ul>
+<li><strong>Path B 变得<em>更</em>划算， 重计算税<em>更</em>没必要。</strong> 有了 192–288 GB， 你可以让更多 activation 驻留、 少重计算掉那 33% 税里的一部分， 或者在根本用不上 CP 之前把本地序列拉得更长。 那个直觉（拉长序列、 花 FLOPs）是对的， 只是最优的重计算比例更低。 compute 余量也更大（186 TFLOPs 是 MI300X dense 峰值的 ~14%、 MI355X 的 ~7.5%）， 所以每笔交易里「花 FLOPs」那一侧更便宜了。</li>
+<li><strong>CP 经常缩小甚至消失。</strong> 在 80 GB 上 128K 那个逼着你切序列的不等式， 松了 2.4–3.6 倍。 很多上下文长度下你可以完全不用 CP， 这就少了一个并行维度和一类 collective。 recipe 里的「把 CP 设到 16K–32K 本地窗口」变成了「只在真溢出时才设 CP」。</li>
+<li><strong>FSDP2 的省显存动机弱了， 但它的组合价值还在。</strong> 你也许可以切到更少的 rank 上、 把更多 optimizer state 留在本地， 把 HBM 腾出来给更长的序列、 或者把 rollout 引擎和训练放在一起。 那个和 EP mesh 干净组合的 <code>DTensor</code> 仍然值。</li>
+<li><strong>那些 collective 招数需要重新 profile， 而不是重新 port。</strong> 这里每一次 all-to-all 和 all-gather 走的都是 <strong>RCCL， 不是 NCCL</strong>， 节点内走 Infinity Fabric / xGMI 而不是 NVLink / NVSwitch。 chunked-EP overlap 依赖 collective 和 GEMM 占用各自独立的 stream； 这个重叠在 ROCm 上是否真的发生， 是个经验问题。 而且 RCCL 的拓扑和 NVSwitch 的平坦 bisection 不同， 所以实际的通信占比可能<em>更高</em>， 这意味着 overlap 帮助<em>更大</em>， 而不是更小。 用 rocprof 重新 profile chunk size； 别照搬 NVIDIA 的 tile 配置。</li>
+</ul><p>linear CE 那一招还有一个 kernel 层面的注意点： AMD 的 wavefront 是 <strong>64 宽</strong>， 不是 32。 每个 block 的 token tile 和 softmax 归约应该按 64 lane 的 wave 和 LDS 来设。 直接照搬 NVIDIA 的 tile 配置会 under-occupy。 Liger-Kernel 已经有 fused linear CE 的 ROCm Triton 路径了， 但要对着一个成对的 torch baseline 验证数值： running-max 修正是承重的， 一个跳过它的 tile 实现在 bf16 下会溢出。</p></div>
+    </section>    <section id="9-what-i-d-do-on-rocm">
+      <div class="sec-head">
+        <span class="sec-no">09</span>
+        <h2 lang="en">9. What I’d do on ROCm</h2>
+        <h2 lang="zh">9. 我会在 ROCm 上怎么做</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>If I were standing this up on MI300X with slime + Megatron (roughly the <a href="/sources/nemo-rl-vs-slime.html">framework choice I argued for earlier</a>), the order of operations follows the roofline, not the paper:</p><ol>
+<li><strong>Start without CP.</strong> With 192 GB, see how long a local sequence fits with full recompute + linear CE before you need to split at all. Eliminating a parallel dimension is worth more than any kernel tweak.</li>
+<li><strong>Port linear CE first, tuned for 64-wide waves.</strong> It’s the biggest single memory win and the most hardware-portable, and the LM head is the one place memory genuinely binds.</li>
+<li><strong>Bring up FSDP2 over the EP mesh and verify composition against a baseline.</strong> Per-parameter <code>DTensor</code> + custom MoE all-to-all has had rougher edges on ROCm than CUDA. Trust nothing here without an A/B check — which is exactly what the bumblebee primitive-boundary design is for.</li>
+<li><strong>Re-profile chunked EP overlap on RCCL last.</strong> It’s the most interconnect-sensitive piece. Confirm with hipEvents that the collective and the GEMM actually run concurrently, and watch for RCCL kernels stealing CUs from the expert GEMM.</li>
+</ol><p>The deeper lesson isn’t any one of these kernels. It’s the stance: in RL post-training, the scarce resource is engineering robustness and iteration speed, not peak FLOPs. So you spend the abundant thing (compute) to buy the scarce thing (memory, simplicity, a config that always boots). On AMD, the ledger is even more lopsided in that direction. More HBM, more idle compute, a younger collective stack. That’s a setup that rewards exactly this kind of “spend FLOPs, simplify the topology” thinking, as long as you re-measure instead of assuming the NVIDIA numbers carry over.</p><p><em>Credit where due: the original analysis and all the measured numbers are <a href="https://iseekyan.github.io/zh/posts/qwen35-long-sequence-moe-rl/">Yan Bai’s</a>. The first-principles re-derivation, the arithmetic checks, and the AMD mapping are mine.</em></p></div>
+      <div class="sec-body" lang="zh"><p>如果让我在 MI300X 上用 slime + Megatron 把这套立起来（大致就是我<a href="/sources/nemo-rl-vs-slime.html">之前论证过的框架选择</a>）， 操作顺序跟的是 roofline， 不是论文：</p><ol>
+<li><strong>先不上 CP。</strong> 有 192 GB， 先看看在完整重计算 + linear CE 下、 不切序列能塞下多长的本地序列。 干掉一个并行维度， 比任何 kernel 微调都值。</li>
+<li><strong>先 port linear CE， 按 64 宽 wave 调。</strong> 它是单项最大的显存收益， 也最硬件可移植， 而且 LM head 是唯一一个显存真正卡你的地方。</li>
+<li><strong>在 EP mesh 上把 FSDP2 拉起来， 对着 baseline 验证组合。</strong> 逐参数 <code>DTensor</code> + 自定义 MoE all-to-all 在 ROCm 上的坑比 CUDA 多。 这里什么都别信、 都做 A/B， 而这恰恰就是 bumblebee primitive 边界设计的用处。</li>
+<li><strong>最后在 RCCL 上重新 profile chunked EP overlap。</strong> 它是对互联最敏感的一块。 用 hipEvents 确认 collective 和 GEMM 真的在并发跑， 并盯着 RCCL kernel 别从 expert GEMM 那里偷 CU。</li>
+</ol><p>更深的教训不是这些 kernel 里的任何一个。 它是那个立场： 在 RL post-training 里， 稀缺资源是工程鲁棒性和迭代速度， 不是峰值 FLOPs。 所以你花那个充裕的东西（compute）去买那个稀缺的东西（memory、 简单、 一个总能启动的配置）。 在 AMD 上， 这本账在这个方向上更失衡。 更多 HBM、 更多空闲 compute、 一个更年轻的 collective stack。 这是一个恰好奖励这种「花 FLOPs、 简化拓扑」思路的局面 —— 前提是你重新测量， 而不是假设 NVIDIA 的数字能照搬过来。</p><p><em>该署名的署名： 原始分析和所有实测数字都是 <a href="https://iseekyan.github.io/zh/posts/qwen35-long-sequence-moe-rl/">Yan Bai</a> 的。 第一性原理的重新推导、 算术核对、 以及 AMD 映射是我的。</em></p></div>
+    </section>
+  </main>
+
+  <footer class="colophon">
+    <div>
+      <span lang="en">Jin Pan · 2026-06-18 · Self-contained bilingual HTML</span>
+      <span lang="zh">潘劲 · 2026-06-18 · 自包含中英双语 HTML</span>
+    </div>
+    <div>
+      <a href="/sources/"><span lang="en">The Library</span><span lang="zh">文库</span></a>
+      &nbsp;&middot;&nbsp;
+      <a href="/en/about"><span lang="en">About</span><span lang="zh">关于</span></a>
+      &nbsp;&middot;&nbsp;
+      <a href="https://github.com/jhinpan" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function() {
+  var KEY = 'long-sequence-moe-rl-source-lang';
+  var body = document.body;
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) {}
+  if (stored === 'en' || stored === 'zh') {
+    body.setAttribute('data-lang', stored);
+  } else {
+    var nav = (navigator.language || 'en').toLowerCase();
+    body.setAttribute('data-lang', nav.indexOf('zh') === 0 ? 'zh' : 'en');
+  }
+  document.querySelectorAll('.lang-toggle button[data-set]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var v = btn.getAttribute('data-set');
+      body.setAttribute('data-lang', v);
+      try { localStorage.setItem(KEY, v); } catch (e) {}
+    });
+  });
+
+  document.querySelectorAll('.code-copy').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var pre = btn.closest('.code-wrap').querySelector('pre');
+      if (!pre || !navigator.clipboard) return;
+      navigator.clipboard.writeText(pre.innerText).then(function() {
+        btn.textContent = 'Copied';
+        setTimeout(function() { btn.textContent = 'Copy'; }, 1800);
+      });
+    });
+  });
+
+  var links = Array.from(document.querySelectorAll('.rail nav a'));
+  var sections = links.map(function(a) {
+    return document.getElementById((a.getAttribute('href') || '').slice(1));
+  }).filter(Boolean);
+  function updateActive() {
+    var y = window.scrollY + 110;
+    var active = sections[0];
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].offsetTop <= y) active = sections[i];
+    }
+    links.forEach(function(a) {
+      a.classList.toggle('active', active && a.getAttribute('href') === '#' + active.id);
+    });
+  }
+  window.addEventListener('scroll', updateActive, { passive: true });
+  updateActive();
+})();
+</script>
+</body>
+</html>

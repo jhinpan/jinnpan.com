@@ -1,34 +1,33 @@
 ---
 name: source2blog
 description: >-
-  Turn a source (a code repo, a paper, or a body of knowledge) into a polished, shareable artifact on jinnpan.com — routed into one of four categories. CODE and PAPER readings become richly-designed self-contained HTML deep dives under public/sources/ (hand-coded SVG plates + EN/ZH toggle), with NO markdown twin. TUTORIAL is a first-principles primer (bilingual markdown blog, plus an HTML primer when it deserves visual plates). BLOG is original writing (benchmark, comparison, project note — bilingual markdown only). Every entry is registered as a card in the /sources/ library hub. Use whenever the user wants to take a body of knowledge — a repo, a paper, a kernel, a concept, a benchmark — and make it easy to read, learn, and share. Triggers: "source2blog X", "do a deep dive on repo Y", "source-reading NNN", "paper-reading NNN", "write a primer on X", "把 X 做成 portfolio html / blog", "把这堆代码 / 文档变成一个 deep dive", "deep dive on X", "make X shareable / learnable".
+  Turn a source (a code repo, a paper, a concept, a benchmark, or an original essay) into a polished, self-contained bilingual HTML artifact under public/sources/<slug>.html on jinnpan.com — routed onto one of the five Library shelves (code, paper, tutorial, blog, experiments) and registered once in /sources/index.html. There are NO Markdown blog posts on jinnpan.com; every piece of writing ships solely as self-contained HTML with its own EN/ZH toggle. Triggers: "source2blog X", "do a deep dive on repo Y", "source-reading NNN", "paper-reading NNN", "write a primer on X", "把 X 做成 portfolio html / blog", "把这堆代码 / 文档变成一个 deep dive", "deep dive on X", "make X shareable / learnable".
 ---
 
-`source2blog` is Jhin's workflow for **converting a source into a polished portfolio artifact** on jinnpan.com. It is **category-aware**: the first thing you do is decide which of four shelves the entry lives on, because the category determines the output shape.
+`source2blog` is Jhin's workflow for **converting any source or original writing into a self-contained bilingual HTML artifact** on jinnpan.com. Every shelf produces one canonical HTML page under `public/sources/<slug>.html` — no Markdown files, no duplicate routes.
 
 ## The five categories — and what each produces
 
-| Category | What it is | Output | Markdown? |
-|---|---|---|---|
-| **code** 代码 | A source-level reading of a real **code repository / codebase** | `public/sources/<slug>.html` — HTML deep dive, kicker `Source Reading NNN` | **No** |
-| **paper** 论文 | A close reading of a research **paper** | `public/sources/<slug>.html` — HTML deep dive, kicker `Paper Reading NNN` | **No** |
-| **tutorial** 教程 | A first-principles **primer / explainer / guide** on a concept (not one repo or paper) | bilingual `src/content/blog/{en,zh}/<slug>.md`; **optionally also** an HTML primer at `public/sources/<slug>.html` when it deserves hand-coded plates | **Yes** |
-| **blog** 博客 | **Original writing** — a framework comparison, an opinion, a project note | bilingual `src/content/blog/{en,zh}/<slug>.md` | **Yes** |
-| **experiments** 实验 | A **reproducible measurement** I ran — kernel or system benchmark, meant to be cited later | `public/sources/<slug>.html` — HTML deep dive, kicker `Experiment NNN`, **plus** raw data under `data/<slug>/` | **No** |
+| Category | What it is | Output |
+|---|---|---|
+| **code** 代码 | A source-level reading of a real **code repository / codebase** | `public/sources/<slug>.html` — kicker `Source Reading NNN` |
+| **paper** 论文 | A close reading of a research **paper** | `public/sources/<slug>.html` — kicker `Paper Reading NNN` |
+| **tutorial** 教程 | A first-principles **primer / explainer / guide** on a concept | `public/sources/<slug>.html` — kicker `Tutorial · ...` |
+| **blog** 博客 | **Original writing** — essay, benchmark, comparison, or project note | `public/sources/<slug>.html` — kicker `Blog · ...` or `Personal Essay` |
+| **experiments** 实验 | A **reproducible measurement** — kernel or system benchmark, meant to be cited later | `public/sources/<slug>.html` — kicker `Experiment NNN`, **plus** raw data under `data/<slug>/` |
 
-**In every case, you also register the entry as a card in the `/sources/` library hub (`public/sources/index.html`).** That hub is the single, categorized map of everything — it is linked from the site nav and replaces the old per-entry "appetizer" markdown.
+**In every case, register the entry once as a card in the `/sources/` library hub (`public/sources/index.html`) and add it to `LATEST` + bump `STATS`/`AS_OF` in `src/data/home.ts`.**
 
-### The big architectural rule (changed 2026-06-08)
+### The single-format architectural rule (updated 2027-01-01)
 
-**Code and paper readings no longer get a markdown twin.** Previously every deep dive shipped with a short `source-reading-NNN-*.md` / `paper-reading-NNN-*.md` "appetizer" whose only job was to link to the HTML. Those have all been pruned. The HTML deep dive is now the canonical, self-contained artifact, discoverable through the `/sources/` hub and the top-nav `sources` link. **Do not recreate appetizer markdown for code/paper entries.** Markdown is reserved for `tutorial` and `blog`, where the markdown *is* the content (or the primer), not an ad for an HTML page.
+**All writing on jinnpan.com is self-contained bilingual HTML under `public/sources/<slug>.html`.** There are no Markdown blog posts (`src/content/blog/` was removed), no `/en/blog/` or `/zh/blog/` pages, and no duplicate cards across shelves. The Library (`/sources/`) is the single canonical entry point for all writing. Legacy `/en/blog/*` and `/zh/blog/*` URLs 301-redirect via `vercel.json`.
 
 ### Deciding the category when it's ambiguous
 
 - Am I **reading someone else's artifact**? → repo = `code`, paper = `paper`.
 - Am I **teaching a concept from first principles** (no single repo/paper at the center)? → `tutorial`.
-- Did I **run a measurement whose raw numbers should survive and be cited later** (a kernel sweep, a throughput characterisation)? → `experiments`. The test is whether someone would later want the CSVs, not just the prose — experiments commit their raw data under `data/<slug>/`.
-- Am I **sharing original reasoning / an opinion / a project note** with no dataset behind it? → `blog`.
-- For a `tutorial`, does the topic deserve hand-coded SVG plates and a long visual walkthrough (e.g. `from-python-to-silicon`)? → also build the HTML primer. Otherwise markdown alone is enough.
+- Did I **run a measurement whose raw numbers should survive and be cited later** (a kernel sweep, a throughput characterisation)? → `experiments` (commit raw data under `data/<slug>/`).
+- Am I **sharing original reasoning, an essay, an opinion, or a project note** with no archived experiment dataset? → `blog`.
 
 When in doubt, ask the user which shelf they want.
 
@@ -197,133 +196,76 @@ zh = len(re.findall(r'(?<!data-)lang=\"zh\"', html))
 print(f'en={en} zh={zh} {\"BALANCED\" if en == zh else \"MISMATCH\"}')"
 ```
 
-## Step 5 · Write the bilingual markdown (tutorial / blog only)
+## Step 5 · Register the entry in the library hub & home page (ALL categories)
 
-**Skip this step for `code` and `paper`** — they have no markdown.
-
-For `tutorial` and `blog`, write a bilingual pair under `src/content/blog/{en,zh}/<slug>.md` (same slug, same date, same tags). This markdown is the real content — a standalone, substantive post — **not** an appetizer pointing at an HTML page.
-
-```markdown
----
-title: "<Plain title — no 'Source Reading NNN' prefix>"
-description: "One sentence on what this covers."
-date: YYYY-MM-DD
-tags: ["...", "..."]
-category: "Technical"
-lang: "en"   # or "zh"
----
-
-Hook paragraph.
-
-## ...substantive sections, math, runnable code, tables, original analysis...
-```
-
-- A `tutorial` teaches from first principles and is self-contained; if you also built an HTML primer (Step 4), link to it once (`Full read: [/sources/<slug>.html](/sources/<slug>.html)`) — but the markdown must still stand on its own.
-- A `blog` post is original writing and never has an HTML twin.
-
-### Chinese typography (mandatory)
-
-Apply to all `src/content/blog/zh/` content per CLAUDE.md: half-width space after `。` `，` `：` before content characters; half-width spaces around `/` for alternatives (`MI300X / MI355X`, `SFT / RLHF`) but NOT in model paths (`Qwen/Qwen3-...`), units (`tok/s`), single ASCII pairs (`K/V`), fractions (`1/2`), import paths; skip code/math blocks. The zh post is a natural translation, not word-for-word; keep proper-noun technical terms in English.
-
-## Step 5.5 · Register the entry in the library hub (ALL categories)
-
-Add a card to `public/sources/index.html` in the correct shelf, and bump the counts. This is mandatory — the hub is how every entry is discovered.
+Add a single card to `public/sources/index.html` in the right shelf, bump the counts, and add the entry to `LATEST` (plus bump `STATS` / `AS_OF`) in `src/data/home.ts`. Never create Markdown files or duplicate cards across shelves.
 
 1. **Add a card** inside the right `<section class="shelf" data-section="...">`'s `.grid`:
 
    ```html
-   <!-- code / paper: HTML deep dive, single primary link -->
-   <article class="entry" data-kind="code" data-search="lowercase keywords topic tags for search">
-     <div class="entry-top"><span class="entry-kind">Source Reading</span><span>No. 009</span></div>
+   <!-- Every shelf opens as one self-contained bilingual HTML page under /sources/<slug>.html -->
+   <article class="entry" data-kind="blog" data-search="lowercase keywords topic tags">
+     <div class="entry-top"><span class="entry-kind">Analysis</span><span>short meta</span></div>
      <div class="entry-body">
        <h3>Title</h3>
        <p>One- to two-sentence description.</p>
-       <div class="tags"><span class="tag">tag</span><span class="tag">tag</span><span class="tag">tag</span></div>
+       <div class="tags"><span class="tag">tag</span><span class="tag">tag</span></div>
      </div>
-     <div class="links"><a class="link primary" href="./<slug>.html">Deep dive →</a></div>
-   </article>
-
-   <!-- tutorial / blog: bilingual blog page, EN + 中文 links (add a "Deep dive →" too if an HTML primer exists) -->
-   <article class="entry" data-kind="blog" data-search="lowercase keywords">
-     <div class="entry-top"><span class="entry-kind">Benchmark</span><span>short meta</span></div>
-     <div class="entry-body">
-       <h3>Title</h3><p>Description.</p>
-       <div class="tags"><span class="tag">tag</span></div>
-     </div>
-     <div class="links"><a class="link primary" href="/en/blog/<slug>/">EN</a><a class="link" href="/zh/blog/<slug>/">中文</a></div>
-   </article>
-
-   <!-- experiments: HTML deep dive like code/paper, but numbered "Experiment" -->
-   <article class="entry" data-kind="experiments" data-search="lowercase keywords hardware kernel">
-     <div class="entry-top"><span class="entry-kind">Experiment</span><span>No. 001</span></div>
-     <div class="entry-body">
-       <h3>Title</h3><p>Description.</p>
-       <div class="tags"><span class="tag">tag</span></div>
-     </div>
-     <div class="links"><a class="link primary" href="./<slug>.html">Deep dive →</a></div>
+     <div class="links"><a class="link primary" href="./<slug>.html">Read →</a></div>
    </article>
    ```
 
-   `data-kind` ∈ `code|paper|tutorial|blog|experiments` (drives the accent color + filter). `entry-kind` label: `Source Reading` / `Paper Reading` / `Experiment` for those shelves; for tutorial/blog use a fitting label (`Primer`, `Guide`, `Benchmark`, `Comparison`, `Project`, `Note`).
+   `data-kind` ∈ `code|paper|tutorial|blog|experiments` (drives the accent color + filter). `entry-kind` label: `Source Reading` / `Paper Reading` / `Experiment` for those shelves; for tutorial/blog use a fitting label (`Primer`, `Guide`, `Personal`, `Analysis`, `Benchmark`, `Comparison`, `Project`, `Note`).
 
-2. **Bump the counts**: the matching `.stat[data-c="..."] .num`, the shelf's `.shelf-count` text, and the SVG legend count in the hero plate (and add a small `<rect>` book on that shelf's row if you want it visually exact).
+2. **Bump the counts**: the matching `.stat[data-c="..."] .num`, the shelf's `.shelf-count` text, the SVG legend count in the hero plate, and `STATS[0]` / `AS_OF` in `src/data/home.ts`.
 
-   The filter JS is data-driven — it matches `button.data-filter` against `section.data-section`, so a new shelf needs no JS change. But `.stats` has a hard-coded `grid-template-columns: repeat(N, ...)`; bump `N` when adding a shelf or the strip wraps.
+   The filter JS is data-driven — it matches `button.data-filter` against `section.data-section`, so a new shelf needs no JS change.
 
 ## Step 6 · Verify locally
 
 ```bash
-npm run dev   # http://localhost:4321
+npm run build   # astro check && astro build
+npm run dev     # http://localhost:4321
 ```
-- `/sources/` hub: new card appears in the right shelf, search + filter still work, counts updated.
-- code/paper: `/sources/<slug>.html` renders, rail/plates/toggle all work, mobile rail collapses.
-- tutorial/blog: post appears in `/en/blog` and `/zh/blog`, frontmatter renders, any `/sources/` link works.
+- `/sources/` hub: new card appears once in the right shelf, search + filter still work, counts updated.
+- `/sources/<slug>.html`: renders cleanly, rail/plates/toggle all work, mobile rail collapses.
+- `/en/` and `/zh/` home pages: new entry shows in `LATEST`, zero build errors.
 
 ## Step 7 · Commit and push
 
 ```bash
-# code / paper:
-git -C ~/jinnpan.com add public/sources/<slug>.html public/sources/index.html
-# tutorial / blog:
-git -C ~/jinnpan.com add src/content/blog/en/<slug>.md src/content/blog/zh/<slug>.md public/sources/index.html
+git -C ~/jinnpan.com add public/sources/<slug>.html public/sources/index.html src/data/home.ts
 git -C ~/jinnpan.com commit -m "<category>: <slug>"
 git -C ~/jinnpan.com push origin main      # Vercel auto-deploys in ~60s
 ```
 
 ## Step 7.5 · Poll Vercel + spot-check live
 
-Don't say "it's live" until it is. Poll in the background (`run_in_background: true`) for a string unique to this entry:
+Don't say "it's live" until it is. Poll for a string unique to this entry:
 
 ```bash
-URL=https://jinnpan.com/sources/<slug>.html   # or https://jinnpan.com/en/blog/<slug>/
+URL=https://jinnpan.com/sources/<slug>.html
 until curl -sf -o /tmp/check.html "$URL" 2>/dev/null && grep -q '<unique-string>' /tmp/check.html; do sleep 8; done
 echo "live ✓ ($(wc -c < /tmp/check.html) bytes)"
 ```
 
-Vercel usually finishes in 30–90s; > 3 min means a likely failure — check `gh run list` or the Vercel dashboard. Then WebFetch spot-check the live URLs for this entry:
-- code/paper: `https://jinnpan.com/sources/<slug>.html` (masthead, rail anchors, plate count, toggle) **and** `https://jinnpan.com/sources/` (the new card shows in the right shelf).
-- tutorial/blog: `https://jinnpan.com/en/blog/<slug>/` and `https://jinnpan.com/zh/blog/<slug>/` (frontmatter, content) **and** the hub card.
-
-Only report "deployed and verified" once all return 200 with the expected content. The English blog path is `/en/blog/...` (the unprefixed `/blog/` is a legacy alias that may 404).
+Verify both `https://jinnpan.com/sources/<slug>.html` and `https://jinnpan.com/sources/` return HTTP 200 with the expected content.
 
 ## Quality checklist before declaring done
 
-- [ ] **Category decided correctly**, and the output shape matches the table (code/paper = HTML only, no markdown twin; tutorial/blog = markdown, HTML primer only if warranted)
-- [ ] **Why / How / Why-Not, not just What** (Step 1.5) — every non-trivial mechanism explains the problem it solves before naming the solution; no flat feature/layer lists. Both thinking tools applied: **first-principles** (each section bottoms out in a constraint true of any implementation, not "because this library does it this way") and **Occam** (passes the "delete the proper nouns, does an idea survive?" litmus)
-- [ ] **Entry registered in `/sources/index.html`** — card in the right shelf, `data-kind` + `data-search` set, counts bumped
-- [ ] (HTML) 4+ inline SVG plates, all hand-coded coordinates
-- [ ] (HTML) Aesthetic distinctly different from all previous entries (fonts AND colors)
-- [ ] (HTML) **EN/ZH toggle present and content blocks paired** (`lang="en"` count == `lang="zh"` count, excluding `data-lang` and CSS selectors)
-- [ ] (HTML) **Back-link to the `/sources/` hub present** — `← The Library` at the top of the rail (or in the masthead if no rail); bilingual paired spans when the toggle is on, so it stays language-balanced
-- [ ] Every numeric claim cross-checked against actual files (`wc -l`) / the paper
-- [ ] Every code reference includes `file_path:line_number`
-- [ ] Concrete filenames mentioned in prose, tables, callouts, captions, or final handoff notes are clickable links where possible; prefer commit-pinned source links with line fragments for external repos
-- [ ] (zh) markdown AND zh HTML pass typography rules (half-width space after `。` `，` `：`; spaces around `/` separators; skip code)
-- [ ] (tutorial/blog) both language files share the same date, slug, tags
-- [ ] At least one section ties to Jhin's AMD / kernel-optimization work where applicable
-- [ ] No emojis in HTML or blog body (Jhin's style — only if he asks)
+- [ ] **Category decided correctly** — single canonical HTML file under `public/sources/<slug>.html`, no Markdown twin
+- [ ] **Why / How / Why-Not, not just What** (Step 1.5) — every non-trivial mechanism explains the problem it solves before naming the solution; no flat feature/layer lists. Both thinking tools applied: **first-principles** and **Occam**
+- [ ] **Entry registered once in `/sources/index.html` and `src/data/home.ts`** — card in the right shelf, `data-kind` + `data-search` set, counts bumped
+- [ ] Inline SVG plates (hand-coded coordinates) where diagrams clarify the structure or mechanism
+- [ ] Aesthetic distinctly different from adjacent entries (fonts AND colors)
+- [ ] **EN/ZH toggle present and content blocks paired** (`lang="en"` count == `lang="zh"` count, excluding `data-lang` and CSS selectors)
+- [ ] **Back-link to the `/sources/` hub present** — `← The Library` at the top of the rail (bilingual paired spans)
+- [ ] Every numeric claim and code reference cross-checked against actual files / primary sources
+- [ ] Concrete filenames mentioned in prose, tables, callouts, or captions are clickable links where possible
+- [ ] Chinese HTML passes typography rules (half-width space after `。` `，` `：`; spaces around `/` separators; skip code)
+- [ ] No emojis in HTML body (Jhin's style — only if he asks)
 - [ ] No generic AI-writing patterns (avoid "delve into", "comprehensive", "leverage", em-dash overuse, forced rule-of-three)
-- [ ] **Anchor cross-check passes** (HTML — see below)
+- [ ] **Anchor cross-check passes** (rail links == `<section id>`)
 - [ ] **Vercel deploy verified live** (Step 7.5)
 
 ### Anchor cross-check — MANDATORY before commit (HTML entries)

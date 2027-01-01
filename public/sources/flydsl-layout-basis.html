@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FlyDSL notes — BasisAttr, the layer beneath Layout · Jin Pan</title>
+<meta name="description" content="My FlyDSL source reading collapsed the layout algebra into five words. This is the patch — Fly_Basis, BasisAttr, what they are, why layouts need them, and where to start when your mentor hands you the &#x27;complete the BasisAttr surface&#x27; task." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Fira+Code:wght@400;500;600&family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #f3f7f5;
+  --bg2: #e6efe9;
+  --card: #fbfdfb;
+  --ink: #13231d;
+  --ink2: #283e35;
+  --ink3: #526c61;
+  --ink4: #839b90;
+  --rule: #c8dad0;
+  --rule2: #a6c1b3;
+  --accent: #0f766e;
+  --accent-soft: #d9f2ee;
+  --link: #b4690e;
+  --grid: rgba(15, 118, 110, 0.04);
+  --display: 'Bitter', 'Noto Serif SC', Georgia, serif;
+  --serif: 'Source Serif 4', 'Noto Serif SC', Georgia, serif;
+  --sans: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'Fira Code', ui-monospace, monospace;
+  --rail-w: 232px;
+  --max-content: 740px;
+  --astro-code-background: #1a1d22;
+  --astro-code-foreground: #ede9e0;
+  --astro-code-token-constant: #8ac6f2;
+  --astro-code-token-string: #9bd6a8;
+  --astro-code-token-comment: #858d99;
+  --astro-code-token-keyword: #f2a868;
+  --astro-code-token-parameter: #ede9e0;
+  --astro-code-token-function: #7dc4ff;
+  --astro-code-token-string-expression: #9bd6a8;
+  --astro-code-token-punctuation: #a3abb8;
+  --astro-code-token-link: #7dc4ff;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  padding-left: var(--rail-w);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 16.5px;
+  line-height: 1.78;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+body[data-lang="zh"] {
+  font-size: 16px;
+  line-height: 1.88;
+}
+
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover { color: var(--accent); }
+
+code {
+  font-family: var(--mono);
+  font-size: 0.84em;
+  background: var(--bg2);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 1px 5px;
+  color: var(--ink);
+}
+pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: inherit;
+}
+
+/* ============ LANGUAGE TOGGLE ============ */
+body[data-lang="en"] [lang="zh"]:not(html) { display: none !important; }
+body[data-lang="zh"] [lang="en"]:not(html) { display: none !important; }
+
+.lang-toggle {
+  position: fixed;
+  top: 16px;
+  right: 18px;
+  z-index: 300;
+  display: inline-flex;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.16);
+}
+.lang-toggle button {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--rule2);
+  color: var(--ink2);
+  padding: 7px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+}
+.lang-toggle button:last-child { border-right: none; }
+.lang-toggle button:hover { color: var(--accent); }
+body[data-lang="en"] .lang-toggle button[data-set="en"],
+body[data-lang="zh"] .lang-toggle button[data-set="zh"] {
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* ============ LEFT RAIL ============ */
+.rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--rail-w);
+  height: 100vh;
+  overflow-y: auto;
+  padding: 26px 18px 34px;
+  background: var(--bg2);
+  border-right: 1px solid var(--rule2);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+}
+.rail-home {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  text-decoration: none;
+  margin-bottom: 22px;
+}
+.rail-home:hover { color: var(--accent); }
+
+.rail-stamp {
+  border: 1px solid var(--rule2);
+  background: var(--card);
+  padding: 10px 11px;
+  margin-bottom: 22px;
+}
+.rail-stamp .title {
+  display: block;
+  font-family: var(--display);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.rail-stamp .sub {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink3);
+}
+
+.rail-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink4);
+  margin: 0 0 8px;
+}
+.rail nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rail nav a {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 6px;
+  align-items: baseline;
+  padding: 5px 8px;
+  margin: 0 -8px;
+  border-radius: 3px;
+  font-family: var(--sans);
+  font-size: 12px;
+  line-height: 1.42;
+  color: var(--ink2);
+  text-decoration: none;
+}
+.rail nav a .no {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink4);
+}
+.rail nav a:hover { background: rgba(128, 128, 128, 0.09); color: var(--ink); }
+.rail nav a.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.rail nav a.active .no { color: var(--accent); }
+
+.rail-foot {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink3);
+  line-height: 1.65;
+}
+
+/* ============ PAGE SHELL ============ */
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 54px clamp(20px, 5vw, 56px) 92px;
+}
+.mobile-bar {
+  display: none;
+  margin-bottom: 22px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.mobile-bar a { color: var(--ink3); text-decoration: none; }
+
+/* ============ MASTHEAD ============ */
+.masthead {
+  max-width: 820px;
+  padding-bottom: 30px;
+  border-bottom: 2px solid var(--ink);
+}
+.kicker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 14px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+.kicker { color: var(--accent); font-weight: 600; }
+.date-pill {
+  padding: 2px 8px;
+  border: 1px solid var(--rule2);
+  background: var(--card);
+  color: var(--ink3);
+}
+.masthead h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(30px, 4.4vw, 46px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+}
+body[data-lang="zh"] .masthead h1 {
+  font-size: clamp(27px, 3.8vw, 40px);
+  line-height: 1.28;
+}
+.subtitle {
+  margin: 16px 0 0;
+  max-width: 700px;
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--ink2);
+}
+body[data-lang="zh"] .subtitle { font-size: 16.5px; line-height: 1.8; }
+
+.spec-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 24px;
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+}
+.spec-cell {
+  padding: 11px 13px;
+  border-left: 1px solid var(--rule2);
+}
+.spec-cell:first-child { border-left: none; }
+.spec-cell .k {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+.spec-cell .v {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ============ ARTICLE ============ */
+.article {
+  max-width: var(--max-content);
+  margin-top: 34px;
+}
+.article p { margin: 0 0 1.2em; color: var(--ink2); }
+.article ul, .article ol {
+  margin: 0 0 1.3em;
+  padding-left: 1.4em;
+  color: var(--ink2);
+}
+.article li { margin-bottom: 0.45em; }
+.article li > ul, .article li > ol { margin-top: 0.4em; margin-bottom: 0.4em; }
+.article strong { color: var(--ink); font-weight: 700; }
+.article hr {
+  border: none;
+  border-top: 1px solid var(--rule2);
+  margin: 34px 0;
+}
+
+.article section {
+  margin-top: 52px;
+  scroll-margin-top: 26px;
+}
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding-bottom: 9px;
+  border-bottom: 1.5px solid var(--rule2);
+}
+.sec-no {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.sec-head h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(22px, 2.7vw, 28px);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.article h3 {
+  margin: 28px 0 12px;
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.article h4 {
+  margin: 22px 0 8px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+/* Blockquotes as editorial callouts */
+.article blockquote {
+  margin: 24px 0;
+  padding: 15px 18px 15px 20px;
+  border-left: 3px solid var(--accent);
+  border-top: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  background: var(--card);
+}
+.article blockquote p:last-child { margin-bottom: 0; }
+
+/* Tables */
+.table-wrap {
+  margin: 22px 0;
+  overflow-x: auto;
+  border: 1px solid var(--rule2);
+  background: var(--card);
+}
+.article table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.article th {
+  text-align: left;
+  padding: 10px 12px;
+  background: var(--bg2);
+  border-bottom: 1.5px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.article td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink2);
+  vertical-align: top;
+}
+.article tr:last-child td { border-bottom: none; }
+
+/* Code blocks */
+.code-wrap {
+  margin: 22px 0;
+  border: 1px solid var(--rule2);
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--astro-code-background);
+}
+.code-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: #9ca3af;
+}
+.code-lang { text-transform: uppercase; letter-spacing: 0.08em; }
+.code-copy {
+  appearance: none;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #d1d5db;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.code-copy:hover { border-color: var(--accent); color: #ffffff; }
+.code-wrap pre {
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  overflow-x: auto;
+}
+
+/* Plates & images */
+.plate {
+  margin: 30px 0;
+  max-width: 860px;
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.08);
+}
+.plate.wide {
+  width: min(860px, calc(100vw - var(--rail-w) - 80px));
+}
+.plate-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--rule2);
+  background: var(--bg2);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+.plate-meta b { color: var(--accent); }
+.plate-canvas { padding: 16px 16px 10px; }
+.plate svg { display: block; width: 100%; height: auto; }
+.plate-img-wrap {
+  padding: 14px;
+  background: #ffffff;
+}
+.plate-img-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+}
+.caption {
+  margin: 0;
+  padding: 10px 15px 12px;
+  border-top: 1px dashed var(--rule2);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink3);
+  font-style: italic;
+}
+body[data-lang="zh"] .caption { font-style: normal; }
+
+/* KaTeX overflow safety */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 0;
+}
+
+/* Colophon */
+.colophon {
+  margin-top: 68px;
+  padding-top: 20px;
+  border-top: 2px solid var(--ink);
+  max-width: 820px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 24px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink3);
+}
+.colophon a {
+  color: var(--ink2);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule2);
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+@media (max-width: 1060px) {
+  .plate.wide { width: 100%; }
+}
+@media (max-width: 860px) {
+  body { padding-left: 0; }
+  .rail { display: none; }
+  .mobile-bar { display: block; }
+  .page { padding: 24px 18px 72px; }
+  .spec-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spec-cell:nth-child(odd) { border-left: none; }
+  .spec-cell:nth-child(n+3) { border-top: 1px solid var(--rule2); }
+}
+</style>
+</head>
+<body data-lang="en">
+
+<div class="lang-toggle" role="group" aria-label="Language">
+  <button type="button" data-set="en" aria-label="English">EN</button>
+  <button type="button" data-set="zh" aria-label="中文">中文</button>
+</div>
+
+<aside class="rail" aria-label="Outline">
+  <a class="rail-home" href="/sources/">
+    <span lang="en">&larr; The Library</span>
+    <span lang="zh">&larr; 返回文库</span>
+  </a>
+
+  <div class="rail-stamp">
+    <span class="title" lang="en">BasisAttr · beneath Layout</span>
+    <span class="title" lang="zh">Layout 之下的 BasisAttr</span>
+    <span class="sub">Fly_Basis · BasisAttr · MLIR</span>
+  </div>
+
+  <p class="rail-label">
+    <span lang="en">Sections</span>
+    <span lang="zh">目录</span>
+  </p>
+  <nav>
+    <a href="#three-intuitions-about-layout-i-had-skipped"><span class="no">01</span><span lang="en">Three intuitions about layout I had skipped</span><span lang="zh">Layout 的三层直觉， 补一下</span></a>
+    <a href="#what-basisattr-actually-is"><span class="no">02</span><span lang="en">What BasisAttr actually is</span><span lang="zh">BasisAttr 到底是什么</span></a>
+    <a href="#why-layouts-need-it"><span class="no">03</span><span lang="en">Why layouts need it</span><span lang="zh">为什么 layout 需要它</span></a>
+    <a href="#what-completing-basisattr-can-mean"><span class="no">04</span><span lang="en">What “completing BasisAttr” can mean</span><span lang="zh">“完善 BasisAttr”可以做什么</span></a>
+    <a href="#coda"><span class="no">05</span><span lang="en">Coda</span><span lang="zh">写在最后</span></a>
+  </nav>
+
+  <div class="rail-foot">
+    <div>Jin Pan · jinnpan.com</div>
+    <div>2026-05-26</div>
+  </div>
+</aside>
+
+<div class="page">
+  <div class="mobile-bar">
+    <a href="/sources/">
+      <span lang="en">&larr; The Library</span>
+      <span lang="zh">&larr; 返回文库</span>
+    </a>
+  </div>
+
+  <header class="masthead">
+    <div class="kicker-row">
+      <span class="kicker" lang="en">Field Note · FlyDSL · MLIR Layout Algebra</span>
+      <span class="kicker" lang="zh">源码笔记 · FlyDSL · MLIR Layout 代数</span>
+      <span class="date-pill">2026-05-26</span>
+    </div>
+    <h1 lang="en">FlyDSL notes — BasisAttr, the layer beneath Layout</h1>
+    <h1 lang="zh">FlyDSL 笔记 · Layout 之下的 BasisAttr</h1>
+    <p class="subtitle" lang="en">My FlyDSL source reading collapsed the layout algebra into five words. This is the patch — Fly_Basis, BasisAttr, what they are, why layouts need them, and where to start when your mentor hands you the &#x27;complete the BasisAttr surface&#x27; task.</p>
+    <p class="subtitle" lang="zh">上一篇 FlyDSL 精读把 layout 代数收在了五个词上， 这篇补的是更深一层的子概念 —— Fly_Basis 类型和 BasisAttr。 是什么、 为什么 layout 需要、 以及 mentor 给我的&#x27;完善它&#x27;任务从哪条线进入最干净。</p>
+    <div class="spec-strip">
+      <div class="spec-cell"><span class="k" lang="en">Dialect</span><span class="k" lang="zh">方言</span><span class="v">Fly MLIR Dialect</span></div>
+      <div class="spec-cell"><span class="k" lang="en">Symbols</span><span class="k" lang="zh">核心类型</span><span class="v">Fly_Basis / BasisAttr</span></div>
+      <div class="spec-cell"><span class="k" lang="en">Notation</span><span class="k" lang="zh">表示法</span><span class="v">1E0, 1E1, 2E0E1</span></div>
+      <div class="spec-cell"><span class="k" lang="en">Companion</span><span class="k" lang="zh">配套</span><span class="v">Source Reading 006</span></div>
+    </div>
+  </header>
+
+  <main class="article">
+    <div class="intro-block">
+      <div lang="en"><p>After <a href="/sources/flydsl.html">the FlyDSL source reading</a> shipped, my mentor told me to “use what you’ve learned about layout to round out basisType.” That is when it hit me — I could explain the layout algebra to someone else, but I had not actually understood what sits <em>underneath</em> it. This is the patch.</p></div>
+      <div lang="zh"><p><a href="/sources/flydsl.html">上一篇 FlyDSL 源码精读</a> 写完之后， 我 mentor 让我”基于对 layout 的熟悉去完善一下 basisType”。 我才意识到自己虽然能把 layout 代数解释给别人听， 但对 layout <em>之下</em> 的那层东西其实没真懂。 这篇是补丁。</p></div>
+    </div>
+    <figure class="plate wide">
+      <div class="plate-meta">
+        <span><b>Plate I</b> · <span lang="en">BasisAttr · beneath Layout</span><span lang="zh">Layout 之下的 BasisAttr</span></span>
+        <span>Fly_Basis · BasisAttr · MLIR</span>
+      </div>
+      <div class="plate-canvas">
+        <svg viewBox="0 0 780 215" role="img" aria-label="Scalar stride versus BasisAttr coordinate-preserving stride">
+          <rect x="0" y="0" width="780" height="215" fill="#fbfdfb" />
+          <text x="24" y="28" font-family="Fira Code, monospace" font-size="10.5" fill="#526c61" letter-spacing="1">SCALAR STRIDE (FLATTENS TO INT) vs. BASIS STRIDE (PRESERVES COORDINATE STRUCTURE)</text>
+
+          <rect x="24" y="46" width="346" height="146" rx="3" fill="#f3f7f5" stroke="#13231d" stroke-width="1.4" />
+          <text x="40" y="72" font-family="Fira Code, monospace" font-size="11.5" font-weight="600" fill="#526c61">ORDINARY LAYOUT · !fly.layout&lt;(4,8):(1,4)&gt;</text>
+          <rect x="40" y="90" width="90" height="36" rx="2" fill="#fbfdfb" stroke="#a6c1b3" />
+          <text x="85" y="113" text-anchor="middle" font-family="Fira Code, monospace" font-size="13" fill="#13231d">(i, j)</text>
+          <line x1="134" y1="108" x2="188" y2="108" stroke="#526c61" stroke-width="1.6" />
+          <polygon points="188,103 198,108 188,113" fill="#526c61" />
+          <rect x="202" y="90" width="150" height="36" rx="2" fill="#e6efe9" stroke="#526c61" />
+          <text x="277" y="113" text-anchor="middle" font-family="Fira Code, monospace" font-size="13" fill="#13231d">i*1 + j*4 (flat)</text>
+          <text x="40" y="156" font-family="Source Serif 4, Noto Serif SC, serif" font-size="12.5" fill="#526c61">Maps coordinates to a single linear memory offset.</text>
+          <text x="40" y="175" font-family="Source Serif 4, Noto Serif SC, serif" font-size="12.5" fill="#526c61">Tuple structure disappears after evaluation.</text>
+
+          <rect x="402" y="46" width="354" height="146" rx="3" fill="#eef9f7" stroke="#0f766e" stroke-width="1.6" />
+          <text x="418" y="72" font-family="Fira Code, monospace" font-size="11.5" font-weight="600" fill="#0f766e">IDENTITY LAYOUT · !fly.layout&lt;(4,8):(1E0,1E1)&gt;</text>
+          <rect x="418" y="90" width="90" height="36" rx="2" fill="#fbfdfb" stroke="#0f766e" />
+          <text x="463" y="113" text-anchor="middle" font-family="Fira Code, monospace" font-size="13" fill="#13231d">(i, j)</text>
+          <line x1="512" y1="108" x2="566" y2="108" stroke="#0f766e" stroke-width="1.6" />
+          <polygon points="566,103 576,108 566,113" fill="#0f766e" />
+          <rect x="580" y="90" width="158" height="36" rx="2" fill="#d9f2ee" stroke="#0f766e" />
+          <text x="659" y="113" text-anchor="middle" font-family="Fira Code, monospace" font-size="13" font-weight="600" fill="#0f766e">(i, j) = i*1E0 + j*1E1</text>
+          <text x="418" y="156" font-family="Source Serif 4, Noto Serif SC, serif" font-size="12.5" fill="#283e35">Sparse standard basis vectors preserve multi-mode coords.</text>
+          <text x="418" y="175" font-family="Source Serif 4, Noto Serif SC, serif" font-size="12.5" fill="#283e35">Essential for identity, right_inverse, and coord_swizzle.</text>
+        </svg></div>
+      <figcaption class="caption" lang="en">Plate I · Why layouts need BasisAttr: scalar strides collapse coordinates into flat integers, while basis strides (1E0, 1E1) keep tuple structure intact.</figcaption>
+      <figcaption class="caption" lang="zh">图版 I · Layout 为什么需要 BasisAttr： 标量 stride 把坐标压扁成线性偏移， 基向量 stride（1E0、1E1）则把多维坐标结构保留下来。</figcaption>
+    </figure>
+    <section id="three-intuitions-about-layout-i-had-skipped">
+      <div class="sec-head">
+        <span class="sec-no">01</span>
+        <h2 lang="en">Three intuitions about layout I had skipped</h2>
+        <h2 lang="zh">Layout 的三层直觉， 补一下</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>The § M1 section of the source reading collapsed layout into five words: shape, stride, layout, divide, slice. The “function from a coord-tuple to a linear index” framing is correct, as far as it goes. To work <em>on</em> the layout system instead of just <em>with</em> it, three more intuitions matter:</p><p><strong>(a) Shape and stride are two independent degrees of freedom.</strong> Shape decides the domain; stride decides “how far one step along each mode moves in memory.” The same <code>shape = (4, 8)</code> can be paired with <code>(1, 4)</code> (column-major), <code>(8, 1)</code> (row-major), <code>(0, 1)</code> (row broadcast), or <code>(1E0, 1E1)</code> — that last one is BasisAttr territory.</p><p><strong>(b) Layout is not data — it is an address-generating function.</strong> You never write <code>A[i, j]</code> in a FlyDSL kernel. You see <code>logical_divide</code> / <code>partition_S</code> / <code>slice</code>. That is because layout is a first-class MLIR type — <code>!fly.layout&lt;(8,16):(1,8)&gt;</code> is real, and the <code>fly-layout-lowering</code> pass is what folds a symbolic layout into concrete <code>i*1 + j*8</code> address math.</p><p><strong>(c) The layout algebra is a function-composition algebra.</strong> <code>composition(A, B)(x) = A(B(x))</code>; <code>logical_divide(A, tiler)</code> decomposes A into “intra-tile layout × inter-tile grid layout”; <code>make_layout_tv(thr, val)</code> constructs a <code>(thread_id, value_id) → tile coord</code> mapping. Every operation reshapes the function itself; nothing moves data.</p></div>
+      <div class="sec-body" lang="zh"><p>精读那篇的 § M1 把 layout 收在了五个词上： shape、 stride、 layout、 divide、 slice， 解释成”coord tuple 到 linear index 的函数”也是对的。 但如果要去改 layout 系统的基础设施， 这五个词不够， 还要再补三层直觉：</p><p><strong>(a) Shape 和 stride 是两个独立的自由度。</strong> Shape 决定定义域； stride 决定”每一维移动一格在内存里跨多远”。 同一个 <code>shape = (4, 8)</code>， 配上 <code>(1, 4)</code> 是列主、 配上 <code>(8, 1)</code> 是行主、 配上 <code>(0, 1)</code> 是行广播、 配上 <code>(1E0, 1E1)</code> —— 这最后一个就是 BasisAttr 的世界。</p><p><strong>(b) Layout 不是数据， 是一段”地址生成函数”。</strong> FlyDSL kernel 里你不会写 <code>A[i, j]</code>， 你看到的是 <code>logical_divide</code> / <code>partition_S</code> / <code>slice</code>。 这是因为 layout 在 MLIR 里是一等公民 —— <code>!fly.layout&lt;(8,16):(1,8)&gt;</code> 是一个真实的类型。 <code>fly-layout-lowering</code> pass 才把符号 layout 折叠成 <code>i*1 + j*8</code> 这样的地址算术。</p><p><strong>(c) Layout 代数是函数复合的代数。</strong> <code>composition(A, B)(x) = A(B(x))</code>； <code>logical_divide(A, tiler)</code> 是把 A 拆成 “tile-内 layout × tile-间 grid layout”； <code>make_layout_tv(thr, val)</code> 是构造一个 <code>(thread_id, value_id) → tile coord</code> 的映射。 每个操作都在改造这个映射函数本身， 不是在搬数据。</p></div>
+    </section>    <section id="what-basisattr-actually-is">
+      <div class="sec-head">
+        <span class="sec-no">02</span>
+        <h2 lang="en">What BasisAttr actually is</h2>
+        <h2 lang="zh">BasisAttr 到底是什么</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>The docs are quiet on it. The definition lives in <code>include/flydsl/Dialect/Fly/IR/FlyAttrDefs.td:112</code>:</p><div class="code-wrap"><div class="code-bar"><span class="code-lang">cpp</span><button class="code-copy" type="button">Copy</button></div><pre class="astro-code css-variables" data-language="cpp" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0"><code><span class="line"><span style="color:var(--astro-code-foreground)">def Fly_BasisAttr : Fly_Attr</span><span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string-expression)">"Basis"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)"> "basis"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> [...]&gt; {</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">  let parameters </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-foreground)"> (ins</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">    Fly_IntAttr</span><span style="color:var(--astro-code-token-punctuation)">:</span><span style="color:var(--astro-code-foreground)">$value</span><span style="color:var(--astro-code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">    ArrayRefParameter</span><span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string-expression)">"int32_t"</span><span style="color:var(--astro-code-token-keyword)">&gt;</span><span style="color:var(--astro-code-token-punctuation)">:</span><span style="color:var(--astro-code-foreground)">$modes</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">  );</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">}</span></span></code></pre></div><p>The print format is <code>value E mode0 E mode1 ...</code>, so you see <code>1E0</code>, <code>1E1</code>, <code>2E0E1</code>. The <code>E</code> comes from the standard basis vectors e_0, e_1.</p><p><strong>Expansion</strong> (see <code>intTupleBasis2Tuple</code> in <code>lib/Dialect/Fly/Utils/IntTupleUtils.cpp:745</code>):</p><ul>
+<li><code>1E0</code> → <code>(1)</code> — value 1 at position 0 of a 1-tuple</li>
+<li><code>1E1</code> → <code>(0, 1)</code> — value 1 at position 1 of a 2-tuple</li>
+<li><code>1E2</code> → <code>(0, 0, 1)</code> — value 1 at position 2 of a 3-tuple</li>
+<li><code>2E0E1</code> → <code>((0, 2))</code> — nested tuple, value 2 at path <code>[0][1]</code></li>
+</ul><p>So <code>BasisAttr</code> is <strong>a sparse representation of a “standard basis vector”</strong>: it compactly encodes a (possibly nested) <code>IntTuple</code> that is zero everywhere except for <code>value</code> at a specified <code>modes</code> path.</p></div>
+      <div class="sec-body" lang="zh"><p>文档里几乎没提它。 定义在 <code>include/flydsl/Dialect/Fly/IR/FlyAttrDefs.td:112</code>：</p><div class="code-wrap"><div class="code-bar"><span class="code-lang">cpp</span><button class="code-copy" type="button">Copy</button></div><pre class="astro-code css-variables" data-language="cpp" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0"><code><span class="line"><span style="color:var(--astro-code-foreground)">def Fly_BasisAttr : Fly_Attr</span><span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string-expression)">"Basis"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)"> "basis"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-foreground)"> [...]&gt; {</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">  let parameters </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-foreground)"> (ins</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">    Fly_IntAttr</span><span style="color:var(--astro-code-token-punctuation)">:</span><span style="color:var(--astro-code-foreground)">$value</span><span style="color:var(--astro-code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">    ArrayRefParameter</span><span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string-expression)">"int32_t"</span><span style="color:var(--astro-code-token-keyword)">&gt;</span><span style="color:var(--astro-code-token-punctuation)">:</span><span style="color:var(--astro-code-foreground)">$modes</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">  );</span></span>
+<span class="line"><span style="color:var(--astro-code-foreground)">}</span></span></code></pre></div><p>打印格式是 <code>value E mode0 E mode1 ...</code>， 所以你会看到 <code>1E0</code>、 <code>1E1</code>、 <code>2E0E1</code>。 这里的 E 来自标准基向量的 e_0、 e_1 那个 e。</p><p><strong>展开形式</strong> （见 <code>lib/Dialect/Fly/Utils/IntTupleUtils.cpp:745</code> 的 <code>intTupleBasis2Tuple</code>）：</p><ul>
+<li><code>1E0</code> → <code>(1)</code> —— 1-tuple 第 0 位是 1</li>
+<li><code>1E1</code> → <code>(0, 1)</code> —— 2-tuple 第 1 位是 1</li>
+<li><code>1E2</code> → <code>(0, 0, 1)</code> —— 3-tuple 第 2 位是 1</li>
+<li><code>2E0E1</code> → <code>((0, 2))</code> —— 嵌套 tuple， path <code>[0][1]</code> 处是 2</li>
+</ul><p>所以 BasisAttr 就是 <strong>一个稀疏的”标准基向量”表示</strong>： 用 <code>(value, modes)</code> 紧凑编码一个绝大部分都是 0、 只在指定 path 上有 <code>value</code> 的（可嵌套）IntTuple。</p></div>
+    </section>    <section id="why-layouts-need-it">
+      <div class="sec-head">
+        <span class="sec-no">03</span>
+        <h2 lang="en">Why layouts need it</h2>
+        <h2 lang="zh">为什么 layout 需要它</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>A normal layout’s stride is scalar — it maps a coordinate to a <strong>flat int</strong>: <code>(i, j)</code> → <code>i + 4*j</code>. Sometimes you need the stride to preserve <em>structure</em>, mapping coord to coord-tuple instead.</p><p>The cleanest example is identity layout. <code>make_identity_layout((M, N))</code> produces stride <code>(1E0, 1E1)</code>; the full type is <code>!fly.layout&lt;(4, 8) : (1E0, 1E1)&gt;</code> (<code>tests/mlir/LayoutAlgebra/construction.mlir:89</code>). Feed <code>(i, j)</code> to this layout and you get <code>(i, j)</code> back, not a flat int. That is only expressible with basis strides.</p><p>BasisAttr shows up in <code>make_identity_layout</code>, <code>right_inverse</code>, <code>coord_swizzle</code> — anywhere a layout needs to preserve the coordinate structure. <code>tests/mlir/LayoutAlgebra/coord_swizzle.mlir</code> is essentially wall-to-wall <code>(1E0, 1E1, 1E2)</code>.</p><p>Two things at the type level that are easy to confuse:</p><ul>
+<li><code>Fly_BasisAttr</code> — the MLIR attribute, lives inside <code>IntTupleAttr</code> leaves</li>
+<li><code>Fly_Basis</code> — the MLIR type (<code>FlyTypeDefs.td:10</code>), wrapping the attribute as a first-class type</li>
+</ul><p>The “basisType” my mentor was talking about is the second one strictly speaking, but in practice you touch both.</p></div>
+      <div class="sec-body" lang="zh"><p>普通 layout 的 stride 是标量， 把 coord 映射到 <strong>flat int</strong>： <code>(i, j)</code> → <code>i + 4*j</code>。 但有时候你需要 stride 保留<strong>结构</strong>， 让映射变成 coord → coord tuple。</p><p>最直接的场景是 identity layout。 <code>make_identity_layout((M, N))</code> 产出的 stride 是 <code>(1E0, 1E1)</code>， 完整类型是 <code>!fly.layout&lt;(4, 8) : (1E0, 1E1)&gt;</code>（见 <code>tests/mlir/LayoutAlgebra/construction.mlir:89</code>）。 把 <code>(i, j)</code> 喂进这个 layout， 得到的不是 flat int 而是 <code>(i, j)</code> 自己。 这只能用 basis stride 写出来。</p><p>它在 <code>make_identity_layout</code>、 <code>right_inverse</code>、 <code>coord_swizzle</code> 这些需要保留 coord 结构的运算里反复出现。 <code>tests/mlir/LayoutAlgebra/coord_swizzle.mlir</code> 整个文件几乎只用 <code>(1E0, 1E1, 1E2)</code> 这种 basis stride。</p><p>类型层面有两个东西， 容易混：</p><ul>
+<li><code>Fly_BasisAttr</code> —— MLIR attribute， 藏在 <code>IntTupleAttr</code> 的叶子里</li>
+<li><code>Fly_Basis</code> —— MLIR type（<code>FlyTypeDefs.td:10</code>）， 把 attribute 包成一等公民类型</li>
+</ul><p>Mentor 说的”basisType”严格来说是后者， 但实际改起来两个往往一起动。</p></div>
+    </section>    <section id="what-completing-basisattr-can-mean">
+      <div class="sec-head">
+        <span class="sec-no">04</span>
+        <h2 lang="en">What “completing BasisAttr” can mean</h2>
+        <h2 lang="zh">“完善 BasisAttr”可以做什么</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>Putting the current BasisAttr operator surface next to IntAttr makes the gap obvious:</p><div class="table-wrap"><table><thead><tr><th>Op</th><th>IntAttr</th><th>BasisAttr</th></tr></thead><tbody><tr><td><code>+</code>, <code>-</code></td><td>✓</td><td>✗</td></tr><tr><td><code>*</code></td><td>✓</td><td>✓ (only against IntAttr)</td></tr><tr><td><code>/</code>, <code>%</code></td><td>✓</td><td>✗</td></tr><tr><td><code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code></td><td>✓</td><td>✗</td></tr><tr><td><code>intMin</code>, <code>intMax</code></td><td>✓</td><td>✗</td></tr><tr><td><code>intShapeDiv</code></td><td>✓</td><td>✗</td></tr><tr><td><code>isStaticValue(v)</code></td><td>✓</td><td>✗ (only <code>isStatic</code>)</td></tr></tbody></table></div><p>Worse, <code>IntTupleBuilder&lt;IntTupleAttr&gt;::add</code> at <code>lib/Dialect/Fly/Utils/IntTupleUtils.cpp:105-121</code> calls <code>intTupleBasis2Tuple</code> the moment it sees a basis input — expanding it back to a dense tuple before doing arithmetic. The resulting IR ends up fatter than it needs to be.</p><p>Four candidate directions:</p><ol>
+<li><strong>Operator-surface completion</strong> — add <code>+</code>, <code>-</code>, <code>/</code>, <code>%</code>, <code>&lt;</code>, and friends to <code>lib/Dialect/Fly/Utils/IntUtils.cpp:277-304</code>. Smallest change, parallel IntAttr implementations to copy, easy to unit-test.</li>
+<li><strong>Avoid unnecessary dense expansion</strong> — basis-aware fast paths in <code>IntTupleBuilder</code> so the layout algebra stops degrading on basis values.</li>
+<li><strong><code>Fly_Basis</code> type API</strong> — the type currently exposes only <code>depth()</code> and <code>isStatic()</code> (<code>FlyTypeDefs.td:10-25</code>); promoting <code>getValue()</code> / <code>getModes()</code> to the type level removes boilerplate at callsites.</li>
+<li><strong>Basis-aware simplification in layout algebra</strong> — <code>composition</code> / <code>divide</code> / <code>product</code> should trivialize on basis strides where possible.</li>
+</ol><p>I am starting with (1) because its boundary is the cleanest and it has obvious targets in <code>tests/mlir/LayoutAlgebra/</code> for lit tests. (2) is what actually improves the IR but is only worthwhile after (1).</p></div>
+      <div class="sec-body" lang="zh"><p>把现在的 BasisAttr 算子表面跟 IntAttr 对一下， 缺口非常明显：</p><div class="table-wrap"><table><thead><tr><th>算子</th><th>IntAttr</th><th>BasisAttr</th></tr></thead><tbody><tr><td><code>+</code>， <code>-</code></td><td>✓</td><td>✗</td></tr><tr><td><code>*</code></td><td>✓</td><td>✓ （只有 × IntAttr）</td></tr><tr><td><code>/</code>， <code>%</code></td><td>✓</td><td>✗</td></tr><tr><td><code>&lt;</code>， <code>&lt;=</code>， <code>&gt;</code>， <code>&gt;=</code></td><td>✓</td><td>✗</td></tr><tr><td><code>intMin</code>， <code>intMax</code></td><td>✓</td><td>✗</td></tr><tr><td><code>intShapeDiv</code></td><td>✓</td><td>✗</td></tr><tr><td><code>isStaticValue(v)</code></td><td>✓</td><td>✗ （只有 <code>isStatic</code>）</td></tr></tbody></table></div><p>更关键的是 <code>lib/Dialect/Fly/Utils/IntTupleUtils.cpp:105-121</code> 的 <code>IntTupleBuilder&lt;IntTupleAttr&gt;::add</code>： 凡是遇到 basis， 它先调 <code>intTupleBasis2Tuple</code> 把 basis 展开成 dense tuple 再做加法。 这意味着 layout lowering 之后产生的 IR 比理论上能产生的更”胖”。</p><p>四个可能的方向：</p><ol>
+<li><strong>算子补全</strong> —— <code>lib/Dialect/Fly/Utils/IntUtils.cpp:277-304</code> 加上 <code>+</code>、 <code>-</code>、 <code>/</code>、 <code>%</code>、 <code>&lt;</code> 等。 改动最局部， 有现成的 IntAttr 参照可循， 容易写 unit test。</li>
+<li><strong>避免不必要的 dense 展开</strong> —— 在 <code>IntTupleBuilder</code> 上加 basis-aware fast path， 让 layout 代数在 basis 上不退化。</li>
+<li><strong><code>Fly_Basis</code> type 上的 API 补全</strong> —— 现在 type 只有 <code>depth()</code> 和 <code>isStatic()</code>（<code>FlyTypeDefs.td:10-25</code>）， 可能要把 <code>getValue()</code>、 <code>getModes()</code> 直接暴露到 type 层， 减少 callsite 的样板。</li>
+<li><strong>Layout 代数里的 basis-aware 简化</strong> —— composition / divide / product 在 basis stride 下的平凡化。</li>
+</ol><p>我倾向先做 (1)， 因为它边界最清楚， 也可以直接用 <code>tests/mlir/LayoutAlgebra/</code> 下现成的 lit 测验。 (2) 是真正能提升 IR 质量的事， 但要先有 (1) 才有意义。</p></div>
+    </section>    <section id="coda">
+      <div class="sec-head">
+        <span class="sec-no">05</span>
+        <h2 lang="en">Coda</h2>
+        <h2 lang="zh">写在最后</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>Before writing this I thought I understood layout. Writing it showed me that explaining an abstraction to someone else is not the same skill as changing its implementation. The second requires walking down one floor — into the things the abstraction pretends do not exist. BasisAttr is one of those floors.</p><p>The full FlyDSL system-level reading is still at <a href="/sources/flydsl.html">/sources/flydsl.html</a>.</p></div>
+      <div class="sec-body" lang="zh"><p>写这篇之前我以为我懂 layout 了。 写完才发现， 你能把一个抽象解释给别人听， 跟你能去改这个抽象的实现， 不是同一件事。 后者要求你顺着这个抽象往下走一层， 看到那些它”假装不存在”的细节 —— 比如 BasisAttr。</p><p>完整的 FlyDSL 系统级精读还是在 <a href="/sources/flydsl.html">/sources/flydsl.html</a>。</p></div>
+    </section>
+  </main>
+
+  <footer class="colophon">
+    <div>
+      <span lang="en">Jin Pan · 2026-05-26 · Self-contained bilingual HTML</span>
+      <span lang="zh">潘劲 · 2026-05-26 · 自包含中英双语 HTML</span>
+    </div>
+    <div>
+      <a href="/sources/"><span lang="en">The Library</span><span lang="zh">文库</span></a>
+      &nbsp;&middot;&nbsp;
+      <a href="/en/about"><span lang="en">About</span><span lang="zh">关于</span></a>
+      &nbsp;&middot;&nbsp;
+      <a href="https://github.com/jhinpan" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function() {
+  var KEY = 'flydsl-layout-basis-source-lang';
+  var body = document.body;
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) {}
+  if (stored === 'en' || stored === 'zh') {
+    body.setAttribute('data-lang', stored);
+  } else {
+    var nav = (navigator.language || 'en').toLowerCase();
+    body.setAttribute('data-lang', nav.indexOf('zh') === 0 ? 'zh' : 'en');
+  }
+  document.querySelectorAll('.lang-toggle button[data-set]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var v = btn.getAttribute('data-set');
+      body.setAttribute('data-lang', v);
+      try { localStorage.setItem(KEY, v); } catch (e) {}
+    });
+  });
+
+  document.querySelectorAll('.code-copy').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var pre = btn.closest('.code-wrap').querySelector('pre');
+      if (!pre || !navigator.clipboard) return;
+      navigator.clipboard.writeText(pre.innerText).then(function() {
+        btn.textContent = 'Copied';
+        setTimeout(function() { btn.textContent = 'Copy'; }, 1800);
+      });
+    });
+  });
+
+  var links = Array.from(document.querySelectorAll('.rail nav a'));
+  var sections = links.map(function(a) {
+    return document.getElementById((a.getAttribute('href') || '').slice(1));
+  }).filter(Boolean);
+  function updateActive() {
+    var y = window.scrollY + 110;
+    var active = sections[0];
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].offsetTop <= y) active = sections[i];
+    }
+    links.forEach(function(a) {
+      a.classList.toggle('active', active && a.getAttribute('href') === '#' + active.id);
+    });
+  }
+  window.addEventListener('scroll', updateActive, { passive: true });
+  updateActive();
+})();
+</script>
+</body>
+</html>

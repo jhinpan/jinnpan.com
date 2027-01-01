@@ -717,8 +717,8 @@ table.bugs[data-filter="l3"] tbody tr:not([data-layer="l3"]) { display: none; }
 <h2 lang="en"><span class="num">§ 00 · the question</span>Prologue</h2>
 <h2 lang="zh"><span class="num">§ 00 · 问题</span>序言</h2>
 
-<p class="dropcap" lang="en">A unit test checks a handful of points. It runs a few shapes with a few random inputs, on whatever schedule the hardware happened to choose that day. In <a href="/sources/unit-pass-model-fail.html">Green Test, Red Model</a> I traced seven gaps between a passing test and a failing model run. Async data races, unaligned tails, 32-bit address wraparound and extreme values all live in those gaps. Now coding agents rewrite GPU kernels faster than people can review them (see <a href="/en/blog/neon-vs-opus-kernel-trajectories/">Measure First or Model First</a>), so a test can no longer be the only judge.</p>
-<p lang="zh">单测只检查少数几个点： 几个形状、 几组随机输入， 外加硬件那天恰好选中的一条调度。 在 <a href="/sources/unit-pass-model-fail.html">单测通过， 模型出错</a> 里， 我梳理了通过的单测和出错的模型运行之间的七道缺口。 异步数据竞争、 非对齐尾块、 32 位地址回绕和极端数值， 都藏在这些缺口里。 现在 coding agent 重写 GPU kernel 的速度已经超过人工 review 的速度（见 <a href="/zh/blog/neon-vs-opus-kernel-trajectories/">先测量还是先建模</a>）， 只靠测试做裁判已经不够。</p>
+<p class="dropcap" lang="en">A unit test checks a handful of points. It runs a few shapes with a few random inputs, on whatever schedule the hardware happened to choose that day. In <a href="/sources/unit-pass-model-fail.html">Green Test, Red Model</a> I traced seven gaps between a passing test and a failing model run. Async data races, unaligned tails, 32-bit address wraparound and extreme values all live in those gaps. Now coding agents rewrite GPU kernels faster than people can review them (see <a href="/sources/neon-vs-opus-kernel-trajectories.html">Measure First or Model First</a>), so a test can no longer be the only judge.</p>
+<p lang="zh">单测只检查少数几个点： 几个形状、 几组随机输入， 外加硬件那天恰好选中的一条调度。 在 <a href="/sources/unit-pass-model-fail.html">单测通过， 模型出错</a> 里， 我梳理了通过的单测和出错的模型运行之间的七道缺口。 异步数据竞争、 非对齐尾块、 32 位地址回绕和极端数值， 都藏在这些缺口里。 现在 coding agent 重写 GPU kernel 的速度已经超过人工 review 的速度（见 <a href="/sources/neon-vs-opus-kernel-trajectories.html">先测量还是先建模</a>）， 只靠测试做裁判已经不够。</p>
 
 <p lang="en">Between late 2025 and December 2026, formal verification for GPU kernels moved from toy programs into production code: FlashAttention-4, DeepGEMM, Liger Kernel, vLLM, AITER and FlyDSL. This page does not list papers. It answers three questions:</p>
 <p lang="zh">2025 年底到 2026 年底， GPU kernel 的形式化验证第一次跨过玩具程序， 跑进了 FlashAttention-4、 DeepGEMM、 Liger Kernel、 vLLM、 AITER 和 FlyDSL 这些生产代码库。 本文不罗列论文目录， 只回答三个问题：</p>
@@ -2006,9 +2006,8 @@ table.bugs[data-filter="l3"] tbody tr:not([data-layer="l3"]) { display: none; }
 <div class="refs-h" lang="zh">本站相关</div>
 <ol class="refs">
   <li><a href="/sources/unit-pass-model-fail.html">Green Test, Red Model</a> · <span lang="en">why kernels pass unit tests and fail in models</span><span lang="zh">为什么 kernel 单测通过、 跑模型出错</span></li>
-  <li><a href="/en/blog/neon-vs-opus-kernel-trajectories/">Measure First or Model First</a> · <span lang="en">two coding agents on one FlyDSL GEMM task</span><span lang="zh">两个 coding agent 做同一个 FlyDSL GEMM 任务</span></li>
+  <li><a href="/sources/neon-vs-opus-kernel-trajectories.html">Measure First or Model First</a> · <span lang="en">two coding agents on one FlyDSL GEMM task</span><span lang="zh">两个 coding agent 做同一个 FlyDSL GEMM 任务</span></li>
   <li><a href="/sources/flydsl-compiler-in-the-loop.html">270 Fences</a> · <a href="/sources/flydsl-compiler-redesign.html">Experiment 008</a> · <span lang="en">the FlyDSL compiler in the agent loop</span><span lang="zh">agent 闭环里的 FlyDSL 编译器</span></li>
-  <li><a href="/en/blog/gpu-kernel-formal-verification/">EN</a> / <a href="/zh/blog/gpu-kernel-formal-verification/">中文</a> · <span lang="en">the markdown version of this post</span><span lang="zh">本文的 markdown 版本</span></li>
 </ol>
 
 <div class="refs-h" lang="en">Verifiers and papers</div>

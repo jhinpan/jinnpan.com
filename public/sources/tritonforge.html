@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TritonForge: Server-based Multi-turn RL for Triton Kernel Generation · Jin Pan</title>
+<meta name="description" content="End-to-end server-based RL training and evaluation system for Triton kernel generation across NVIDIA and AMD, built on slime + Megatron" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css" crossorigin="anonymous" />
+<style>
+:root {
+  --bg: #f5f2ed;
+  --bg2: #ebe6dd;
+  --card: #fffdf9;
+  --ink: #1b1a19;
+  --ink2: #383532;
+  --ink3: #6a645e;
+  --ink4: #999189;
+  --rule: #d6cfc3;
+  --rule2: #bcb2a2;
+  --accent: #c2410c;
+  --accent-soft: #fce6d8;
+  --link: #1d5683;
+  --grid: rgba(27, 26, 25, 0.03);
+  --display: 'Plus Jakarta Sans', 'Noto Sans SC', sans-serif;
+  --serif: 'Source Serif 4', 'Noto Serif SC', Georgia, serif;
+  --sans: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --rail-w: 232px;
+  --max-content: 740px;
+  --astro-code-background: #1a1d22;
+  --astro-code-foreground: #ede9e0;
+  --astro-code-token-constant: #8ac6f2;
+  --astro-code-token-string: #9bd6a8;
+  --astro-code-token-comment: #858d99;
+  --astro-code-token-keyword: #f2a868;
+  --astro-code-token-parameter: #ede9e0;
+  --astro-code-token-function: #7dc4ff;
+  --astro-code-token-string-expression: #9bd6a8;
+  --astro-code-token-punctuation: #a3abb8;
+  --astro-code-token-link: #7dc4ff;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  padding-left: var(--rail-w);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 16.5px;
+  line-height: 1.78;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+body[data-lang="zh"] {
+  font-size: 16px;
+  line-height: 1.88;
+}
+
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover { color: var(--accent); }
+
+code {
+  font-family: var(--mono);
+  font-size: 0.84em;
+  background: var(--bg2);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 1px 5px;
+  color: var(--ink);
+}
+pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: inherit;
+}
+
+/* ============ LANGUAGE TOGGLE ============ */
+body[data-lang="en"] [lang="zh"]:not(html) { display: none !important; }
+body[data-lang="zh"] [lang="en"]:not(html) { display: none !important; }
+
+.lang-toggle {
+  position: fixed;
+  top: 16px;
+  right: 18px;
+  z-index: 300;
+  display: inline-flex;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.16);
+}
+.lang-toggle button {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--rule2);
+  color: var(--ink2);
+  padding: 7px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+}
+.lang-toggle button:last-child { border-right: none; }
+.lang-toggle button:hover { color: var(--accent); }
+body[data-lang="en"] .lang-toggle button[data-set="en"],
+body[data-lang="zh"] .lang-toggle button[data-set="zh"] {
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* ============ LEFT RAIL ============ */
+.rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--rail-w);
+  height: 100vh;
+  overflow-y: auto;
+  padding: 26px 18px 34px;
+  background: var(--bg2);
+  border-right: 1px solid var(--rule2);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+}
+.rail-home {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  text-decoration: none;
+  margin-bottom: 22px;
+}
+.rail-home:hover { color: var(--accent); }
+
+.rail-stamp {
+  border: 1px solid var(--rule2);
+  background: var(--card);
+  padding: 10px 11px;
+  margin-bottom: 22px;
+}
+.rail-stamp .title {
+  display: block;
+  font-family: var(--display);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.rail-stamp .sub {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink3);
+}
+
+.rail-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink4);
+  margin: 0 0 8px;
+}
+.rail nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rail nav a {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 6px;
+  align-items: baseline;
+  padding: 5px 8px;
+  margin: 0 -8px;
+  border-radius: 3px;
+  font-family: var(--sans);
+  font-size: 12px;
+  line-height: 1.42;
+  color: var(--ink2);
+  text-decoration: none;
+}
+.rail nav a .no {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink4);
+}
+.rail nav a:hover { background: rgba(128, 128, 128, 0.09); color: var(--ink); }
+.rail nav a.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.rail nav a.active .no { color: var(--accent); }
+
+.rail-foot {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink3);
+  line-height: 1.65;
+}
+
+/* ============ PAGE SHELL ============ */
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 54px clamp(20px, 5vw, 56px) 92px;
+}
+.mobile-bar {
+  display: none;
+  margin-bottom: 22px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.mobile-bar a { color: var(--ink3); text-decoration: none; }
+
+/* ============ MASTHEAD ============ */
+.masthead {
+  max-width: 820px;
+  padding-bottom: 30px;
+  border-bottom: 2px solid var(--ink);
+}
+.kicker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 14px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+.kicker { color: var(--accent); font-weight: 600; }
+.date-pill {
+  padding: 2px 8px;
+  border: 1px solid var(--rule2);
+  background: var(--card);
+  color: var(--ink3);
+}
+.masthead h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(30px, 4.4vw, 46px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+}
+body[data-lang="zh"] .masthead h1 {
+  font-size: clamp(27px, 3.8vw, 40px);
+  line-height: 1.28;
+}
+.subtitle {
+  margin: 16px 0 0;
+  max-width: 700px;
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--ink2);
+}
+body[data-lang="zh"] .subtitle { font-size: 16.5px; line-height: 1.8; }
+
+.spec-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 24px;
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+}
+.spec-cell {
+  padding: 11px 13px;
+  border-left: 1px solid var(--rule2);
+}
+.spec-cell:first-child { border-left: none; }
+.spec-cell .k {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+.spec-cell .v {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ============ ARTICLE ============ */
+.article {
+  max-width: var(--max-content);
+  margin-top: 34px;
+}
+.article p { margin: 0 0 1.2em; color: var(--ink2); }
+.article ul, .article ol {
+  margin: 0 0 1.3em;
+  padding-left: 1.4em;
+  color: var(--ink2);
+}
+.article li { margin-bottom: 0.45em; }
+.article li > ul, .article li > ol { margin-top: 0.4em; margin-bottom: 0.4em; }
+.article strong { color: var(--ink); font-weight: 700; }
+.article hr {
+  border: none;
+  border-top: 1px solid var(--rule2);
+  margin: 34px 0;
+}
+
+.article section {
+  margin-top: 52px;
+  scroll-margin-top: 26px;
+}
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding-bottom: 9px;
+  border-bottom: 1.5px solid var(--rule2);
+}
+.sec-no {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.sec-head h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(22px, 2.7vw, 28px);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.article h3 {
+  margin: 28px 0 12px;
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.article h4 {
+  margin: 22px 0 8px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+/* Blockquotes as editorial callouts */
+.article blockquote {
+  margin: 24px 0;
+  padding: 15px 18px 15px 20px;
+  border-left: 3px solid var(--accent);
+  border-top: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  background: var(--card);
+}
+.article blockquote p:last-child { margin-bottom: 0; }
+
+/* Tables */
+.table-wrap {
+  margin: 22px 0;
+  overflow-x: auto;
+  border: 1px solid var(--rule2);
+  background: var(--card);
+}
+.article table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.article th {
+  text-align: left;
+  padding: 10px 12px;
+  background: var(--bg2);
+  border-bottom: 1.5px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.article td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink2);
+  vertical-align: top;
+}
+.article tr:last-child td { border-bottom: none; }
+
+/* Code blocks */
+.code-wrap {
+  margin: 22px 0;
+  border: 1px solid var(--rule2);
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--astro-code-background);
+}
+.code-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: #9ca3af;
+}
+.code-lang { text-transform: uppercase; letter-spacing: 0.08em; }
+.code-copy {
+  appearance: none;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #d1d5db;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.code-copy:hover { border-color: var(--accent); color: #ffffff; }
+.code-wrap pre {
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  overflow-x: auto;
+}
+
+/* Plates & images */
+.plate {
+  margin: 30px 0;
+  max-width: 860px;
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.08);
+}
+.plate.wide {
+  width: min(860px, calc(100vw - var(--rail-w) - 80px));
+}
+.plate-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--rule2);
+  background: var(--bg2);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+.plate-meta b { color: var(--accent); }
+.plate-canvas { padding: 16px 16px 10px; }
+.plate svg { display: block; width: 100%; height: auto; }
+.plate-img-wrap {
+  padding: 14px;
+  background: #ffffff;
+}
+.plate-img-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+}
+.caption {
+  margin: 0;
+  padding: 10px 15px 12px;
+  border-top: 1px dashed var(--rule2);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink3);
+  font-style: italic;
+}
+body[data-lang="zh"] .caption { font-style: normal; }
+
+/* KaTeX overflow safety */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 0;
+}
+
+/* Colophon */
+.colophon {
+  margin-top: 68px;
+  padding-top: 20px;
+  border-top: 2px solid var(--ink);
+  max-width: 820px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 24px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink3);
+}
+.colophon a {
+  color: var(--ink2);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule2);
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+@media (max-width: 1060px) {
+  .plate.wide { width: 100%; }
+}
+@media (max-width: 860px) {
+  body { padding-left: 0; }
+  .rail { display: none; }
+  .mobile-bar { display: block; }
+  .page { padding: 24px 18px 72px; }
+  .spec-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spec-cell:nth-child(odd) { border-left: none; }
+  .spec-cell:nth-child(n+3) { border-top: 1px solid var(--rule2); }
+}
+</style>
+</head>
+<body data-lang="en">
+
+<div class="lang-toggle" role="group" aria-label="Language">
+  <button type="button" data-set="en" aria-label="English">EN</button>
+  <button type="button" data-set="zh" aria-label="中文">中文</button>
+</div>
+
+<aside class="rail" aria-label="Outline">
+  <a class="rail-home" href="/sources/">
+    <span lang="en">&larr; The Library</span>
+    <span lang="zh">&larr; 返回文库</span>
+  </a>
+
+  <div class="rail-stamp">
+    <span class="title" lang="en">TritonForge</span>
+    <span class="title" lang="zh">TritonForge</span>
+    <span class="sub">slime + Megatron · NV &amp; AMD</span>
+  </div>
+
+  <p class="rail-label">
+    <span lang="en">Sections</span>
+    <span lang="zh">目录</span>
+  </p>
+  <nav>
+    <a href="#open-source-repository"><span class="no">01</span><span lang="en">Open Source Repository</span><span lang="zh">Github 仓库（全开源）</span></a>
+    <a href="#contributors"><span class="no">02</span><span lang="en">Contributors</span><span lang="zh">参与者</span></a>
+    <a href="#1-tl-dr"><span class="no">03</span><span lang="en">1. TL;DR</span><span lang="zh">1. TL;DR</span></a>
+    <a href="#2-technical-choices"><span class="no">04</span><span lang="en">2. Technical Choices</span><span lang="zh">2. 技术选型 / 追根溯源</span></a>
+    <a href="#3-methodology"><span class="no">05</span><span lang="en">3. Methodology</span><span lang="zh">3. Methodology</span></a>
+    <a href="#4-results"><span class="no">06</span><span lang="en">4. Results</span><span lang="zh">4. 结果</span></a>
+    <a href="#5-conclusion"><span class="no">07</span><span lang="en">5. Conclusion</span><span lang="zh">5. 结论</span></a>
+    <a href="#6-roadmap"><span class="no">08</span><span lang="en">6. Roadmap</span><span lang="zh">6. Roadmap</span></a>
+    <a href="#7-acknowledgements"><span class="no">09</span><span lang="en">7. Acknowledgements</span><span lang="zh">7. 致谢</span></a>
+  </nav>
+
+  <div class="rail-foot">
+    <div>Jin Pan · jinnpan.com</div>
+    <div>2025-09-30</div>
+  </div>
+</aside>
+
+<div class="page">
+  <div class="mobile-bar">
+    <a href="/sources/">
+      <span lang="en">&larr; The Library</span>
+      <span lang="zh">&larr; 返回文库</span>
+    </a>
+  </div>
+
+  <header class="masthead">
+    <div class="kicker-row">
+      <span class="kicker" lang="en">Project · Server-based Multi-turn RL</span>
+      <span class="kicker" lang="zh">项目总结 · Server-based 多轮 RL</span>
+      <span class="date-pill">2025-09-30</span>
+    </div>
+    <h1 lang="en">TritonForge: Server-based Multi-turn RL for Triton Kernel Generation</h1>
+    <h1 lang="zh">TritonForge：面向多轮 Agent 任务的 Server-based RL 训练与评测闭环</h1>
+    <p class="subtitle" lang="en">End-to-end server-based RL training and evaluation system for Triton kernel generation across NVIDIA and AMD, built on slime + Megatron</p>
+    <p class="subtitle" lang="zh">基于 slime + Megatron 的端到端 Server-based RL 框架，聚焦 Triton 内核生成，支持 NVIDIA 与 AMD 双生态</p>
+    <div class="spec-strip">
+      <div class="spec-cell"><span class="k" lang="en">Architecture</span><span class="k" lang="zh">架构</span><span class="v">Server-based RL</span></div>
+      <div class="spec-cell"><span class="k" lang="en">Stack</span><span class="k" lang="zh">底座</span><span class="v">slime + Megatron</span></div>
+      <div class="spec-cell"><span class="k" lang="en">Task</span><span class="k" lang="zh">任务</span><span class="v">Triton Kernel Gen</span></div>
+      <div class="spec-cell"><span class="k" lang="en">Hardware</span><span class="k" lang="zh">双生态</span><span class="v">NVIDIA &amp; AMD</span></div>
+    </div>
+  </header>
+
+  <main class="article">
+    <section id="open-source-repository">
+      <div class="sec-head">
+        <span class="sec-no">01</span>
+        <h2 lang="en">Open Source Repository</h2>
+        <h2 lang="zh">Github 仓库（全开源）</h2>
+      </div>
+      <div class="sec-body" lang="en"><p><a href="https://github.com/RLsys-Foundation/TritonForge">https://github.com/RLsys-Foundation/TritonForge</a></p></div>
+      <div class="sec-body" lang="zh"><p>GitHub: <a href="https://github.com/RLsys-Foundation/TritonForge">https://github.com/RLsys-Foundation/TritonForge</a></p></div>
+    </section>    <section id="contributors">
+      <div class="sec-head">
+        <span class="sec-no">02</span>
+        <h2 lang="en">Contributors</h2>
+        <h2 lang="zh">参与者</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>Jin Pan, Xiang Long, Chengxing Xie, Kexun Zhang, Haoran Wang, Junrong Lin, Yuzhen Zhou, Jiajun Li, Yang Wang, Xiaodong Yu, Gowtham Ramesh, Yusheng Su, Zicheng Liu, Emad Barsoum</p></div>
+      <div class="sec-body" lang="zh"><p>Jin Pan, Xiang Long, Chengxing Xie, Kexun Zhang, Haoran Wang, Junrong Lin, Yuzhen Zhou, Jiajun Li, Yang Wang, Xiaodong Yu, Gowtham Ramesh, Yusheng Su, Zicheng Liu, Emad Barsoum</p></div>
+    </section>    <section id="1-tl-dr">
+      <div class="sec-head">
+        <span class="sec-no">03</span>
+        <h2 lang="en">1. TL;DR</h2>
+        <h2 lang="zh">1. TL;DR</h2>
+      </div>
+      <div class="sec-body" lang="en"><p><strong>TritonForge</strong> is a <strong>Server-based RL training and evaluation closed-loop system</strong> designed for <em>multi-turn Agent tasks</em>, built on the <strong>slime (SGLang-native) + Megatron</strong> foundation. It focuses on <strong>Triton kernel generation</strong> with stable and scalable practices across both <strong>NVIDIA and AMD</strong> ecosystems. The design goal is to transform “the instability of multi-turn RL in real-world environments” into <strong>implementable, scalable, and maintainable</strong> system capabilities.</p><p>Regarding methodology and task design, we draw inspiration from <strong>Kevin (multi-turn RL for generating CUDA kernels)</strong> and <strong>KernelBench (kernel correctness and performance evaluation benchmark)</strong> — representing the multi-turn RL training paradigm and engineering evaluation standards, respectively.</p><ul>
+<li><strong>Architecture Philosophy</strong>: The Server-based design decouples <em>training/routing/evaluation</em>; SGLang Router natively supports multiple inference services and high concurrency; Buffer operates in “group” units performing <strong>multi-sample sampling (e.g., n=8) -&gt; filtering -&gt; normalization -&gt; padding</strong>, unifying the <strong>raw_reward</strong> standard.</li>
+<li><strong>Methodology Overview</strong>:
+<ol>
+<li><strong>SFT cold start</strong> (KernelBook-style data; extreme-length sample filtering to avoid OOM);</li>
+<li><strong>RL (primarily GRPO, with GSPO/TIS integrated for future horizontal comparison)</strong>;</li>
+<li><strong>Eval Server</strong> based on KernelBench backend with engineering enhancements (subprocess isolation, timeout/fault classification, CUDA/Triton dual backends).</li>
+</ol>
+</li>
+<li><strong>Early Results (on <a href="https://huggingface.co/JinnP/Qwen3-8B-Kernelbook-SFT-filtered">Qwen3-8B-fine-tuned</a>)</strong>:
+<ul>
+<li><strong>Single-turn @ AMD</strong>: <strong>0.116 -&gt; 0.175</strong>, <strong>+5.94 percentage points (approx. +51.4%)</strong></li>
+<li><strong>Multi-turn @ NV</strong>: <strong>0.24 -&gt; 0.36</strong>, <strong>+12.00 percentage points (+50.0%)</strong></li>
+<li><strong>Single-turn @ NV</strong>: <strong>0.102 -&gt; 0.223</strong>, <strong>+12.10 percentage points (approx. +118.6%)</strong></li>
+<li><strong>Multi-turn @ AMD</strong>: <em>Issue identified, currently being fixed</em></li>
+</ul>
+</li>
+<li><strong>Open Source and Scalability</strong>: We have open-sourced the <strong>end-to-end Server-based framework</strong> and <strong>slime_plugins</strong> (single/multi-turn kernel generators, Buffer five-component hooks), using the <strong>slime + SGLang</strong> paradigm to facilitate future plans for integrating <strong>more algorithms (GRPO/GSPO/TIS/…)</strong>, <strong>MoE models</strong>, and complete <strong>Agentic tool-calling</strong> workflows.</li>
+<li><strong>Recommended Reading (Inspiration Sources)</strong>:
+<ul>
+<li><a href="https://arxiv.org/abs/2507.11948">Kevin: Multi-Turn RL for Generating CUDA Kernels</a> (training framework built on closed-source <strong>OpenRLHF + vLLM + DeepSpeed ZeRO-3</strong>, adapting multi-turn RL to real environments and long trajectories)</li>
+<li><a href="https://arxiv.org/abs/2502.10517">KernelBench: Can LLMs Write Efficient GPU Kernels?</a> (250 PyTorch-CUDA scenarios, evaluation framework and metrics design balancing correctness and performance)</li>
+<li><a href="https://huggingface.co/facebook/KernelLLM">KernelBook / KernelLLM</a>: PyTorch &lt;-&gt; Triton paired sample dataset; includes <a href="https://huggingface.co/facebook/KernelLLM">KernelLLM (Llama-3.1-8B-Instruct)</a>; inspired us to adopt the <strong>SFT cold start -&gt; RL</strong> approach — <a href="https://huggingface.co/datasets/GPUMODE/KernelBook">Dataset</a></li>
+</ul>
+</li>
+</ul><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="TritonForge Overview" src="/blog/tritonforge/overview.png"/></div><figcaption class="caption">TritonForge Overview</figcaption></figure></div>
+      <div class="sec-body" lang="zh"><p><strong>TritonForge</strong> 是一个面向 <em>多轮 Agent 任务</em> 的 <strong>Server-based RL 训练与评测闭环</strong>， 以 <strong>slime（SGLang-native）+ Megatron</strong> 为底座， 聚焦 <strong>Triton 内核生成</strong> 在 <strong>NVIDIA 与 AMD</strong> 双生态的稳定、可扩展实践。 设计目标是把”多轮 RL 在真实环境中的不稳定性”变成<strong>可落地、可放大、可维护</strong>的系统能力。</p><p>在方法与任务设置上， 我们受到 <strong>Kevin（多轮 RL 生成 CUDA 内核）</strong> 与 <strong>KernelBench（内核正确性与性能评测基准）</strong> 的启发； 二者分别体现了多轮 RL 训练范式与工程化评测口径。</p><ul>
+<li><strong>架构主张</strong>： Server-based 将 <em>训练 / 路由 / 评测</em> 解耦； SGLang Router 原生支持多推理服务与高并发； Buffer 以”组”为单位做 <strong>多样本采样（如 n=8）-&gt; 过滤 -&gt; 归一化 -&gt; 填充</strong>， 统一 <strong>raw_reward</strong> 口径。</li>
+<li><strong>方法速览</strong>：
+<ol>
+<li><strong>SFT 冷启动</strong>（KernelBook 风格化数据； 极端长样本过滤避免 OOM）；</li>
+<li><strong>RL（GRPO 为主， GSPO / TIS 已打通， 便于后续横评）</strong>；</li>
+<li><strong>Eval Server</strong> 基于 KernelBench 后端做工程增强（子进程隔离、超时 / 故障分类、CUDA / Triton 双后端）。</li>
+</ol>
+</li>
+<li><strong>早期结果（on <a href="https://huggingface.co/JinnP/Qwen3-8B-Kernelbook-SFT-filtered">Qwen3-8B-fine-tuned</a>）</strong>：
+<ul>
+<li><strong>Single-turn @ AMD</strong>： <strong>0.116 -&gt; 0.175</strong>， <strong>+5.94 个百分点（约+51.4%）</strong></li>
+<li><strong>Multi-turn @ NV</strong>： <strong>0.24 -&gt; 0.36</strong>， <strong>+12.00 个百分点（+50.0%）</strong></li>
+<li><strong>Single-turn @ NV</strong>： <strong>0.102 -&gt; 0.223</strong>， <strong>+12.10 个百分点（约+118.6%）</strong></li>
+<li><strong>Multi-turn @ AMD</strong>： <em>已定位到问题， 正在修复中</em></li>
+</ul>
+</li>
+<li><strong>开源与可扩展性</strong>： 我们开源了<strong>端到端 Server-based 框架</strong>与 <strong>slime_plugins</strong>（单 / 多轮 kernel generator、Buffer 五件套钩子）， 采用 <strong>slime + SGLang</strong> 的范式， 便于未来计划接入 <strong>更多算法（GRPO / GSPO / TIS / …）</strong>、<strong>MoE 模型</strong>， 以及完整的 <strong>Agentic tool-calling</strong> 工作流。</li>
+<li><strong>推荐阅读（灵感来源）</strong>：
+<ul>
+<li><a href="https://arxiv.org/abs/2507.11948"><em>Kevin: Multi-Turn RL for Generating CUDA Kernels</em></a>（训练框架建立在未开源的 <strong>OpenRLHF + vLLM + DeepSpeed ZeRO-3</strong> 之上， 多轮 RL 适配真实环境与长轨迹）</li>
+<li><a href="https://arxiv.org/abs/2502.10517"><em>KernelBench: Can LLMs Write Efficient GPU Kernels?</em></a>（250 个 PyTorch-CUDA 场景、兼顾正确性与性能的评测框架与指标设计）</li>
+<li><a href="https://huggingface.co/facebook/KernelLLM"><em>KernelBook / KernelLLM</em></a>： PyTorch&lt;-&gt;Triton 成对样本数据集； 配套 <a href="https://huggingface.co/facebook/KernelLLM">KernelLLM（Llama-3.1-8B-Instruct）</a>； 激发我们采用 <strong>SFT 冷启动 -&gt; RL</strong> 的路线 — <a href="https://huggingface.co/datasets/GPUMODE/KernelBook">Dataset</a></li>
+</ul>
+</li>
+</ul><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="TritonForge Overview" src="/blog/tritonforge/overview.png"/></div><figcaption class="caption">TritonForge Overview</figcaption></figure></div>
+    </section>    <section id="2-technical-choices">
+      <div class="sec-head">
+        <span class="sec-no">04</span>
+        <h2 lang="en">2. Technical Choices</h2>
+        <h2 lang="zh">2. 技术选型 / 追根溯源</h2>
+      </div>
+      <div class="sec-body" lang="en"><h3 id="21-why-slime-from-verl-to-slime">2.1 Why Slime? (From verl to slime)</h3><h4 id="where-we-started">Where we started</h4><p>We initially planned to build the full multi-turn RL pipeline on <strong>veRL</strong>:</p><ul>
+<li>veRL had already merged <strong>SGLang asynchronous multi-turn rollout support</strong> (<a href="https://github.com/volcengine/verl/pull/1037">PR #1037</a>), which aligns closely with our goal of training multi-turn agents.</li>
+<li>In parallel, we submitted an <strong>SGLang PR (<a href="https://github.com/sgl-project/sglang/pull/4848">#4848</a>)</strong> to explore native <strong>server-based rollouts</strong> within veRL.</li>
+<li>Our early design docs were modeled on a <strong>fully server-based framework</strong> (IPC, async parallelism, decoupling from the agent environment, etc.). <a href="https://docs.google.com/document/d/1F1L4WbRwOBq48K4KWF4OVvKtmw4FWkwG43pm2D7gvus/edit?tab=t.0#heading=h.f2n96yu00w43">Design Doc</a></li>
+<li>We also discussed a comprehensive <strong>veRL x SGLang roadmap</strong> with community collaborators. <a href="https://github.com/zhaochenyang20/Awesome-ML-SYS-Tutorial/issues/74">Discussion</a></li>
+</ul><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="General Architecture of Initial MARL Framework" src="/blog/tritonforge/initial-marl-architecture.png"/></div><figcaption class="caption">General Architecture of Initial MARL Framework</figcaption></figure><h4 id="real-world-constraints-and-engineering-trade-offs">Real-world constraints and engineering trade-offs</h4><ul>
+<li>In May, the community released solutions packaged on a <strong>fixed veRL version</strong> (e.g., <strong>SkyRL</strong>). These work well in certain environments, but our internal evaluation required additional integrations such as <strong>AWS Cloud / OpenHands</strong>. The overall go-live threshold was higher, which wasn’t ideal for quickly “wiring end-to-end” a server-based multi-turn training loop in the short term. Code &amp; docs: <a href="https://github.com/NovaSky-AI/SkyRL">SkyRL</a></li>
+</ul><p><strong>Why we pivoted to slime:</strong></p><ul>
+<li><strong>SGLang-native, server-based, clean by design</strong>: Slime naturally decouples training from inference/routing with a lightweight interface, letting us spin up and orchestrate <strong>Rollout Buffer / Eval Server</strong> as independent services.</li>
+<li><strong>Execution velocity</strong>: Without sacrificing extensibility, Slime let us stand up the closed loop of <strong>“multi-turn agent in a real environment -&gt; evaluation -&gt; training”</strong> more quickly and open-source it step by step.</li>
+<li><strong>Long-term evolution</strong>: Slime’s plugin design (generator + the buffer’s five hook points) meshes well with <strong>SGLang Router</strong>’s multi-backend routing — fitting our roadmap for <strong>MoE, more RL algorithms, and agentic tool-calling</strong>.</li>
+</ul><blockquote>
+<p><strong>Summary:</strong> This wasn’t “abandon A for B.” To <strong>rapidly stand up a maintainable, server-based multi-turn RL loop</strong>, we chose the more pragmatic engineering path — <strong>slime</strong> — while continuing to keep good interfaces and interop with the <strong>veRL</strong> community.</p>
+</blockquote><h3 id="22-why-server-based">2.2 Why Server-based</h3><p><strong>Core need</strong>: Multi-turn agent training faces <strong>long trajectories</strong>, <strong>heavy tool dependencies</strong>, and <strong>real-world uncertainty</strong>. A server-based architecture <strong>fully decouples model inference/training control from the environment/evaluation</strong>, offering the best balance of stability and scalability right now.</p><ul>
+<li><strong>Decoupling &amp; portability</strong>: The agent environment can run on <strong>another machine / in another language</strong>; the model side can upgrade freely (different frameworks, GPUs, parallelism strategies) without affecting environment logic.</li>
+<li><strong>Native async &amp; elasticity</strong>: Requests/responses are managed over the network, making <strong>concurrency scaling</strong> and <strong>elastic scheduling</strong> straightforward; training bubbles are reduced and GPU utilization improves.</li>
+<li><strong>Routing &amp; governance</strong>: <strong>SGLang Router (Rust)</strong> manages many high-concurrency inference services and supports governance features like circuit breaking and rate limiting.</li>
+<li><strong>Isolation &amp; fault tolerance</strong>: On the evaluation side (e.g., our KernelBench-based Eval Server), we use <strong>subprocess isolation</strong>, <strong>timeout/fault categorization</strong>, and <strong>resource constraints</strong> to keep environmental instability out of the training hot path.</li>
+<li><strong>Observability &amp; maintainability</strong>: Training / routing / evaluation each expose their own metrics and feed a unified dashboard, which helps with issue localization and reproducible regression.</li>
+</ul><blockquote>
+<p><strong>Summary</strong>: Server-based means <strong>clear system boundaries</strong> connected by <strong>standardized interfaces</strong>, enabling horizontal scale-out (more services/devices) and vertical evolution (richer reward and evaluation pipelines).</p>
+</blockquote><h3 id="23-why-triton">2.3 Why Triton</h3><p>Our focus on <strong>Triton kernel generation</strong> isn’t about excluding CUDA. We choose <strong>Triton as the present main arena</strong> based on these engineering considerations:</p><ul>
+<li><strong>LLM-friendly abstraction level</strong>: Triton is a higher-level GPU programming DSL — concise semantics and strong templating — well-suited to LLM code generation and iteration.</li>
+<li><strong>Cross-vendor availability</strong>: Triton runs on <strong>NVIDIA / AMD</strong>, making it easier to reproduce experiments and run fair comparisons across ecosystems; we also keep a <strong>CUDA / Triton dual-backend</strong> evaluation path.</li>
+<li><strong>Evaluation ecosystem alignment</strong>: Benchmarks like <strong>KernelBench</strong> balance <strong>correctness and performance</strong>, covering common <strong>PyTorch &lt;-&gt; custom-kernel</strong> scenarios — ideal for a solid train-evaluate closed loop.</li>
+<li><strong>Long-term evolution</strong>: Using Triton as a baseline doesn’t block later expansion to other DSLs or domain-specific kernels; it actually helps compare costs/benefits across abstraction levels under a consistent evaluation protocol.</li>
+</ul><blockquote>
+<p><strong>Summary:</strong> Choosing <em>Triton</em> is an <strong>engineering-first stabilization strategy</strong> — iterate the model on a portable, evaluable abstraction layer, while keeping CUDA and other backends available to ensure cross-stack alignment and verification.</p>
+</blockquote></div>
+      <div class="sec-body" lang="zh"><h3 id="21-why-slimefrom-verl---slime">2.1 Why Slime?（From verl -&gt; slime）</h3><h4 id="最开始的起点">最开始的起点</h4><p>我们最初计划基于 <strong>veRL</strong> 完成整套多轮 RL 流水线：</p><ul>
+<li>veRL 已经合入了 <strong>SGLang 异步多轮 rollout 支持</strong>（<a href="https://github.com/volcengine/verl/pull/1037">PR #1037</a>）， 与我们要做的多轮 Agent 训练方向高度一致。</li>
+<li>同时我们提交了 <strong>SGLang PR（<a href="https://github.com/sgl-project/sglang/pull/4848">#4848</a>）</strong>， 探索在 veRL 中对 <strong>Server-based rollout</strong> 的原生支持。</li>
+<li>早期设计文档也以 <strong>“完全 Server-based 的框架”</strong> 为蓝本（进程间通信、异步并行、与 Agent 环境解耦等）。 <a href="https://docs.google.com/document/d/1F1L4WbRwOBq48K4KWF4OVvKtmw4FWkwG43pm2D7gvus/edit?tab=t.0#heading=h.f2n96yu00w43">设计文档</a></li>
+<li>与社区同伴也讨论过非常全面的 <strong>veRL x SGLang 的 Roadmap</strong>。 <a href="https://github.com/zhaochenyang20/Awesome-ML-SYS-Tutorial/issues/74">讨论</a></li>
+</ul><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="General Architecture of Initial MARL Framework" src="/blog/tritonforge/initial-marl-architecture.png"/></div><figcaption class="caption">General Architecture of Initial MARL Framework</figcaption></figure><h4 id="现实约束与工程取舍">现实约束与工程取舍</h4><ul>
+<li>今年五月， 社区里出现了基于 <strong>固定 veRL 版本</strong> 打包出的方案（例如 <strong>SkyRL</strong>）， 这条路线在特定环境下跑通度很高， 但我们内部评估时还需要额外对接 <strong>AWS Cloud / OpenHands</strong> 等依赖， 整体上线门槛偏高， 短期不利于我们快速把 Server-based 多轮训练链路”全栈贯通”。 代码与说明： <a href="https://github.com/NovaSky-AI/SkyRL">SkyRL</a></li>
+</ul><p><strong>转向 Slime 的理由</strong></p><ul>
+<li><strong>SGLang-native、Server-based 生而干净</strong>： Slime 把训练与推理-路由天然解耦， 接口轻量， 方便我们把 <strong>Rollout Buffer / Eval Server</strong> 作为独立服务拉起并编排。</li>
+<li><strong>落地效率</strong>： 在不牺牲可扩展性的前提下， Slime 让我们更快把 <strong>“多轮 Agent 真实环境—评测—训练”</strong> 闭环搭好， 并逐步开源化。</li>
+<li><strong>长期演进空间</strong>： Slime 的插件化设计（generator、buffer 五件套钩子）与 <strong>SGLang Router</strong> 的多后端路由很好契合我们后续要支持的 <strong>MoE、更多 RL 算法、Agentic tool-calling</strong>。</li>
+</ul><blockquote>
+<p><strong>小结：</strong> 我们不是”由 A 转投 B”， 而是在 <strong>“快速跑通可维护的 Server-based 多轮 RL 闭环”</strong> 这一目标下， 选择了更贴合当下工程落地路径的 slime； 同时仍保持与 <strong>veRL</strong> 社区的良好接口与互通关注。</p>
+</blockquote><h3 id="22-why-server-based">2.2 Why Server-based</h3><p><strong>核心诉求</strong>： 多轮 Agent 训练要同时面对”长轨迹、强工具依赖、真实环境不确定性”。 Server-based 架构把<strong>模型推理 / 训练控制</strong>与<strong>环境 / 评测</strong>彻底解耦， 是目前最能兼顾稳定性与可扩展性的形态。</p><ul>
+<li><strong>解耦与可移植</strong>： Agent 环境可以在<strong>另一台机器 / 另一种语言</strong>运行； 模型侧可自由升级（不同框架、不同显卡、不同并行策略）而不影响环境逻辑。</li>
+<li><strong>天然异步与弹性</strong>： 请求-响应通过网络协议管理， 易于<strong>并发扩缩</strong>与<strong>弹性调度</strong>， 训练端减少”气泡”， 提高 GPU 利用率。</li>
+<li><strong>路由与治理</strong>： 依托 <strong>SGLang Router（Rust 实现）</strong> 管理高并发多推理服务， 支持熔断与限流等治理手段。</li>
+<li><strong>隔离与容错</strong>： 评测端（如我们的 KernelBench-based Eval Server）可<strong>子进程隔离</strong>、<strong>超时 / 故障分类</strong>、<strong>资源约束</strong>， 把环境不稳定性挡在训练主流程之外。</li>
+<li><strong>可观测与可维护</strong>： 训练 / 路由 / 评测三平面各自暴露指标， 统一回流仪表盘， 问题定位与回归复现实用。</li>
+</ul><blockquote>
+<p><strong>小结：</strong> Server-based 让我们把”<strong>系统边界</strong>划清楚， 用<strong>标准化接口</strong>连接， 既方便横向扩展（更多服务 / 更多设备）， 也方便纵向演进（更复杂的奖励与评测管线）。</p>
+</blockquote><h3 id="23-why-triton">2.3 Why Triton</h3><p>我们专注 <strong>Triton 内核生成</strong>， 并不是排他性地替代 CUDA， 而是基于以下工程考量把 <strong>Triton 作为当前阶段的主战场</strong>：</p><ul>
+<li><strong>对 LLM 友好的抽象层级</strong>： Triton 属于更高层的 GPU 编程 DSL， 语义紧凑、模板性强， 更贴合 LLM 的代码生成与修改循环。</li>
+<li><strong>跨厂可用</strong>： Triton 在 <strong>NVIDIA / AMD</strong> 上均可用， 便于我们在双生态上复现实验与做公平评测； 同时我们也保留 <strong>CUDA / Triton 双后端</strong> 的评测通道。</li>
+<li><strong>评测生态协同</strong>： 像 <strong>KernelBench</strong> 这类基准兼顾<strong>正确性与性能</strong>， 覆盖 <strong>PyTorch &lt;-&gt; 自定义内核</strong> 的常见场景， 有利于把”训练-评测”闭环做扎实。</li>
+<li><strong>长线演进</strong>： 以 Triton 为基线并不妨碍后续扩展到其他 DSL 或专业领域内核； 反而能帮助我们在相同评测口径下对比不同抽象层的收益与成本。</li>
+</ul><blockquote>
+<p><strong>小结：</strong> 选择 Triton 是先把工程面打稳的策略—让模型在可移植、可评测的抽象层上持续迭代； 同时保留 CUDA 等后端通路， 保证结果在不同栈上的可对齐与可验证。</p>
+</blockquote></div>
+    </section>    <section id="3-methodology">
+      <div class="sec-head">
+        <span class="sec-no">05</span>
+        <h2 lang="en">3. Methodology</h2>
+        <h2 lang="zh">3. Methodology</h2>
+      </div>
+      <div class="sec-body" lang="en"><h3 id="31-sft-data-pipeline--train">3.1 SFT Data Pipeline &amp; Train</h3><p><strong>Goal:</strong> Use a small amount of SFT for a <strong>cold start</strong> so the model masters the KernelBench-style dialogue format (unified chat template). The main performance gains are then handed off to RL. SFT data pipeline repo: <a href="https://github.com/jhinpan/kernel_book">kernel_book</a>.</p><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="SFT Data Generation Pipeline" src="/blog/tritonforge/sft-pipeline.png"/></div><figcaption class="caption">SFT Data Generation Pipeline</figcaption></figure><h4 id="data-preprocessing">Data preprocessing</h4><ul>
+<li><strong>Sources</strong>
+<ul>
+<li><strong>KernelBook</strong>: paired PyTorch &lt;-&gt; Triton samples with alignment for compilation and evaluation.</li>
+<li>Two additional <strong>1k</strong> sets: <strong>multi-turn synthetic</strong> and <strong>thinking-tag</strong> (to strengthen reasoning structure on harder examples, generated by <strong>Claude-4.1-sonnet</strong>).</li>
+</ul>
+</li>
+<li><strong>Automatic pre-evaluation filters</strong> (run before importing for training)
+<ol>
+<li><strong>Compile check</strong> (ensure the Triton side compiles).</li>
+<li><strong>Unit-test check</strong> (fixed random seeds, N-run consistency).</li>
+<li><strong>Performance alignment</strong> (relative speed vs. the PyTorch baseline). These criteria mirror KernelBench’s evaluation philosophy, simplifying later unification with RL/Eval.</li>
+</ol>
+</li>
+<li><strong>Length &amp; quality filtering</strong>: Aggressively remove <strong>extremely long samples</strong> (in practice, strong filtering for samples <strong>&gt;8k/10k tokens</strong>) to avoid SFT-time OOM and the model learning degenerate “overlong output” behavior.</li>
+</ul><h4 id="training-recipe-cold-start">Training recipe (cold start)</h4><ul>
+<li><strong>Base model</strong>: <strong>Qwen3-8B</strong> (a reasoning-oriented base that better supports multi-turn RL).</li>
+<li><strong>Epochs</strong>: <strong>1-2</strong> (objective: learn templates &amp; interfaces, not full convergence).</li>
+<li><strong>Script</strong>: <a href="https://github.com/RLsys-Foundation/TritonForge/blob/main/SLIME/scripts/run-qwen3-8B-kernelbook-sft.sh">run-qwen3-8B-kernelbook-sft.sh</a></li>
+</ul><h4 id="monitoring--acceptance">Monitoring &amp; acceptance</h4><ul>
+<li><strong>During training</strong>: loss, <strong>effective-token ratio</strong>, and <strong>max-sample truncation rate</strong>.</li>
+<li><strong>Post-training quick regression</strong>: run <strong>compile / unit / perf</strong> on a fixed small set to ensure it “speaks the right thing.”</li>
+</ul><blockquote>
+<p><strong>Reference thread</strong>: We extended KernelBench’s <strong>Eval backend</strong> to support <strong>multi-turn</strong> for <strong>PyTorch -&gt; Triton</strong> tasks in KernelBook.</p>
+</blockquote><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="SFT OOM Issue with extreme long rollout length" src="/blog/tritonforge/sft-oom.png"/></div><figcaption class="caption">SFT OOM Issue with extreme long rollout length</figcaption></figure><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="SFT Train loss using slime" src="/blog/tritonforge/sft-train-loss.png"/></div><figcaption class="caption">SFT Train loss using slime</figcaption></figure><h3 id="32-server-based-rollout--buffer--kbench-eval">3.2 Server-based Rollout + Buffer + KBench Eval</h3><p><strong>Design objective</strong>: <strong>Completely decouple</strong> the <em>environment (Agent / evaluation)</em> from <em>training / inference</em>; natively support async concurrency, fault tolerance, and horizontal scaling; and <strong>feed back unified rewards</strong> to the trainer.</p><h4 id="321-components-overview">3.2.1 Components overview</h4><ul>
+<li><strong>SGLang Router (Rust).</strong> Manages multiple inference instances (NV / AMD) and exposes <strong>OpenAI-style HTTP</strong> endpoints.</li>
+<li><strong>Rollout Buffer (independent service).</strong> Aggregates per-<strong>group</strong> multi-sample rollouts (e.g., <strong>n=8</strong>), then runs <strong>statistics -&gt; validity check -&gt; per-item filtering -&gt; reward normalization -&gt; padding</strong>; emits stable, batched formats to the trainer.</li>
+<li><strong>Generator (per task).</strong> <code>*_generator.py</code> (one class for single-turn, one for multi-turn); drives environment interaction and assembles evaluation requests.</li>
+<li><strong>KBench Eval Server (robust).</strong> Subprocess isolation, <strong>600s</strong> timeout, <strong>fault classification</strong> (<code>memory_fault</code> / <code>segfault</code> / <code>illegal_access</code> / <code>shared_mem_exceeded</code> / <code>timeout</code> / <code>syntax_error</code>), supports <strong>CUDA / Triton</strong> dual backends; returns structured <strong>raw_reward</strong> and detailed <strong>rollout_log</strong>.</li>
+<li><strong>Trainer (GRPO, etc.).</strong> Consumes standard batches from the Buffer, computes advantages, and updates parameters.</li>
+</ul><h4 id="322-architecture-map">3.2.2 Architecture Map</h4><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="Slime_Plugins System Architecture" src="/blog/tritonforge/slime-plugins-architecture.png"/></div><figcaption class="caption">Slime_Plugins System Architecture</figcaption></figure><h4 id="323-buffer-5-hooks-customizable">3.2.3 Buffer 5 hooks (Customizable)</h4><ol>
+<li><code>get_group_data_meta_info()</code> — progress stats and reward distribution.</li>
+<li><code>is_valid_group()</code> — whether a group is “complete &amp; valid.”</li>
+<li><code>filter_item()</code> — per-item filtering (e.g., compile failure, format violation).</li>
+<li><code>normalize_group_data()</code> — normalize/scale rewards <strong>only for valid items</strong>; keep original values in <strong>raw_reward</strong>.</li>
+<li><code>pad_group_data()</code> — pad to a fixed group_size to keep batches well-shaped.</li>
+</ol><p><strong>Recommended key settings</strong></p><ul>
+<li><code>group_size</code> = <code>n_samples_per_prompt</code> (commonly 8)</li>
+<li><code>min_valid_group_size_ratio</code> = 1.0 (strict at group granularity)</li>
+<li><code>min_valid_item_size_ratio</code> &gt;= 0.7 (minimum valid ratio inside a group)</li>
+<li>Timeouts: <code>group_timeout_seconds</code> = 300, <code>min_timeout_group_size_ratio</code> = 0.7</li>
+<li>Capacity: <code>max_buffer_size</code> = 1e9</li>
+</ul><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="One random single-turn sample; all rollout data stored locally" src="/blog/tritonforge/buffer-sample.png"/></div><figcaption class="caption">One random single-turn sample; all rollout data stored locally</figcaption></figure><h4 id="324-kbench-eval-server">3.2.4 KBench Eval Server</h4><ul>
+<li><strong>POST</strong> <code>/eval</code> -&gt; <code>KernelExecResult{ compile_ok, pass_rate, perf_stats, raw_reward, fault_type? }</code>
+<ul>
+<li>Inputs: <code>original_model_src</code>, <code>custom_model_src</code>, <code>backend("cuda"/"triton")</code>, <code>seed_num</code>, <code>num_correct_trials</code>, <code>num_perf_trials</code>, <code>measure_performance</code>, <code>preferred_device</code></li>
+<li>Mechanics: source via Base64, 600s timeout, subprocess isolation, signal capture (SIGSEGV / SIGABRT).</li>
+</ul>
+</li>
+<li><strong>GET</strong> <code>/health</code> <strong>GET</strong> <code>/gpu_status</code> -&gt; GPU availability &amp; fault counters</li>
+<li><strong>POST</strong> <code>/reset_gpu/{id}</code> <strong>POST</strong> <code>/reset_devices</code> <strong>POST</strong> <code>/cleanup</code> -&gt; recovery &amp; cleanup.</li>
+</ul><blockquote>
+<p>Evaluation criteria and sample sets track <strong>KernelBench</strong> to keep <strong>train-eval</strong> closure consistent and comparable.</p>
+</blockquote><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="Eval Server" src="/blog/tritonforge/eval-server.png"/></div><figcaption class="caption">Eval Server</figcaption></figure><h3 id="33-rl-training-grpo-first">3.3 RL Training (GRPO-first)</h3><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="current slime RL Training Framework" src="/blog/tritonforge/rl-training-framework.png"/></div><figcaption class="caption">current slime RL Training Framework</figcaption></figure><p><strong>Strategy:</strong> First get <strong>GRPO</strong> fully working end-to-end with monitoring; <strong>GSPO / TIS</strong> interfaces are already wired for systematic A/B comparisons next.</p><h4 id="minimal-training-loop">Minimal training loop</h4><ol>
+<li><strong>Data source</strong>: standardized batches from the <strong>Buffer</strong> (group-normalized/padded; <strong>raw_reward</strong> retained).</li>
+<li><strong>Loss &amp; constraints</strong>:
+<ul>
+<li>Advantage estimation based on <strong><code>raw_reward</code></strong> (closer to real task returns).</li>
+<li>Standard <strong>KL</strong> regularization (target/penalty, either implementation).</li>
+<li>Gradient clipping &amp; stabilizers (NaN guard, masking inactive items).</li>
+</ul>
+</li>
+<li><strong>Scheduling</strong>: decoupled from the Router’s pool/routing; trainer simply <strong>pulls batches</strong>.</li>
+<li><strong>Monitoring</strong>: raw_reward histogram, <strong>compile_pass@k</strong>, <strong>correctness_pass@k</strong>, distribution of <strong>log(speedup)</strong>, KL / step size.</li>
+</ol><h4 id="single-turn-vs-multi-turn">Single-turn vs. Multi-turn</h4><ul>
+<li><strong>Single-turn</strong>: one generation + one evaluation; <strong>faster convergence</strong>, <strong>higher throughput</strong>.</li>
+<li><strong>Multi-turn</strong>: self-correction / retries across turns, <strong>longer trajectories</strong>; reasoning bases are more stable; strictly cap lengths and cache intermediate states.</li>
+</ul><p><strong>Hyperparameters (reference only)</strong></p><ul>
+<li>Sampling: <code>n_samples_per_prompt</code> = 8, <code>max_new_tokens</code> = 8k (task-dependent)</li>
+<li>Training: <code>global_batch_size</code> in {32, 64}, LR/weight decay follow standard schedules.</li>
+<li>Scripts: <a href="https://github.com/RLsys-Foundation/TritonForge/blob/main/SLIME/scripts/run_agent_kbench_qwen3_8B_sft_amd_singleturn.sh">run_agent_kbench_qwen3_8B_sft_amd_singleturn.sh</a></li>
+</ul></div>
+      <div class="sec-body" lang="zh"><h3 id="31-sft-data-pipeline--train">3.1 SFT Data Pipeline &amp; Train</h3><p><strong>目标</strong>： 用少量 SFT 做”冷启动”， 让模型学会 <strong>KernelBench</strong> 风格的对话范式与格式（Chat Template 统一）， 然后把主要增益交给 RL。 SFT Data Pipeline Repo: <a href="https://github.com/jhinpan/kernel_book">kernel_book</a>。</p><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="SFT Data Generation Pipeline" src="/blog/tritonforge/sft-pipeline.png"/></div><figcaption class="caption">SFT Data Generation Pipeline</figcaption></figure><h4 id="数据与预处理">数据与预处理</h4><ul>
+<li><strong>语料来源</strong>：
+<ul>
+<li><strong>KernelBook</strong>（PyTorch&lt;-&gt;Triton 成对样本， 含可编译与可测评的对齐数据）</li>
+<li>分别 1k 的 multi-turn <strong>合成</strong>与 <strong>thinking-tag</strong>（用于强化复杂样例的推理结构， 由 Claude-4.1-sonnet 生成）</li>
+</ul>
+</li>
+<li><strong>自动评测过滤</strong>（在导入训练前执行）：
+<ol>
+<li><strong>编译检查</strong>（确保 Triton 侧可编译）</li>
+<li><strong>单测检查</strong>（随机种子、N 次一致性）</li>
+<li><strong>性能对齐</strong>（与 PyTorch baseline 的相对速度）。 上述口径与 <strong>KernelBench</strong> 的评测思想一致， 便于后续和 RL / Eval 统一</li>
+</ol>
+</li>
+<li><strong>长度与质量过滤</strong>： 清理极端长样本（实践中对 &gt;8k/10k token 的样本做强过滤）， 避免训练期 OOM 与无效长输出模式学习。 因为我们也发现如果有这种超长 case 不仅质量比较低， 还会影响 SFT 的训练稳定性。</li>
+</ul><h4 id="训练配方cold-start">训练配方（cold start）</h4><ul>
+<li><strong>基座</strong>： Qwen3-8B（reasoning 基座更稳妥承接多轮 RL）</li>
+<li><strong>轮次</strong>： 1—2 epoch（目的： 学模板与接口， 不追求收敛）</li>
+<li><strong>脚本位置</strong>： <a href="https://github.com/RLsys-Foundation/TritonForge/blob/main/SLIME/scripts/run-qwen3-8B-kernelbook-sft.sh">run-qwen3-8B-kernelbook-sft.sh</a></li>
+</ul><h4 id="监控与验收">监控与验收</h4><ul>
+<li>训练期监控： loss、有效 token 比例、最长样本截断率。</li>
+<li>训练后快速回归： 对固定小集合跑 <strong>compile / unit / perf</strong> 三项自测， 确保”会说正确话”。</li>
+</ul><blockquote>
+<p><strong>参考脉络：</strong> 我们通过修改 <strong>KernelBench 的 Eval Backend 来对 KernelBook 里面的 PyTorch2Triton 进行了 multi-turn 的扩展</strong></p>
+</blockquote><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="SFT OOM Issue with extreme long rollout length" src="/blog/tritonforge/sft-oom.png"/></div><figcaption class="caption">SFT OOM Issue with extreme long rollout length</figcaption></figure><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="SFT Train loss using slime" src="/blog/tritonforge/sft-train-loss.png"/></div><figcaption class="caption">SFT Train loss using slime</figcaption></figure><h3 id="32-server-based-rollout--buffer--kbench-eval">3.2 Server-based Rollout + Buffer + KBench Eval</h3><p><strong>设计目标</strong>： 把”环境（Agent / 评测）“与”训练 / 推理”彻底解耦； 天然支持异步并发、容错与横向扩缩； 统一奖励口径回流训练侧。</p><h4 id="321-components-overview">3.2.1 Components overview</h4><ul>
+<li><strong>SGLang Router（Rust）</strong>： 统一管理多推理实例（NV / AMD）； 暴露 OpenAI-style / HTTP 接口。</li>
+<li><strong>Rollout Buffer（独立服务）</strong>： 按 <strong>group</strong> 聚合多样本采样（如 n=8）， 执行<strong>统计 -&gt; 有效性判定 -&gt; 单项过滤 -&gt; 奖励归一化 -&gt; 填充</strong>五步， 并向训练侧按批吐出稳定格式。</li>
+<li><strong>Generator（per task）</strong>： <code>*_generator.py</code>（单轮、多轮各一类）， 负责驱动环境交互与组装评测请求。</li>
+<li><strong>KBench Eval Server（Robust version）</strong>： 子进程隔离、600s 超时、错误分类（<code>memory_fault</code> / <code>segfault</code> / <code>illegal_access</code> / <code>shared_mem_exceeded</code> / <code>timeout</code> / <code>syntax_error</code>）， 支持 <strong>CUDA / Triton</strong> 双后端， 返回结构化 <strong>raw_reward</strong> 与 <strong>rollout_log</strong>。</li>
+<li><strong>Trainer（GRPO, etc）</strong>： 消费 Buffer 的标准批次， 计算优势与更新。</li>
+</ul><h4 id="322-architecture-map">3.2.2 Architecture Map</h4><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="Slime_Plugins System Architecture" src="/blog/tritonforge/slime-plugins-architecture.png"/></div><figcaption class="caption">Slime_Plugins System Architecture</figcaption></figure><h4 id="323-buffer-五件套钩子可选重写">3.2.3 Buffer 五件套钩子（可选重写）</h4><ol>
+<li><code>get_group_data_meta_info()</code>： 统计进度与奖励分布</li>
+<li><code>is_valid_group()</code>： 判定”完成且有效”的组</li>
+<li><code>filter_item()</code>： 逐项过滤（如编译失败、格式不合规）</li>
+<li><code>normalize_group_data()</code>： <strong>只对有效项</strong>做奖励归一化 / 缩放， 原值保留到 raw_reward</li>
+<li><code>pad_group_data()</code>： 填充到固定 group_size（保证 batch 规整）</li>
+</ol><p><strong>关键参数建议</strong></p><ul>
+<li><code>group_size</code> = <code>n_samples_per_prompt</code>（常用 8）</li>
+<li><code>min_valid_group_size_ratio</code> = 1.0（组粒度把关， 失败样本依然入库， 但会在后续过滤 / 惩罚）</li>
+<li><code>min_valid_item_size_ratio</code> &gt;= 0.7（组内最小有效比例）</li>
+<li>超时： <code>group_timeout_seconds</code> = 300， <code>min_timeout_group_size_ratio</code> = 0.7</li>
+<li>容量： <code>max_buffer_size</code> = 1e9</li>
+</ul><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="One random single-turn sample" src="/blog/tritonforge/buffer-sample.png"/></div><figcaption class="caption">One random single-turn sample</figcaption></figure><h4 id="324-kbench-eval-server">3.2.4 KBench Eval Server</h4><ul>
+<li><strong>POST</strong> <code>/eval</code> -&gt; <code>KernelExecResult{ compile_ok, pass_rate, perf_stats, raw_reward, fault_type? }</code>
+<ul>
+<li>入口参数： <code>original_model_src</code>、<code>custom_model_src</code>、<code>backend("cuda"/"triton")</code>、<code>seed_num</code>、<code>num_correct_trials</code>、<code>num_perf_trials</code>、<code>measure_performance</code>、<code>preferred_device</code></li>
+<li>机制： Base64 传输源码、600s 超时、子进程隔离、信号捕获（SIGSEGV / SIGABRT）</li>
+</ul>
+</li>
+<li><strong>GET</strong> <code>/health</code> <strong>GET</strong> <code>/gpu_status</code> -&gt; 统计 GPU 可用性与故障计数</li>
+<li><strong>POST</strong> <code>/reset_gpu/{id}</code> <strong>POST</strong> <code>/reset_devices</code> <strong>POST</strong> <code>/cleanup</code> -&gt; 恢复与清理</li>
+</ul><blockquote>
+<p>评测口径与样例集合追踪 <strong>KernelBench</strong>， 以保证”训练-评测”闭环的一致性与可比性。</p>
+</blockquote><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="Eval Server" src="/blog/tritonforge/eval-server.png"/></div><figcaption class="caption">Eval Server</figcaption></figure><h3 id="33-rl-traininggrpo-first">3.3 RL Training（GRPO-first）</h3><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="current slime RL Training Framework" src="/blog/tritonforge/rl-training-framework.png"/></div><figcaption class="caption">current slime RL Training Framework</figcaption></figure><p><strong>策略</strong>： 先用 <strong>GRPO</strong> 跑通端到端与监控闭环； <strong>GSPO / TIS</strong> 已贯通接口， 后续做系统化横评。</p><h4 id="训练最小闭环">训练最小闭环</h4><ol>
+<li><strong>数据来源</strong>： Buffer 标准批（组内已归一化 / 填充， 保留 <code>raw_reward</code>）</li>
+<li><strong>损失与约束</strong>：
+<ul>
+<li>优势估计基于 <code>raw_reward</code>（更贴近真实任务收益）</li>
+<li>典型 KL 约束（target / penalty， 两种实现皆可）</li>
+<li>梯度裁剪与稳定器（NaN guard、失活样本屏蔽）</li>
+</ul>
+</li>
+<li><strong>调度</strong>： 与 Router 的池 / 路由策略解耦（训练只”拉批”）</li>
+<li><strong>监控</strong>： raw_reward 直方图、compile_pass@k 比例、correctness_pass@k、log(speedup) 分布、KL / 步长</li>
+</ol><h4 id="单--多轮差异">单 / 多轮差异</h4><ul>
+<li><strong>Single-turn</strong>： generator 只做一次生成与评测， 收敛快、吞吐高。</li>
+<li><strong>Multi-turn</strong>： 多轮自我修正 / 重试， 轨迹变长； <strong>reasoning 型基座</strong>更稳， 需严格限长与缓存中间状态。</li>
+</ul><p><strong>典型超参（参考位点）</strong></p><ul>
+<li>采样： <code>n_samples_per_prompt</code> = 8、<code>max_new_tokens</code> = 8k（按任务调优）</li>
+<li>训练： <code>global_batch_size</code> 属于 {32, 64}、学习率 / 权重衰减按经验曲线</li>
+<li>脚本位点： <a href="https://github.com/RLsys-Foundation/TritonForge/blob/main/SLIME/scripts/run_agent_kbench_qwen3_8B_sft_amd_singleturn.sh">run_agent_kbench_qwen3_8B_sft_amd_singleturn.sh</a></li>
+</ul></div>
+    </section>    <section id="4-results">
+      <div class="sec-head">
+        <span class="sec-no">06</span>
+        <h2 lang="en">4. Results</h2>
+        <h2 lang="zh">4. 结果</h2>
+      </div>
+      <div class="sec-body" lang="en"><h3 id="summary-reported-as-percentage-point-increase--relative-gain">Summary (reported as “percentage-point increase / relative gain %“)</h3><div class="table-wrap"><table><thead><tr><th>Setting</th><th>Metric (pre -&gt; post)</th><th>Delta (pp)</th><th>Relative Gain</th></tr></thead><tbody><tr><td><strong>Single-turn @ AMD</strong> (Qwen3-8B-SFT)</td><td><strong>0.11563 -&gt; 0.17500</strong></td><td><strong>+5.94 pp</strong></td><td><strong>+51.3%</strong></td></tr><tr><td><strong>Multi-turn @ NV</strong> (Qwen3-8B-SFT)</td><td><strong>0.24 -&gt; 0.36</strong></td><td><strong>+12.00 pp</strong></td><td><strong>+50.0%</strong></td></tr><tr><td><strong>Single-turn @ NV</strong> (Qwen3-8B-SFT)</td><td><strong>0.102 -&gt; 0.223</strong></td><td><strong>+12.10 pp</strong></td><td><strong>+118.6%</strong></td></tr></tbody></table></div><p>Calculation rules:</p><ul>
+<li>
+<p>Percentage-point increase (pp) = <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mtext>post</mtext><mo>−</mo><mtext>pre</mtext><mo stretchy="false">)</mo><mo>×</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">(\text{post} - \text{pre}) \times 100</annotation></semantics></math></span><span aria-hidden="true" class="katex-html"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord text"><span class="mord">post</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">pre</span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">100</span></span></span></span></p>
+</li>
+<li>
+<p>Relative gain = <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mtext>post</mtext><mo>−</mo><mtext>pre</mtext><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mtext>pre</mtext></mrow><annotation encoding="application/x-tex">(\text{post} - \text{pre}) / \text{pre}</annotation></semantics></math></span><span aria-hidden="true" class="katex-html"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord text"><span class="mord">post</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">pre</span></span><span class="mclose">)</span><span class="mord">/</span><span class="mord text"><span class="mord">pre</span></span></span></span></span></p>
+</li>
+<li>
+<p><strong>Single-turn @ AMD</strong>: from <strong>0.11563</strong> to <strong>0.175</strong>, <strong>+5.94 pp</strong> (around <strong>+51.3%</strong> relative gain)</p>
+</li>
+</ul><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="Single-turn AMD result" src="/blog/tritonforge/result-amd-singleturn.png"/></div><figcaption class="caption">Single-turn AMD result</figcaption></figure><ul>
+<li><strong>Multi-turn @ NV</strong>: from <strong>0.24</strong> to <strong>0.36</strong>, <strong>+12.00 pp</strong> (around <strong>+50.0%</strong> relative gain)</li>
+</ul><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="Multi-turn NV result" src="/blog/tritonforge/result-nv-multiturn.png"/></div><figcaption class="caption">Multi-turn NV result</figcaption></figure><ul>
+<li><strong>Single-turn @ NV</strong>: from <strong>0.102</strong> to <strong>0.223</strong>, <strong>+12.10 pp</strong> (around <strong>+118.6%</strong> relative gain). GRPO still shows some stability issues; will compare with GSPO and DAPO soon.</li>
+</ul><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="Single-turn NV GRPO result" src="/blog/tritonforge/result-nv-singleturn.png"/></div><figcaption class="caption">Single-turn NV GRPO result</figcaption></figure><ul>
+<li><strong>Multi-turn @ AMD</strong>: Bug under fix; results will be added using the same evaluation protocol. Track progress via <a href="https://github.com/RLsys-Foundation/TritonForge/issues/1">issue #1</a>.</li>
+</ul></div>
+      <div class="sec-body" lang="zh"><h3 id="summary按百分点--相对提升汇总">Summary（按”百分点 / 相对提升%“汇总）</h3><div class="table-wrap"><table><thead><tr><th>Setting</th><th>Metric (pre -&gt; post)</th><th>Delta（百分点, pp）</th><th>相对提升</th></tr></thead><tbody><tr><td><strong>Single-turn @ AMD</strong>（Qwen3-8B-SFT）</td><td><strong>0.11563 -&gt; 0.17500</strong></td><td><strong>+5.94 pp</strong></td><td><strong>+51.3%</strong></td></tr><tr><td><strong>Multi-turn @ NV</strong>（Qwen3-8B-SFT）</td><td><strong>0.24 -&gt; 0.36</strong></td><td><strong>+12.00 pp</strong></td><td><strong>+50.0%</strong></td></tr><tr><td><strong>Single-turn @ NV</strong>（Qwen3-8B-SFT）</td><td><strong>0.102 -&gt; 0.223</strong></td><td><strong>+12.10 pp</strong></td><td><strong>+118.6%</strong></td></tr></tbody></table></div><p>计算方式：</p><ul>
+<li>
+<p>百分点增幅（pp）= <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mtext>post</mtext><mo>−</mo><mtext>pre</mtext><mo stretchy="false">)</mo><mo>×</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">(\text{post} - \text{pre}) \times 100</annotation></semantics></math></span><span aria-hidden="true" class="katex-html"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord text"><span class="mord">post</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">pre</span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">100</span></span></span></span></p>
+</li>
+<li>
+<p>相对提升 = <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mtext>post</mtext><mo>−</mo><mtext>pre</mtext><mo stretchy="false">)</mo><mi mathvariant="normal">/</mi><mtext>pre</mtext></mrow><annotation encoding="application/x-tex">(\text{post} - \text{pre}) / \text{pre}</annotation></semantics></math></span><span aria-hidden="true" class="katex-html"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord text"><span class="mord">post</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">pre</span></span><span class="mclose">)</span><span class="mord">/</span><span class="mord text"><span class="mord">pre</span></span></span></span></span></p>
+</li>
+<li>
+<p><strong>Single-turn @ AMD</strong>： 从 <strong>0.11563</strong> 提升到 <strong>0.175</strong>， <strong>+5.94 个百分点</strong>（约 <strong>+51.3%</strong> 相对提升）。</p>
+</li>
+</ul><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="Single-turn AMD result" src="/blog/tritonforge/result-amd-singleturn.png"/></div><figcaption class="caption">Single-turn AMD result</figcaption></figure><ul>
+<li><strong>Multi-turn @ NV</strong>： 从 <strong>0.24</strong> 提升到 <strong>0.36</strong>， <strong>+12.00 个百分点</strong>（<strong>+50.0%</strong> 相对提升）。</li>
+</ul><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="Multi-turn NV result" src="/blog/tritonforge/result-nv-multiturn.png"/></div><figcaption class="caption">Multi-turn NV result</figcaption></figure><ul>
+<li><strong>Single-turn @ NV</strong>： 从 <strong>0.102</strong> 提升到 <strong>0.223</strong>， <strong>+12.10 个百分点</strong>（<strong>+118.6%</strong> 相对提升）。 目前的 GRPO 还是会有很多震荡， 考虑下一步用 GSPO 或者 DAPO 去做一轮对比实验。</li>
+</ul><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="Single-turn NV GRPO result" src="/blog/tritonforge/result-nv-singleturn.png"/></div><figcaption class="caption">Single-turn NV GRPO result</figcaption></figure><ul>
+<li><strong>Multi-turn @ AMD</strong>： 当前仍在修复 bug， 修复后按同一评测口径补充结果。 最新近况可以 track 这个 issue page: <a href="https://github.com/RLsys-Foundation/TritonForge/issues/1">#1</a></li>
+</ul></div>
+    </section>    <section id="5-conclusion">
+      <div class="sec-head">
+        <span class="sec-no">07</span>
+        <h2 lang="en">5. Conclusion</h2>
+        <h2 lang="zh">5. 结论</h2>
+      </div>
+      <div class="sec-body" lang="en"><ul>
+<li><strong>What we built.</strong> On <strong>slime (SGLang-native) + Megatron</strong>, we implemented a <strong>server-based</strong> closed loop for multi-turn RL — standardizing <strong>Rollout -&gt; Buffer -&gt; KernelBench Eval -&gt; Train</strong> — and reproduced it across <strong>NVIDIA/AMD</strong>. For <strong>Triton kernel generation</strong>, both <strong>single-turn</strong> and <strong>multi-turn</strong> generators run end-to-end with unified logging for <strong>raw_reward / compile / pass / perf</strong>.</li>
+<li><strong>Quantified gains</strong>:
+<ul>
+<li><em>Single-turn @ AMD (Qwen3-8B-SFT)</em>: <code>raw_reward</code>: <strong>0.11563 -&gt; 0.17500</strong>, <strong>+5.94pp (approx. +51.3%)</strong></li>
+<li><em>Multi-turn @ NV (Qwen3-8B-SFT)</em>: <code>raw_reward</code>: <strong>0.24 -&gt; 0.36</strong>, <strong>+12.00pp (+50.0%)</strong></li>
+<li><em>Single-turn @ NV (Qwen3-8B-SFT)</em>: <code>raw_reward</code>: <strong>0.102 -&gt; 0.223</strong>, <strong>+12.10 pp (approx. +118.6%)</strong></li>
+</ul>
+</li>
+<li><strong>Key takeaways</strong>:
+<ol>
+<li><strong>Reasoning-oriented bases</strong> are more stable — multi-turn RL converges significantly better than with general instruction-tuned bases.</li>
+<li><strong>Server-based decoupling</strong> meaningfully shields the training core from environment instability (async / rate limiting / circuit breaking live in the routing &amp; eval planes).</li>
+<li><strong>SFT only for cold-start</strong>; focus the lift on RL. Strong filtering of <strong>ultra-long / anomalous samples</strong> avoids SFT OOM and “bad-pattern” learning.</li>
+</ol>
+</li>
+<li><strong>Gaps &amp; next steps.</strong> We’re standardizing results for <strong>Single-turn @ NV (Qwen3-8B-SFT)</strong> and <strong>Multi-turn @ AMD</strong> under the same protocol; on the eval side, we’ll harden a unified panel consolidating <strong>speed metrics (fast_p / speedup@p)</strong> with <strong>correctness/compile</strong>, to enable apples-to-apples comparisons.</li>
+</ul></div>
+      <div class="sec-body" lang="zh"><ul>
+<li><strong>我们做成的</strong>： 基于 <strong>slime（SGLang-native）+ Megatron</strong> 打造了一套 <strong>Server-based 的多轮 RL 训练-评测闭环</strong>， 把 <em>Rollout -&gt; Buffer -&gt; KernelBench Eval -&gt; Train</em> 串成标准化流水线， 且 <strong>NV / AMD 双生态可复现</strong>。 框架已在 <strong>Triton 内核生成</strong> 任务上跑通单 / 多轮两类生成器、统一了 <strong>raw_reward / compile / pass / perf</strong> 的记录与回流口径。</li>
+<li><strong>可量化增益</strong>：
+<ul>
+<li><em>Single-turn @ AMD（Qwen3-8B-SFT）</em>： <code>raw_reward</code>: <strong>0.11563 -&gt; 0.17500</strong>， <strong>+5.94pp（约+51.3%）</strong></li>
+<li><em>Multi-turn @ NV（Qwen3-8B-SFT）</em>： <code>raw_reward</code>: <strong>0.24 -&gt; 0.36</strong>， <strong>+12.00pp（+50.0%）</strong></li>
+<li><em>Single-turn @ NV（Qwen3-8B-SFT）</em>： <code>raw_reward</code>: <strong>0.102 -&gt; 0.223</strong>， <strong>+12.10 pp（约+118.6%）</strong></li>
+</ul>
+</li>
+<li><strong>关键经验</strong>：
+<ol>
+<li><strong>Reasoning 基座更稳</strong>（多轮 RL 收敛显著好于通用指令基座）</li>
+<li><strong>Server-based 解耦</strong> 能显著降低环境不稳定对训练主干的影响（异步 / 限流 / 熔断都能落地在路由与评测面）</li>
+<li><strong>SFT 只做冷启动</strong>， 重心放在 RL； 同时对 <strong>超长 / 异常样本</strong> 做强过滤可避免 SFT / OOM 与”学习坏模式”</li>
+</ol>
+</li>
+<li><strong>边界与待补</strong>： Single-turn @ NV（Qwen3-8B-SFT）与 Multi-turn @ AMD 正在按同一口径补全； 评测侧还需把 <strong>速度口径（fast_p / speedup@p）</strong> 与 <strong>正确性 / 编译</strong> 固化为统一面板， 便于横向对比。</li>
+</ul></div>
+    </section>    <section id="6-roadmap">
+      <div class="sec-head">
+        <span class="sec-no">08</span>
+        <h2 lang="en">6. Roadmap</h2>
+        <h2 lang="zh">6. Roadmap</h2>
+      </div>
+      <div class="sec-body" lang="en"><h3 id="near-term-engineering-stabilization">Near term (engineering stabilization)</h3><ul>
+<li>Fix AMD multi-turn path: Focus on eval sandboxing and resource isolation; resolve MI300X multi-turn process/CPU anomalies; add Multi-turn @ AMD results under the same evaluation protocol.</li>
+<li>Unified evaluation panel: Cement the four core metrics <strong>raw_reward / compile_ok / pass@k / log(speedup)</strong> and their distributions.</li>
+<li>Reproducible scripts/config (done): Clean entry points and default parameter sets; add minimal single/multi-turn repro cases and regression suites.</li>
+</ul><h3 id="mid-term-capability-expansion">Mid term (capability expansion)</h3><ul>
+<li>Algorithms: Systematic comparisons of <strong>GRPO / GSPO / TIS</strong> within the same loop; integrate reward decomposition and delayed-reward backprop.</li>
+<li>Models: Support <strong>MoE</strong> and larger parameter models (e.g., Qwen3-30B-A3B).</li>
+<li>Agentic Tool-Calling: Bring toolchain calls and environment state memory into a standard trajectory format.</li>
+<li>Scale-out: NV/AMD multi-node expansion.</li>
+</ul><h3 id="long-term-evaluation--ecosystem">Long term (evaluation &amp; ecosystem)</h3><ul>
+<li>Evaluation bed upgrade: Stay aligned with <strong>KernelBench</strong>; expand operator sets; build a public leaderboard.</li>
+<li>slime sync: Track and sync with slime updates roughly monthly.</li>
+<li>Open-source collaboration: Further document slime’s plugin interfaces to lower task-migration costs.</li>
+</ul></div>
+      <div class="sec-body" lang="zh"><h3 id="近期工程稳定化">近期（工程稳定化）</h3><ul>
+<li>AMD 多轮链路修复： 聚焦评测沙箱与资源隔离， 修复 MI300X 多轮训练时的进程与 CPU 异常； 补齐 <em>Multi-turn @ AMD</em> 的同口径结果。</li>
+<li>统一评测面板： 固化四大核心指标 <strong>raw_reward / compile_ok / pass@k / log(speedup)</strong> 的统计与分布。</li>
+<li>可复现脚本 / 配置（已完成）： 清理脚本入口与默认参数集， 添加单 / 多轮最小复现用例与回归集。</li>
+</ul><h3 id="中期能力扩展">中期（能力扩展）</h3><ul>
+<li>算法扩展： 在同一闭环下系统化对比 <strong>GRPO / GSPO / TIS</strong>， 加入奖励分解与延迟奖励回溯策略。</li>
+<li>模型扩展： 支持 <strong>MoE 与更大参数量</strong> 的推理池与训练配方（如 Qwen3-30B-A3B）。</li>
+<li>Agentic Tool-Calling： 把工具链调用与环境状态记忆纳入标准轨迹格式。</li>
+<li>Scale Out： NV / AMD <strong>多节点</strong> 扩展， 评估吞吐 / 成本 / 稳定性曲线。</li>
+</ul><h3 id="长期评测与生态">长期（评测与生态）</h3><ul>
+<li>评测基座升级： 与 <strong>KernelBench</strong> 社区保持口径对齐， 增补更贴近生产场景的算子集与真实数据分布； 形成公开 leaderboard 与标准化报告模板。</li>
+<li>slime 更新： 与 slime 最新 update 尽量在一个月 sync up 一次。</li>
+<li>开源协作： 把 <strong>slime 插件化接口</strong>（generator / buffer 钩子 / Eval API）进一步文档化， 降低任务迁移成本。</li>
+</ul></div>
+    </section>    <section id="7-acknowledgements">
+      <div class="sec-head">
+        <span class="sec-no">09</span>
+        <h2 lang="en">7. Acknowledgements</h2>
+        <h2 lang="zh">7. 致谢</h2>
+      </div>
+      <div class="sec-body" lang="en"><ul>
+<li><strong>KernelBook / KernelLLM (GPUmode &amp; Meta).</strong> Early experiments benefited greatly from KernelBook’s paired PyTorch &lt;-&gt; Triton samples; we also used KernelLLM (Llama-3.1-8B-Instruct) as a starting point. Together they inspired the “SFT cold-start -&gt; RL” path.</li>
+<li><strong>Kevin: Multi-Turn RL for Generating CUDA Kernels.</strong> Shaped our multi-turn generator and Buffer design with its training paradigm for long trajectories and reward attribution.</li>
+<li><strong>KernelBench: Can LLMs Write Efficient GPU Kernels?</strong> Unified correctness + performance under one evaluation protocol and introduced fast_p, which guided our Eval Server and metrics panel design.</li>
+<li><strong>SGLang / slime communities.</strong> Provided robust soil for server-based inference routing and RL frameworks.</li>
+<li><strong>RLsys-Foundation / TritonForge partners &amp; contributors.</strong> Offered a strong base and ongoing support for scripting and reproducibility across NV/AMD ecosystems.</li>
+</ul></div>
+      <div class="sec-body" lang="zh"><ul>
+<li><strong>KernelBook / KernelLLM（GPUmode &amp; Meta）</strong>： 早期实验大量受益于 <strong>KernelBook</strong> 的 PyTorch&lt;-&gt;Triton 成对样本， 也直接使用了 <strong>KernelLLM（Llama-3.1-8B-Instruct 基座）</strong> 作为起点， 这两者共同<strong>激发了我们采用 “SFT 冷启动 -&gt; RL 后训练” 的路线</strong>。</li>
+<li><strong>Kevin：Multi-Turn RL for Generating CUDA Kernels</strong>： 多轮 RL 在长轨迹上的训练范式与奖励归因给了我们多轮生成器与 Buffer 设计的重要启发。</li>
+<li><strong>KernelBench：Can LLMs Write Efficient GPU Kernels?</strong>： 将<strong>正确性 + 性能</strong>纳入统一评测口径， 并提出 <strong>fast_p</strong> 指标， 为我们构建 <strong>Eval Server</strong> 与统一指标面板提供了清晰参照。</li>
+<li><strong>SGLang / slime 社区</strong>： 提供了高质量的 <strong>Server-based</strong> 推理路由与 RL 框架土壤。</li>
+<li><strong>RLsys-Foundation / TritonForge 合作伙伴与贡献者</strong>： 在 NV / AMD 双生态的脚本与复现实操上提供了坚实基座与持续支持。</li>
+</ul></div>
+    </section>
+  </main>
+
+  <footer class="colophon">
+    <div>
+      <span lang="en">Jin Pan · 2025-09-30 · Self-contained bilingual HTML</span>
+      <span lang="zh">潘劲 · 2025-09-30 · 自包含中英双语 HTML</span>
+    </div>
+    <div>
+      <a href="/sources/"><span lang="en">The Library</span><span lang="zh">文库</span></a>
+      &nbsp;&middot;&nbsp;
+      <a href="/en/about"><span lang="en">About</span><span lang="zh">关于</span></a>
+      &nbsp;&middot;&nbsp;
+      <a href="https://github.com/jhinpan" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function() {
+  var KEY = 'tritonforge-source-lang';
+  var body = document.body;
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) {}
+  if (stored === 'en' || stored === 'zh') {
+    body.setAttribute('data-lang', stored);
+  } else {
+    var nav = (navigator.language || 'en').toLowerCase();
+    body.setAttribute('data-lang', nav.indexOf('zh') === 0 ? 'zh' : 'en');
+  }
+  document.querySelectorAll('.lang-toggle button[data-set]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var v = btn.getAttribute('data-set');
+      body.setAttribute('data-lang', v);
+      try { localStorage.setItem(KEY, v); } catch (e) {}
+    });
+  });
+
+  document.querySelectorAll('.code-copy').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var pre = btn.closest('.code-wrap').querySelector('pre');
+      if (!pre || !navigator.clipboard) return;
+      navigator.clipboard.writeText(pre.innerText).then(function() {
+        btn.textContent = 'Copied';
+        setTimeout(function() { btn.textContent = 'Copy'; }, 1800);
+      });
+    });
+  });
+
+  var links = Array.from(document.querySelectorAll('.rail nav a'));
+  var sections = links.map(function(a) {
+    return document.getElementById((a.getAttribute('href') || '').slice(1));
+  }).filter(Boolean);
+  function updateActive() {
+    var y = window.scrollY + 110;
+    var active = sections[0];
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].offsetTop <= y) active = sections[i];
+    }
+    links.forEach(function(a) {
+      a.classList.toggle('active', active && a.getAttribute('href') === '#' + active.id);
+    });
+  }
+  window.addEventListener('scroll', updateActive, { passive: true });
+  updateActive();
+})();
+</script>
+</body>
+</html>

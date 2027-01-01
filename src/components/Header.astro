@@ -16,12 +16,11 @@ const currentPath = Astro.url.pathname;
 const pathWithoutLang = currentPath.replace(new RegExp(`^/${lang}(/|$)`), '/');
 const switchedPath = `/${otherLang}${pathWithoutLang === '/' ? '/' : pathWithoutLang}`;
 
-// Every top-level section has a link here; nothing is reachable only through another page.
+// Every top-level section has a link here; Library (/sources/) is the single entry for all writing.
 // The Library header (public/sources/index.html) repeats this list by hand.
 const nav = [
   { href: `/${lang}/projects`, label: lang === "zh" ? "项目" : "Work" },
   { href: "/sources/", label: lang === "zh" ? "文库" : "Library" },
-  { href: `/${lang}/blog`, label: lang === "zh" ? "博客" : "Blog" },
   { href: `/${lang}/prs`, label: "PRs" },
   { href: `/${lang}/about`, label: lang === "zh" ? "关于" : "About" },
 ];

@@ -12,11 +12,6 @@ export const HOME: Metadata = {
     "Jin Pan works on ML systems at AMD across the full stack: RL training, GPU kernels and LLM serving, down to the compiler and hardware co-design.",
 };
 
-export const BLOG: Metadata = {
-  TITLE: "Blog",
-  DESCRIPTION: "Technical writing on MLSys, LLM inference, and kernel optimization.",
-};
-
 export const PROJECTS: Metadata = {
   TITLE: "Work",
   DESCRIPTION: "A collection of my projects with links to repositories and demos.",

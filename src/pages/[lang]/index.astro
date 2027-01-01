@@ -1,5 +1,4 @@
 ---
-import { getCollection } from "astro:content";
 import Layout from "@layouts/Layout.astro";
 import Container from "@components/Container.astro";
 import StackFigure from "@components/home/StackFigure.astro";
@@ -24,7 +23,7 @@ const i18n = {
     role: "ML Systems",
     headline: [["I make large"], ["models run fast"], ["on ", "AMD GPUs."]],
     lead: "I work across the full stack, from RL training to LLM serving. GPU kernels are the bridge between the two. I write them in FlyDSL, and I build the pipeline that lets agents write them too.",
-    ctaLibrary: "Read the experiments",
+    ctaLibrary: "Open the Library",
     ctaAbout: "About me",
     stackTitle: "The stack I work on: training, serving, DSL, compiler, kernel, hardware",
     stackCaption:
@@ -39,7 +38,7 @@ const i18n = {
       "Four threads. Training and serving meet at the kernels. The number on a chip is merged pull requests.",
     threadsMore: "PR board",
     latestTitle: "Latest from the Library",
-    latestDesc: "Code readings, paper readings, tutorials and experiments. In English and 中文.",
+    latestDesc: "Code readings, paper readings, tutorials, blog essays and experiments. Self-contained EN / 中文 HTML.",
     latestMore: "All entries",
     aboutTitle: "About",
     aboutMore: "More",
@@ -52,7 +51,7 @@ const i18n = {
     role: "ML Systems",
     headline: [["让大模型"], ["在 ", "AMD GPU", " 上"], ["跑得更快。"]],
     lead: "我做全栈： 从 RL 训练到 LLM serving。 GPU kernel 是训练和推理之间的桥。 我用 FlyDSL 写 kernel， 也在搭一条让 agent 写 kernel 的 pipeline。",
-    ctaLibrary: "看实验记录",
+    ctaLibrary: "进入文库",
     ctaAbout: "关于我",
     stackTitle: "我工作的软件栈： training、serving、DSL、compiler、kernel、hardware",
     stackCaption: "图 1 · 我工作的软件栈： 从 RL 训练到硬件 co-design。 每一层都链接到一篇精读。",
@@ -64,7 +63,7 @@ const i18n = {
     threadsDesc: "四条线。 训练和推理在 kernel 这一层交汇。 标签上的数字是 merged PR 数。",
     threadsMore: "PR 看板",
     latestTitle: "Library 最新内容",
-    latestDesc: "代码精读、论文精读、教程和实验。 中英双语。",
+    latestDesc: "代码精读、论文精读、教程、博客随笔和实验记录。 全部为自包含中英双语 HTML。",
     latestMore: "全部条目",
     aboutTitle: "关于",
     aboutMore: "更多",
@@ -79,19 +78,6 @@ const t = i18n[lang];
 
 // The accent phrase is the second part of a two-part line, or the middle of a three-part line.
 const accentIndex = 1;
-
-const posts = await getCollection("blog");
-const latest = LATEST.map((item) => {
-  if (item.kind === "source") return item;
-  const post = posts.find((entry) => entry.id === `${lang}/${item.slug}`);
-  if (!post) throw new Error(`LATEST in src/data/home.ts: no ${lang} blog post "${item.slug}"`);
-  return {
-    ...item,
-    date: post.data.date.toISOString().slice(0, 10),
-    title: post.data.title,
-    href: `/${lang}/blog/${item.slug}/`,
-  };
-});
 ---
 
 <Layout title={HOME.TITLE} description={HOME.DESCRIPTION} lang={lang} bareTitle>
@@ -253,14 +239,14 @@ const latest = LATEST.map((item) => {
         />
         <div class="home-rows">
           {
-            latest.map((item) => (
+            LATEST.map((item) => (
               <div class="animate">
                 <a class="home-rowlink" href={item.href}>
                   <time datetime={item.date}>{item.date}</time>
                   <span class="home-shelf" style={`--shelf: var(--shelf-${item.shelf})`}>
                     {item.label}
                   </span>
-                  <span class="home-rowlink-title">{item.title}</span>
+                  <span class="home-rowlink-title">{item.title[lang]}</span>
                   <span class="home-rowlink-go" aria-hidden="true">
                     &rarr;
                   </span>

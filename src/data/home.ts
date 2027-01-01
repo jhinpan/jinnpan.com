@@ -8,7 +8,7 @@ type Text = Record<Lang, string>;
 export const AS_OF = "2027-01-01";
 
 export const STATS: { value: number; label: Text }[] = [
-  { value: 47, label: { en: "entries in the Library", zh: "Library 条目" } },
+  { value: 46, label: { en: "entries in the Library", zh: "Library 条目" } },
   {
     value: 9,
     label: { en: "experiments, raw data committed", zh: "个实验， 原始数据随文提交" },
@@ -24,12 +24,12 @@ export const STATS: { value: number; label: Text }[] = [
 ];
 
 // The full stack, top to bottom: training, serving, then DSL to compiler to kernel to
-// hardware. Each layer links to a reading of that layer; {lang} becomes the page language.
+// hardware. Each layer links to a self-contained HTML reading under /sources/.
 export const STACK: { name: string; items: string; href: string }[] = [
   {
     name: "TRAINING",
     items: "RL post-training · data",
-    href: "/{lang}/blog/long-sequence-moe-rl/",
+    href: "/sources/long-sequence-moe-rl.html",
   },
   { name: "SERVING", items: "SGLang · sgl-amd-mono", href: "/sources/sglang.html" },
   { name: "DSL", items: "FlyDSL", href: "/sources/flydsl.html" },
@@ -163,7 +163,7 @@ export const THREADS: { tag: string; title: Text; body: Text; chips: Chip[] }[] 
       repoChip("THUDM/slime"),
       {
         label: { en: "Long-sequence MoE RL", zh: "Long-sequence MoE RL" },
-        href: "/{lang}/blog/long-sequence-moe-rl/",
+        href: "/sources/long-sequence-moe-rl.html",
       },
     ],
   },
@@ -204,49 +204,100 @@ export const THREADS: { tag: string; title: Text; body: Text; chips: Chip[] }[] 
 
 export type Shelf = "code" | "paper" | "tutorial" | "blog" | "experiments";
 
-// Newest first. A `post` takes its title and date from the blog collection;
-// a `source` is a page under public/sources, which carries no date metadata.
-export type LatestItem =
-  | { kind: "source"; shelf: Shelf; label: string; date: string; title: string; href: string }
-  | { kind: "post"; shelf: Shelf; label: string; slug: string };
+// Newest first. Every entry lives as a self-contained bilingual HTML page under public/sources/.
+export type LatestItem = {
+  shelf: Shelf;
+  label: string;
+  date: string;
+  title: Text;
+  description?: string;
+  href: string;
+};
 
 export const LATEST: LatestItem[] = [
-  { kind: "post", shelf: "blog", label: "Blog", slug: "2026-in-review" },
-  { kind: "post", shelf: "blog", label: "Blog", slug: "gpu-kernel-formal-verification" },
   {
-    kind: "source",
+    shelf: "blog",
+    label: "Blog",
+    date: "2027-01-01",
+    title: {
+      en: "2026: Things That Feel Years Ago Were Only Months Ago",
+      zh: "2026： 很多事像是很久以前， 其实才过去几个月",
+    },
+    description:
+      "Graduating from Madison, moving to the Bay Area, finding real footing between AI agents and GPU kernels, and the live moments that pulled me back into life.",
+    href: "/sources/2026-in-review.html",
+  },
+  {
+    shelf: "blog",
+    label: "Blog",
+    date: "2026-12-19",
+    title: {
+      en: "Formal Verification for GPU Kernels: Why Proofs Work and How FlyDSL Fits on MI355X",
+      zh: "GPU Kernel 形式化证明： 为什么能用、 怎么提速， 以及 FlyDSL + MI355X 怎么落地",
+    },
+    description:
+      "Why formal proofs finally work on production GPU kernels (five reductions), how NVIDIA tools turn proofs into speedups, and a four-layer verification architecture for FlyDSL on MI355X.",
+    href: "/sources/gpu-kernel-formal-verification.html",
+  },
+  {
     shelf: "experiments",
     label: "Experiment 009",
     date: "2026-12-04",
-    title: "Right kernel, wrong shapes: sparse attention for DeepSeek-V4.1 Flash and GLM-5.3",
+    title: {
+      en: "Right kernel, wrong shapes: sparse attention for DeepSeek-V4.1 Flash and GLM-5.3",
+      zh: "Right kernel, wrong shapes: sparse attention for DeepSeek-V4.1 Flash and GLM-5.3",
+    },
     href: "/sources/sparse-attention-v41flash-glm53.html",
   },
-  { kind: "post", shelf: "blog", label: "Blog", slug: "neon-vs-opus-kernel-trajectories" },
   {
-    kind: "source",
+    shelf: "blog",
+    label: "Blog",
+    date: "2026-12-02",
+    title: {
+      en: "Measure first or model first: Opus 5.5 and Gemini 4 Neon on one FlyDSL kernel task",
+      zh: "先测量还是先建模： Opus 5.5 和 Gemini 4 Neon 做同一个 FlyDSL kernel 任务",
+    },
+    description:
+      "Claude Opus 5.5 and Gemini 4 Neon on one FlyDSL FP8 GEMM task on MI355X, read request by request.",
+    href: "/sources/neon-vs-opus-kernel-trajectories.html",
+  },
+  {
     shelf: "experiments",
     label: "Experiment 008",
     date: "2026-11-23",
-    title: "One decision, one decider: redesigning the FlyDSL compiler for agents",
+    title: {
+      en: "One decision, one decider: redesigning the FlyDSL compiler for agents",
+      zh: "One decision, one decider: redesigning the FlyDSL compiler for agents",
+    },
     href: "/sources/flydsl-compiler-redesign.html",
   },
   {
-    kind: "source",
     shelf: "code",
     label: "Code 012",
     date: "2026-11-17",
-    title: "270 Fences: The Compiler in the FlyDSL Kernel Loop",
+    title: {
+      en: "270 Fences: The Compiler in the FlyDSL Kernel Loop",
+      zh: "270 Fences: The Compiler in the FlyDSL Kernel Loop",
+    },
     href: "/sources/flydsl-compiler-in-the-loop.html",
   },
   {
-    kind: "source",
     shelf: "paper",
     label: "Paper 006",
     date: "2026-11-17",
-    title: "Together Compiler",
+    title: { en: "Together Compiler", zh: "Together Compiler" },
     href: "/sources/together-compiler.html",
   },
-  { kind: "post", shelf: "blog", label: "Blog", slug: "glm53-pd-monokernel" },
+  {
+    shelf: "experiments",
+    label: "Experiment 007",
+    date: "2026-11-15",
+    title: {
+      en: "PD × monokernel: GLM-5.3 on MI355X",
+      zh: "PD × monokernel: GLM-5.3 on MI355X",
+    },
+    href: "/sources/glm53-pd-monokernel-mi355x.html",
+  },
 ];
 
 // Start year of each stage; degree names follow the About page.

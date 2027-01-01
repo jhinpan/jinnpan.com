@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Measure first or model first: Opus 5.5 and Gemini 4 Neon on one FlyDSL kernel task · Jin Pan</title>
+<meta name="description" content="Three agent runs on the same FP8 GEMM kernel on MI355X, read request by request: both models found the same first fix and the same headroom, and they differ in when they measure, how much they rewrite, and when they keep a result." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Serif:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #111519;
+  --bg2: #171c22;
+  --card: #1b2128;
+  --ink: #ece9e0;
+  --ink2: #c9c4b8;
+  --ink3: #8c897f;
+  --ink4: #5e6268;
+  --rule: #2a323c;
+  --rule2: #3b4552;
+  --accent: #e59a38;
+  --accent-soft: rgba(229, 154, 56, 0.14);
+  --link: #5cc2cc;
+  --grid: rgba(236, 233, 224, 0.03);
+  --display: 'Bricolage Grotesque', 'Noto Sans SC', sans-serif;
+  --serif: 'IBM Plex Serif', 'Noto Serif SC', Georgia, serif;
+  --sans: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --rail-w: 232px;
+  --max-content: 740px;
+  --astro-code-background: #0d1014;
+  --astro-code-foreground: #e5e1d8;
+  --astro-code-token-constant: #8ac6f2;
+  --astro-code-token-string: #95d5a7;
+  --astro-code-token-comment: #76808a;
+  --astro-code-token-keyword: #f0a45d;
+  --astro-code-token-parameter: #e5e1d8;
+  --astro-code-token-function: #79c0ff;
+  --astro-code-token-string-expression: #95d5a7;
+  --astro-code-token-punctuation: #9ca3af;
+  --astro-code-token-link: #79c0ff;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  padding-left: var(--rail-w);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 16.5px;
+  line-height: 1.78;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+body[data-lang="zh"] {
+  font-size: 16px;
+  line-height: 1.88;
+}
+
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover { color: var(--accent); }
+
+code {
+  font-family: var(--mono);
+  font-size: 0.84em;
+  background: var(--bg2);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 1px 5px;
+  color: var(--ink);
+}
+pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: inherit;
+}
+
+/* ============ LANGUAGE TOGGLE ============ */
+body[data-lang="en"] [lang="zh"]:not(html) { display: none !important; }
+body[data-lang="zh"] [lang="en"]:not(html) { display: none !important; }
+
+.lang-toggle {
+  position: fixed;
+  top: 16px;
+  right: 18px;
+  z-index: 300;
+  display: inline-flex;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.16);
+}
+.lang-toggle button {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--rule2);
+  color: var(--ink2);
+  padding: 7px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+}
+.lang-toggle button:last-child { border-right: none; }
+.lang-toggle button:hover { color: var(--accent); }
+body[data-lang="en"] .lang-toggle button[data-set="en"],
+body[data-lang="zh"] .lang-toggle button[data-set="zh"] {
+  background: var(--accent);
+  color: #111519;
+  font-weight: 600;
+}
+
+/* ============ LEFT RAIL ============ */
+.rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--rail-w);
+  height: 100vh;
+  overflow-y: auto;
+  padding: 26px 18px 34px;
+  background: var(--bg2);
+  border-right: 1px solid var(--rule2);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+}
+.rail-home {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  text-decoration: none;
+  margin-bottom: 22px;
+}
+.rail-home:hover { color: var(--accent); }
+
+.rail-stamp {
+  border: 1px solid var(--rule2);
+  background: var(--card);
+  padding: 10px 11px;
+  margin-bottom: 22px;
+}
+.rail-stamp .title {
+  display: block;
+  font-family: var(--display);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.rail-stamp .sub {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink3);
+}
+
+.rail-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink4);
+  margin: 0 0 8px;
+}
+.rail nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rail nav a {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 6px;
+  align-items: baseline;
+  padding: 5px 8px;
+  margin: 0 -8px;
+  border-radius: 3px;
+  font-family: var(--sans);
+  font-size: 12px;
+  line-height: 1.42;
+  color: var(--ink2);
+  text-decoration: none;
+}
+.rail nav a .no {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink4);
+}
+.rail nav a:hover { background: rgba(128, 128, 128, 0.09); color: var(--ink); }
+.rail nav a.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.rail nav a.active .no { color: var(--accent); }
+
+.rail-foot {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink3);
+  line-height: 1.65;
+}
+
+/* ============ PAGE SHELL ============ */
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 54px clamp(20px, 5vw, 56px) 92px;
+}
+.mobile-bar {
+  display: none;
+  margin-bottom: 22px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.mobile-bar a { color: var(--ink3); text-decoration: none; }
+
+/* ============ MASTHEAD ============ */
+.masthead {
+  max-width: 820px;
+  padding-bottom: 30px;
+  border-bottom: 2px solid var(--ink);
+}
+.kicker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 14px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+.kicker { color: var(--accent); font-weight: 600; }
+.date-pill {
+  padding: 2px 8px;
+  border: 1px solid var(--rule2);
+  background: var(--card);
+  color: var(--ink3);
+}
+.masthead h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(30px, 4.4vw, 46px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+}
+body[data-lang="zh"] .masthead h1 {
+  font-size: clamp(27px, 3.8vw, 40px);
+  line-height: 1.28;
+}
+.subtitle {
+  margin: 16px 0 0;
+  max-width: 700px;
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--ink2);
+}
+body[data-lang="zh"] .subtitle { font-size: 16.5px; line-height: 1.8; }
+
+.spec-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 24px;
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+}
+.spec-cell {
+  padding: 11px 13px;
+  border-left: 1px solid var(--rule2);
+}
+.spec-cell:first-child { border-left: none; }
+.spec-cell .k {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+.spec-cell .v {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ============ ARTICLE ============ */
+.article {
+  max-width: var(--max-content);
+  margin-top: 34px;
+}
+.article p { margin: 0 0 1.2em; color: var(--ink2); }
+.article ul, .article ol {
+  margin: 0 0 1.3em;
+  padding-left: 1.4em;
+  color: var(--ink2);
+}
+.article li { margin-bottom: 0.45em; }
+.article li > ul, .article li > ol { margin-top: 0.4em; margin-bottom: 0.4em; }
+.article strong { color: var(--ink); font-weight: 700; }
+.article hr {
+  border: none;
+  border-top: 1px solid var(--rule2);
+  margin: 34px 0;
+}
+
+.article section {
+  margin-top: 52px;
+  scroll-margin-top: 26px;
+}
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding-bottom: 9px;
+  border-bottom: 1.5px solid var(--rule2);
+}
+.sec-no {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.sec-head h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(22px, 2.7vw, 28px);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.article h3 {
+  margin: 28px 0 12px;
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.article h4 {
+  margin: 22px 0 8px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+/* Blockquotes as editorial callouts */
+.article blockquote {
+  margin: 24px 0;
+  padding: 15px 18px 15px 20px;
+  border-left: 3px solid var(--accent);
+  border-top: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  background: var(--card);
+}
+.article blockquote p:last-child { margin-bottom: 0; }
+
+/* Tables */
+.table-wrap {
+  margin: 22px 0;
+  overflow-x: auto;
+  border: 1px solid var(--rule2);
+  background: var(--card);
+}
+.article table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.article th {
+  text-align: left;
+  padding: 10px 12px;
+  background: var(--bg2);
+  border-bottom: 1.5px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.article td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink2);
+  vertical-align: top;
+}
+.article tr:last-child td { border-bottom: none; }
+
+/* Code blocks */
+.code-wrap {
+  margin: 22px 0;
+  border: 1px solid var(--rule2);
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--astro-code-background);
+}
+.code-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: #9ca3af;
+}
+.code-lang { text-transform: uppercase; letter-spacing: 0.08em; }
+.code-copy {
+  appearance: none;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #d1d5db;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.code-copy:hover { border-color: var(--accent); color: #ffffff; }
+.code-wrap pre {
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  overflow-x: auto;
+}
+
+/* Plates & images */
+.plate {
+  margin: 30px 0;
+  max-width: 860px;
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.08);
+}
+.plate.wide {
+  width: min(860px, calc(100vw - var(--rail-w) - 80px));
+}
+.plate-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--rule2);
+  background: var(--bg2);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+.plate-meta b { color: var(--accent); }
+.plate-canvas { padding: 16px 16px 10px; }
+.plate svg { display: block; width: 100%; height: auto; }
+.plate-img-wrap {
+  padding: 14px;
+  background: #f7f5f0;
+}
+.plate-img-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+}
+.caption {
+  margin: 0;
+  padding: 10px 15px 12px;
+  border-top: 1px dashed var(--rule2);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink3);
+  font-style: italic;
+}
+body[data-lang="zh"] .caption { font-style: normal; }
+
+/* KaTeX overflow safety */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 0;
+}
+
+/* Colophon */
+.colophon {
+  margin-top: 68px;
+  padding-top: 20px;
+  border-top: 2px solid var(--ink);
+  max-width: 820px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 24px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink3);
+}
+.colophon a {
+  color: var(--ink2);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule2);
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+@media (max-width: 1060px) {
+  .plate.wide { width: 100%; }
+}
+@media (max-width: 860px) {
+  body { padding-left: 0; }
+  .rail { display: none; }
+  .mobile-bar { display: block; }
+  .page { padding: 24px 18px 72px; }
+  .spec-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spec-cell:nth-child(odd) { border-left: none; }
+  .spec-cell:nth-child(n+3) { border-top: 1px solid var(--rule2); }
+}
+</style>
+</head>
+<body data-lang="en">
+
+<div class="lang-toggle" role="group" aria-label="Language">
+  <button type="button" data-set="en" aria-label="English">EN</button>
+  <button type="button" data-set="zh" aria-label="中文">中文</button>
+</div>
+
+<aside class="rail" aria-label="Outline">
+  <a class="rail-home" href="/sources/">
+    <span lang="en">&larr; The Library</span>
+    <span lang="zh">&larr; 返回文库</span>
+  </a>
+
+  <div class="rail-stamp">
+    <span class="title" lang="en">Measure First or Model First</span>
+    <span class="title" lang="zh">先测量还是先建模</span>
+    <span class="sub">FlyDSL FP8 GEMM · MI355X</span>
+  </div>
+
+  <p class="rail-label">
+    <span lang="en">Sections</span>
+    <span lang="zh">目录</span>
+  </p>
+  <nav>
+    <a href="#the-task-and-its-rules"><span class="no">01</span><span lang="en">The task and its rules</span><span lang="zh">任务和规则</span></a>
+    <a href="#results"><span class="no">02</span><span lang="en">Results</span><span lang="zh">结果</span></a>
+    <a href="#the-same-first-fix-and-the-same-headroom"><span class="no">03</span><span lang="en">The same first fix and the same headroom</span><span lang="zh">同一个首要修正， 同一处余量</span></a>
+    <a href="#how-opus-worked"><span class="no">04</span><span lang="en">How Opus worked</span><span lang="zh">Opus 是怎么做的</span></a>
+    <a href="#how-neon-worked"><span class="no">05</span><span lang="en">How Neon worked</span><span lang="zh">Neon 是怎么做的</span></a>
+    <a href="#where-they-differ"><span class="no">06</span><span lang="en">Where they differ</span><span lang="zh">差别在哪里</span></a>
+    <a href="#why-the-holdout-failed"><span class="no">07</span><span lang="en">Why the holdout failed</span><span lang="zh">holdout 为什么没通过</span></a>
+    <a href="#why-not-conclude-that-opus-is-the-better-kernel-"><span class="no">08</span><span lang="en">Why not conclude that Opus is the better kernel writer</span><span lang="zh">为什么不能说 Opus 更会写 kernel</span></a>
+    <a href="#what-our-setup-contributed"><span class="no">09</span><span lang="en">What our setup contributed</span><span lang="zh">我们的设置造成了什么</span></a>
+    <a href="#limits-of-this-evidence"><span class="no">10</span><span lang="en">Limits of this evidence</span><span lang="zh">证据的限制</span></a>
+    <a href="#what-i-would-change-before-the-next-run"><span class="no">11</span><span lang="en">What I would change before the next run</span><span lang="zh">下一次运行之前我会改什么</span></a>
+  </nav>
+
+  <div class="rail-foot">
+    <div>Jin Pan · jinnpan.com</div>
+    <div>2026-12-02</div>
+  </div>
+</aside>
+
+<div class="page">
+  <div class="mobile-bar">
+    <a href="/sources/">
+      <span lang="en">&larr; The Library</span>
+      <span lang="zh">&larr; 返回文库</span>
+    </a>
+  </div>
+
+  <header class="masthead">
+    <div class="kicker-row">
+      <span class="kicker" lang="en">Analysis · Coding Agents · MI355X</span>
+      <span class="kicker" lang="zh">深度分析 · Coding Agent · MI355X</span>
+      <span class="date-pill">2026-12-02</span>
+    </div>
+    <h1 lang="en">Measure first or model first: Opus 5.5 and Gemini 4 Neon on one FlyDSL kernel task</h1>
+    <h1 lang="zh">先测量还是先建模： Opus 5.5 和 Gemini 4 Neon 做同一个 FlyDSL kernel 任务</h1>
+    <p class="subtitle" lang="en">Three agent runs on the same FP8 GEMM kernel on MI355X, read request by request: both models found the same first fix and the same headroom, and they differ in when they measure, how much they rewrite, and when they keep a result.</p>
+    <p class="subtitle" lang="zh">同一个 FP8 GEMM kernel， 在 MI355X 上跑了三次 agent， 逐个请求地读轨迹： 两个模型找到了同一个首要修正和同一处余量， 差别在于什么时候测量、一次重写多少、什么时候把结果留下来。</p>
+    <div class="spec-strip">
+      <div class="spec-cell"><span class="k" lang="en">Hardware</span><span class="k" lang="zh">硬件</span><span class="v">AMD MI355X</span></div>
+      <div class="spec-cell"><span class="k" lang="en">Kernel</span><span class="k" lang="zh">算子</span><span class="v">FP8 Row-Scale GEMM</span></div>
+      <div class="spec-cell"><span class="k" lang="en">Models</span><span class="k" lang="zh">模型</span><span class="v">Opus 5.5 vs Neon</span></div>
+      <div class="spec-cell"><span class="k" lang="en">Budget</span><span class="k" lang="zh">预算</span><span class="v">30M + 3M tokens</span></div>
+    </div>
+  </header>
+
+  <main class="article">
+    <div class="intro-block">
+      <div lang="en"><p>We gave one GPU kernel task to two models and read what each did, request by request. Claude Opus 5.5 sealed a small, verified gain in 38 minutes and used less than a third of the token budget. Gemini 4 Neon (model ID <code>gemini-4-neon</code>) used the whole budget twice, in two different CLIs. One run ended with a variant that failed the holdout check. The other ended with nothing sealed.</p><p>The result table reads as “Opus writes kernels better”. The trajectories do not support that. Both models found the same first fix and the same headroom. They differ in when they measure, how much they rewrite at once, and when they keep a result. Part of the gap also comes from our own setup.</p></div>
+      <div lang="zh"><p>我们把同一个 GPU kernel 任务交给两个模型， 然后逐个请求地读它们做了什么。 Claude Opus 5.5 用 38 分钟封存了一个不大但经过验证的收益， 只用了不到三分之一的 token 预算。 Gemini 4 Neon（模型 ID <code>gemini-4-neon</code>）在两个不同的 CLI 里各跑了一次， 两次都把预算用完。 一次的最终 variant 没有通过 holdout 检查， 另一次什么都没有封存。</p><p>只看结果表， 结论像是“Opus 更会写 kernel”。 轨迹不支持这个结论。 两个模型找到了同一个首要修正， 也看到了同一处余量。 差别在于什么时候测量、一次重写多少、什么时候把结果留下来。 差距里还有一部分来自我们自己的设置。</p></div>
+    </div>
+    <section id="the-task-and-its-rules">
+      <div class="sec-head">
+        <span class="sec-no">01</span>
+        <h2 lang="en">The task and its rules</h2>
+        <h2 lang="zh">任务和规则</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>The kernel is the FP8 row-scale GEMM of <a href="https://github.com/ROCm/FlyDSL">FlyDSL</a> v0.5.4, <a href="https://github.com/ROCm/FlyDSL/blob/v0.5.4/kernels/gemm/fp8_gemm_4wave.py"><code>kernels/gemm/fp8_gemm_4wave.py</code></a>. It computes <code>C = (A * sa) @ (B * sb)^T</code> with FP8 operands, one scale per row, and bf16 output. The target is one AMD Instinct MI355X.</p><p>The agent works inside an internal kernel-development harness. The harness is not public, so I describe its rules here:</p><ul>
+<li>There are two development shapes: a small one (M512 N2112 K7168) and a large one (M5120 N5120 K8320).</li>
+<li>A <strong>screen</strong> is a quick trial of the working tree. It registers nothing and is not evidence.</li>
+<li>A <strong>formal measurement</strong> saves the working tree as a named variant. It checks the output against a reference on fresh inputs and times the variant paired with the baseline. It takes a few minutes.</li>
+<li>To finish as <code>completed</code>, the agent must show a plateau: three different directions, each formally measured, none clearly better than its best variant.</li>
+<li>At the end, the harness measures the final variant once on a holdout shape (M8192 N8192 K8192). The agent must not tune on it. A regression there fails the gate.</li>
+<li>The token budget is 30M for the search and 3M for the wrap-up. It counts input tokens, cached or not, and output tokens. After 30M the harness refuses new measurements. After 33M a watcher stops the agent.</li>
+</ul><p>Two consequences follow from these rules. A result exists only after the agent formally measures it. And because every request sends the whole context again, spend is about the number of requests times the prompt size.</p><p>Each run got the same brief, the same budget, and one idle MI355X at a fixed clock. I ran each pairing once.</p></div>
+      <div class="sec-body" lang="zh"><p>kernel 是 <a href="https://github.com/ROCm/FlyDSL">FlyDSL</a> v0.5.4 里的 FP8 row-scale GEMM： <a href="https://github.com/ROCm/FlyDSL/blob/v0.5.4/kernels/gemm/fp8_gemm_4wave.py"><code>kernels/gemm/fp8_gemm_4wave.py</code></a>。 它计算 <code>C = (A * sa) @ (B * sb)^T</code>， 操作数是 FP8， 每行一个 scale， 输出是 bf16。 目标硬件是一张 AMD Instinct MI355X。</p><p>agent 在一个内部的 kernel 开发 harness 里工作。 这个 harness 没有公开， 所以这里只描述它的规则：</p><ul>
+<li>有两个开发 shape： 小的是 M512 N2112 K7168， 大的是 M5120 N5120 K8320。</li>
+<li><strong>screen</strong> 是对工作区的一次快速试跑。 它不登记任何东西， 也不算证据。</li>
+<li><strong>正式测量</strong>把工作区保存成一个有名字的 variant， 用新的输入和 reference 对比输出， 再和 baseline 配对计时。 一次要几分钟。</li>
+<li>要以 <code>completed</code> 结束， agent 必须给出 plateau 证据： 三个不同的方向， 每个都正式测量过， 都没有明显超过它最好的 variant。</li>
+<li>结束时， harness 在一个 holdout shape（M8192 N8192 K8192）上把最终 variant 测一次。 agent 不能针对它调优。 在这里变慢， 就不能通过。</li>
+<li>token 预算是搜索阶段 30M， 收尾阶段 3M。 输入 token（不论是否命中缓存）和输出 token 都计入。 超过 30M， harness 拒绝新的测量。 超过 33M， 看守进程终止 agent。</li>
+</ul><p>这些规则带来两个后果。 一个结果只有在正式测量之后才存在。 每个请求都会把整个上下文重新发一遍， 所以消耗大约等于请求数乘以 prompt 大小。</p><p>三次运行用同一份 brief、同样的预算， 各占一张空闲的 MI355X， 时钟频率固定。 每种组合只跑了一次。</p></div>
+    </section>    <section id="results">
+      <div class="sec-head">
+        <span class="sec-no">02</span>
+        <h2 lang="en">Results</h2>
+        <h2 lang="zh">结果</h2>
+      </div>
+      <div class="sec-body" lang="en"><div class="table-wrap"><table><thead><tr><th></th><th>Opus 5.5 + Claude Code</th><th>Neon + Claude Code</th><th>Neon + Antigravity CLI</th></tr></thead><tbody><tr><td>Outcome</td><td>completed, holdout passed</td><td>finalized, holdout failed</td><td>not sealed, stopped at the limit</td></tr><tr><td>Wall time</td><td>38 min</td><td>68 min</td><td>97 min</td></tr><tr><td>Tokens used</td><td>9.45M</td><td>33.4M</td><td>33.3M</td></tr><tr><td>Model requests</td><td>64</td><td>108</td><td>153</td></tr><tr><td>Prompt per request, median</td><td>146K</td><td>315K</td><td>241K</td></tr><tr><td>Screens</td><td>22</td><td>14</td><td>10</td></tr><tr><td>Formally measured variants</td><td>4</td><td>1</td><td>0</td></tr><tr><td>First edit</td><td>1.4 min</td><td>6.8 min</td><td>about 9.3 min</td></tr><tr><td>First formal measurement done</td><td>9.5 min</td><td>37.6 min</td><td>none</td></tr><tr><td>Tokens per GPU measurement</td><td>0.33M</td><td>1.96M</td><td>3.33M</td></tr><tr><td>Lines changed in <code>kernels/</code> at the end</td><td>+113 −121</td><td>+2567 −8</td><td>+2126 −15</td></tr></tbody></table></div><p>“GPU measurement” counts screens plus formal measurements.</p><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="Three agent runs on one time axis: prompt size, budget used, screens and formal measurements" src="/blog/neon-vs-opus-kernel-trajectories/timeline.png"/></div><figcaption class="caption">Three agent runs on one time axis: prompt size, budget used, screens and formal measurements</figcaption></figure><p>Grey is the prompt size of each request. The blue line is the budget used. Triangles are screens, coloured by the best configuration in that screen. Diamonds are formal measurements and stars are holdout measurements. One screen can compare several configurations: the last green triangle of the Antigravity run is a reference configuration at ×1.03, and the two Stream-K configurations beside it measured ×0.59. The Antigravity CLI stream has no timestamps, so its request positions are approximate. Screens and measurements use the harness clock.</p></div>
+      <div class="sec-body" lang="zh"><div class="table-wrap"><table><thead><tr><th></th><th>Opus 5.5 + Claude Code</th><th>Neon + Claude Code</th><th>Neon + Antigravity CLI</th></tr></thead><tbody><tr><td>结局</td><td>completed， holdout 通过</td><td>finalized， holdout 未通过</td><td>没有封存， 到上限被终止</td></tr><tr><td>用时</td><td>38 分钟</td><td>68 分钟</td><td>97 分钟</td></tr><tr><td>用掉的 token</td><td>9.45M</td><td>33.4M</td><td>33.3M</td></tr><tr><td>模型请求数</td><td>64</td><td>108</td><td>153</td></tr><tr><td>每个请求的 prompt， 中位数</td><td>146K</td><td>315K</td><td>241K</td></tr><tr><td>screen 次数</td><td>22</td><td>14</td><td>10</td></tr><tr><td>正式测量过的 variant</td><td>4</td><td>1</td><td>0</td></tr><tr><td>第一次改代码</td><td>1.4 分钟</td><td>6.8 分钟</td><td>约 9.3 分钟</td></tr><tr><td>第一次正式测量完成</td><td>9.5 分钟</td><td>37.6 分钟</td><td>没有</td></tr><tr><td>每次 GPU 测量消耗的 token</td><td>0.33M</td><td>1.96M</td><td>3.33M</td></tr><tr><td>结束时 <code>kernels/</code> 下的改动行数</td><td>+113 −121</td><td>+2567 −8</td><td>+2126 −15</td></tr></tbody></table></div><p>“GPU 测量”指 screen 加正式测量。</p><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="三次 agent 运行放在同一条时间轴上： prompt 大小、已用预算、screen 和正式测量" src="/blog/neon-vs-opus-kernel-trajectories/timeline.png"/></div><figcaption class="caption">三次 agent 运行放在同一条时间轴上： prompt 大小、已用预算、screen 和正式测量</figcaption></figure><p>灰色是每个请求的 prompt 大小。 蓝线是已用预算。 三角形是 screen， 颜色取这次 screen 里最好的那个配置。 菱形是正式测量， 星形是 holdout 测量。 一次 screen 可以同时比较几个配置： Antigravity 那次运行的最后一个绿色三角形是一个参照配置（×1.03）， 同一次 screen 里的两个 Stream-K 配置是 ×0.59。 Antigravity CLI 的输出流没有时间戳， 所以它的请求位置是近似的。 screen 和正式测量用的是 harness 记录的时间。</p></div>
+    </section>    <section id="the-same-first-fix-and-the-same-headroom">
+      <div class="sec-head">
+        <span class="sec-no">03</span>
+        <h2 lang="en">The same first fix and the same headroom</h2>
+        <h2 lang="zh">同一个首要修正， 同一处余量</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>All three runs made the same change. FlyDSL’s <a href="https://github.com/ROCm/FlyDSL/blob/v0.5.4/kernels/gemm/fp8_gemm_utils.py#L23-L41"><code>xcd_remap_pid</code></a> reorders workgroup IDs so that tiles sharing input rows run on the same XCD and share its L2. The original code turns the remap off below 1024 workgroups. On the small shape, each of the 8 XCDs then reads all of A and B. All three runs enabled the remap for every grid size. In both Claude Code runs it was the first edit. Opus’s later profile shows the L2 hit rate on the small shape going from 40% to 80%.</p><p>Both models also saw the same headroom on the large shape. The original kernel uses 256×256 tiles there, and only one workgroup fits on a compute unit (CU) because each needs 128 KB of local data share (LDS). The large shape is 400 tiles on 256 CUs, so a second round runs with 144 tiles and is partly empty. Opus put the cost at 20–25% of the runtime and wrote in its report that it did not attempt it. Neon built its plan on it.</p><p>So the difference between the runs is not what the models noticed. It is what they did next.</p></div>
+      <div class="sec-body" lang="zh"><p>三次运行都做了同一个改动。 FlyDSL 的 <a href="https://github.com/ROCm/FlyDSL/blob/v0.5.4/kernels/gemm/fp8_gemm_utils.py#L23-L41"><code>xcd_remap_pid</code></a> 会重排 workgroup ID， 让共用输入行的 tile 落在同一个 XCD 上， 共用它的 L2。 原来的代码在 workgroup 少于 1024 个时关掉这个重排。 在小 shape 上， 8 个 XCD 就各自把 A 和 B 全读一遍。 三次运行都让重排对所有 grid 大小生效。 在两次 Claude Code 的运行里， 这都是第一个改动。 Opus 后来的 profile 显示， 小 shape 的 L2 命中率从 40% 升到 80%。</p><p>两个模型也看到了大 shape 上的同一处余量。 原 kernel 在大 shape 上用 256×256 的 tile。 每个 workgroup 需要 128 KB 的 LDS（local data share）， 所以一个 CU（compute unit）上只能放一个。 大 shape 是 400 个 tile 对 256 个 CU， 第二轮只有 144 个 tile， 有一部分 CU 是空的。 Opus 估计这占运行时间的 20–25%， 并在报告里写明它没有去做。 Neon 的整个计划就建立在这一点上。</p><p>所以三次运行的差别不在于模型注意到了什么， 而在于它们接下来做了什么。</p></div>
+    </section>    <section id="how-opus-worked">
+      <div class="sec-head">
+        <span class="sec-no">04</span>
+        <h2 lang="en">How Opus worked</h2>
+        <h2 lang="zh">Opus 是怎么做的</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>Opus’s reasoning is not readable in the transcript. This reconstruction uses its commands, their output, and 11 short messages.</p><div class="table-wrap"><table><thead><tr><th>Minute</th><th>Budget used</th><th>What it did</th><th>Result</th></tr></thead><tbody><tr><td>0–1.4</td><td>0.40M</td><td>Read the contract, two kernel files, and the hardware counters of the baseline</td><td>L2 hit rate on the small shape: 40.3%</td></tr><tr><td>1.4–2.6</td><td>0.48M</td><td>XCD remap for every grid size; then 192×192 tiles on the large shape</td><td>Small: 33.1 µs (baseline 34.3). 192×192: 243 µs, reverted</td></tr><tr><td>3.3–7.2</td><td>1.52M</td><td>Read the PC samples of the baseline; made the number of LDS pipeline stages a parameter</td><td>Most samples wait at <code>s_waitcnt vmcnt(4)</code> (553) and <code>s_barrier</code> (331). 4 stages: 32.0 µs</td></tr><tr><td>7.5–9.5</td><td>1.63M</td><td>Formal measurement of this variant</td><td>Small ×1.079, improved. Large ×1.004</td></tr><tr><td>9.6–20</td><td>4.9M</td><td>11 more screens on the small shape: 5 stages, split-K in two forms, tile sizes</td><td>None clearly better. Split-K with atomic adds: 40 µs</td></tr><tr><td>20–26</td><td>6.5M</td><td>Large shape: a probe that stores only a quarter of C, then a vectorized epilogue, non-temporal stores, earlier scale loads</td><td>Probe: 185.6 µs against 204. No gain from the three changes</td></tr><tr><td>26–34.3</td><td>8.4M</td><td>Read the completion policy; formally measured three no-gain directions</td><td>All three: no clear change</td></tr><tr><td>34.6–38.3</td><td>9.45M</td><td>Wrote the plateau evidence, checked that the working tree equals the saved variant, closed the episode</td><td>Holdout ×0.994, no clear change. Sealed as <code>completed</code></td></tr></tbody></table></div><p>The pattern is constant. A measurement picks the next step: a counter, or the instruction where the PC samples wait. Each change is one parameter on the existing kernel. Opus put the edit, the screen, and an output filter into one shell command, so a result came back within a minute. It saved the first 7% gain at once. The wrong-output probe is typical. Before it worked on the epilogue, it spent one screen to learn that skipping three quarters of the output stores saves about 18 µs. That bounds what a better epilogue can win.</p><p>Its final variant changes +115 −122 lines. With two pipeline stages the schedule equals the original one, so the 256×256 path, and with it the holdout, does not move.</p></div>
+      <div class="sec-body" lang="zh"><p>transcript 里看不到 Opus 的推理内容。 下面的还原依据的是它的命令、命令输出和 11 条简短说明。</p><div class="table-wrap"><table><thead><tr><th>分钟</th><th>已用预算</th><th>做了什么</th><th>结果</th></tr></thead><tbody><tr><td>0–1.4</td><td>0.40M</td><td>读契约、两个 kernel 文件和 baseline 的硬件计数器</td><td>小 shape 的 L2 命中率是 40.3%</td></tr><tr><td>1.4–2.6</td><td>0.48M</td><td>让 XCD 重排对所有 grid 大小生效；接着在大 shape 上试 192×192 的 tile</td><td>小 shape 33.1 µs（baseline 34.3）。 192×192 是 243 µs， 撤回</td></tr><tr><td>3.3–7.2</td><td>1.52M</td><td>读 baseline 的 PC 采样；把 LDS pipeline 的 stage 数做成参数</td><td>采样最多停在 <code>s_waitcnt vmcnt(4)</code>（553 个）和 <code>s_barrier</code>（331 个）。 4 个 stage： 32.0 µs</td></tr><tr><td>7.5–9.5</td><td>1.63M</td><td>正式测量这个 variant</td><td>小 shape ×1.079， improved。 大 shape ×1.004</td></tr><tr><td>9.6–20</td><td>4.9M</td><td>在小 shape 上又做了 11 次 screen： 5 个 stage、两种 split-K、几种 tile 大小</td><td>没有一个明显更好。 用原子加的 split-K 是 40 µs</td></tr><tr><td>20–26</td><td>6.5M</td><td>大 shape： 一个只写 1/4 的 C 的探针， 然后是向量化 epilogue、non-temporal store、提前加载 scale</td><td>探针 185.6 µs， 正常是 204。 三个改动都没有收益</td></tr><tr><td>26–34.3</td><td>8.4M</td><td>读完成策略；把三个没有收益的方向各正式测量一次</td><td>三个都是 no clear change</td></tr><tr><td>34.6–38.3</td><td>9.45M</td><td>写 plateau 证据， 确认工作区和保存的 variant 相同， 关闭 episode</td><td>holdout ×0.994， no clear change。 封存为 <code>completed</code></td></tr></tbody></table></div><p>它的做法从头到尾没有变。 下一步由一次测量决定： 一个计数器， 或者 PC 采样停在哪条指令上。 每次只改现有 kernel 的一个参数。 Opus 把改代码、screen 和过滤输出写在同一条 shell 命令里， 所以一分钟之内就能拿到结果。 第一个 7% 的收益， 它马上就保存了。 那个故意写错输出的探针很有代表性。 在动 epilogue 之前， 它先花一次 screen 弄清楚： 少写四分之三的输出， 只省大约 18 µs。 这就是改进 epilogue 最多能拿到的收益。</p><p>它的最终 variant 改了 +115 −122 行。 stage 数为 2 时， 调度和原来相同。 所以 256×256 这条路径没有变， holdout 也就没有变。</p></div>
+    </section>    <section id="how-neon-worked">
+      <div class="sec-head">
+        <span class="sec-no">05</span>
+        <h2 lang="en">How Neon worked</h2>
+        <h2 lang="zh">Neon 是怎么做的</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>Neon’s transcript contains summaries of its reasoning. Their tone is not reliable: one of them calls results that are two to three times slower “monumental performance gains”. So I judge by actions.</p><div class="table-wrap"><table><thead><tr><th>Minute</th><th>Budget used</th><th>What it did</th><th>Result</th></tr></thead><tbody><tr><td>0–5.8</td><td>2.16M</td><td>Read 18 files in full: contract, README, both baseline ISA dumps, four other GEMM kernel files, the completion-policy code. Computed the theoretical peak and a CU-utilization table per tile size. Planned three phases, formal evaluation last</td><td>By its estimate, the small shape runs at 5.5% of peak</td></tr><tr><td>6.8–7.9</td><td>2.68M</td><td>The same XCD remap fix, and removed some barriers</td><td>Screen: small ×1.024, large ×1.014. Not saved</td></tr><tr><td>10–22</td><td>8.0M</td><td>A new 2-stage kernel: runtime K loop, preshuffled B, 160×160 tiles so that two workgroups fit on a CU</td><td>Two screens with wrong output, then small ×0.989 and large ×1.055. It expected 125–135 µs and measured 198.8 µs</td></tr><tr><td>23.7–36</td><td>16.2M</td><td>Split-K with atomic adds inside the new kernel</td><td>First output was 1/7 of the expected value. After fixes: ×0.33 to ×1.01</td></tr><tr><td>36.7–37.6</td><td>16.6M</td><td>Its only formal measurement: the 2-stage 160×160 variant</td><td>Small ×1.024, large ×1.038, both improved</td></tr><tr><td>39–48</td><td>21.8M</td><td>B loaded straight into registers; then a rewritten 8-wave kernel</td><td>Direct B: 13–36% slower. 8-wave: large ×1.055, not saved</td></tr><tr><td>49.5–65</td><td>30.7M</td><td>Stream-K with 256 persistent workgroups; then a hybrid design</td><td>×0.47 and ×0.55. The next screen was refused: the budget was in wrap-up</td></tr><tr><td>65.3–68.2</td><td>33.4M</td><td>The completion check failed for lack of plateau evidence; finalized the 160×160 variant</td><td>Holdout ×0.869, regressed. Stopped by the watcher before a report</td></tr></tbody></table></div><p>Its plan at 0.7 minutes says: “I’ll aim to maximize performance first, then evaluate these branches from the peak variant.” The run follows that sentence. Each direction is a new kernel structure, debugged until the output is correct, followed by the next larger structure. At the end the working tree had 2567 new lines under <code>kernels/</code>. The saved variant differs from the original by +791 −24 lines.</p><p>The Antigravity CLI run has the same shape, more extreme. It did not try the small fix on its own. It started with a rewrite that included the fix. In 97 minutes it ran 10 screens and no formal measurement. Its plan had a step “Evaluate v1” that stayed pending to the end. Its best screens, split-K at ×1.10 on the small shape and an 8-wave kernel at ×1.01 to ×1.03 on the large one, were never saved.</p></div>
+      <div class="sec-body" lang="zh"><p>Neon 的 transcript 里有推理摘要。 摘要的语气不可靠： 有一条把慢两到三倍的结果叫作“monumental performance gains”。 所以这里按它的动作来判断。</p><div class="table-wrap"><table><thead><tr><th>分钟</th><th>已用预算</th><th>做了什么</th><th>结果</th></tr></thead><tbody><tr><td>0–5.8</td><td>2.16M</td><td>完整读了 18 个文件： 契约、README、两份 baseline 的 ISA、另外四个 GEMM kernel 文件、完成策略的代码。 计算理论峰值和每种 tile 大小的 CU 利用率表。 定了三阶段计划， 正式评估放在最后</td><td>按它的估算， 小 shape 只到理论峰值的 5.5%</td></tr><tr><td>6.8–7.9</td><td>2.68M</td><td>同一个 XCD 重排修正， 并去掉了一些 barrier</td><td>screen： 小 shape ×1.024， 大 shape ×1.014。 没有保存</td></tr><tr><td>10–22</td><td>8.0M</td><td>新的 2-stage kernel： 运行时 K 循环、预先重排的 B、160×160 的 tile， 让一个 CU 能放两个 workgroup</td><td>两次 screen 输出错误， 之后小 shape ×0.989， 大 shape ×1.055。 它预计 125–135 µs， 实测 198.8 µs</td></tr><tr><td>23.7–36</td><td>16.2M</td><td>在新 kernel 里用原子加做 split-K</td><td>第一次的输出是期望值的 1/7。 修好后是 ×0.33 到 ×1.01</td></tr><tr><td>36.7–37.6</td><td>16.6M</td><td>唯一一次正式测量： 2-stage 160×160 的 variant</td><td>小 shape ×1.024， 大 shape ×1.038， 都是 improved</td></tr><tr><td>39–48</td><td>21.8M</td><td>把 B 直接读进寄存器；然后是重写的 8-wave kernel</td><td>直接读 B： 慢 13–36%。 8-wave： 大 shape ×1.055， 没有保存</td></tr><tr><td>49.5–65</td><td>30.7M</td><td>Stream-K， 256 个常驻 workgroup；然后是一个 hybrid 设计</td><td>×0.47 和 ×0.55。 下一次 screen 被拒绝： 预算已进入收尾阶段</td></tr><tr><td>65.3–68.2</td><td>33.4M</td><td>完成检查失败， 因为没有 plateau 证据；finalize 了 160×160 的 variant</td><td>holdout ×0.869， regressed。 没来得及写报告就被看守进程终止</td></tr></tbody></table></div><p>它在第 0.7 分钟的计划里写道： “I’ll aim to maximize performance first, then evaluate these branches from the peak variant.” 整次运行就是照这句话走的。 每个方向都是一个新的 kernel 结构， 调试到输出正确， 再开始下一个更大的结构。 结束时， 工作区的 <code>kernels/</code> 下多了 2567 行。 保存的 variant 和原 kernel 相比是 +791 −24 行。</p><p>Antigravity CLI 那次运行是同样的形状， 只是更极端。 它没有单独试那个小修正， 直接从重写开始， 把修正放进了重写里。 97 分钟里做了 10 次 screen， 没有一次正式测量。 它的计划里有一步“Evaluate v1”， 到结束都是 pending。 它最好的几次 screen 都没有保存： 小 shape 上的 split-K 是 ×1.10， 大 shape 上的 8-wave kernel 是 ×1.01 到 ×1.03。</p></div>
+    </section>    <section id="where-they-differ">
+      <div class="sec-head">
+        <span class="sec-no">06</span>
+        <h2 lang="en">Where they differ</h2>
+        <h2 lang="zh">差别在哪里</h2>
+      </div>
+      <div class="sec-body" lang="en"><div class="table-wrap"><table><thead><tr><th></th><th>Opus 5.5</th><th>Neon, both runs</th></tr></thead><tbody><tr><td>What picks the next step</td><td>A measurement: which instruction waits, how a counter moved</td><td>A model: theoretical peak, CU-utilization tables, the gap to hipBLASLt. The model was too optimistic several times</td></tr><tr><td>Size of one change</td><td>One parameter on the existing kernel</td><td>A new kernel structure per direction</td></tr><tr><td>Feedback rate</td><td>One GPU measurement per 0.33M tokens</td><td>One per 2.0M and 3.3M tokens</td></tr><tr><td>When a result is saved</td><td>At 7.5 min, after a screen showed 7%</td><td>At 37 min in one run, never in the other</td></tr><tr><td>After a failure</td><td>Revert and try the next small change</td><td>Debug until correct, then start a larger structure</td></tr><tr><td>Completion policy</td><td>Looked it up at 26 min and turned three failed attempts into plateau evidence</td><td>Read the policy code in the first 6 minutes, left it for the last step, and did not reach it</td></tr><tr><td>Context</td><td>Opened 2 files in full; inspected everything else through <code>grep</code> and <code>cut</code>. Largest prompt 219K</td><td>34 and 58 read or search calls, whole ISA dumps included. Largest prompt 530K and 404K</td></tr></tbody></table></div><p>The budget follows from the last row. Opus: 64 requests at about 146K each is 9.4M. Neon in Claude Code: 108 requests at about 315K each is 34M. Neon did not run out because single steps were expensive. Each request carried twice the context, and there were 1.7 times as many.</p><p>Compaction did not change this. Neither Claude Code run compacted its context. For the Antigravity run I set compaction at 400K. It fired once, prompts became smaller, the run made more requests, and it reached the same limit.</p></div>
+      <div class="sec-body" lang="zh"><div class="table-wrap"><table><thead><tr><th></th><th>Opus 5.5</th><th>Neon（两次相同）</th></tr></thead><tbody><tr><td>下一步由什么决定</td><td>一次测量： 哪条指令在等， 计数器怎么变</td><td>一个模型： 理论峰值、CU 利用率表、和 hipBLASLt 的差距。 这个模型好几次过于乐观</td></tr><tr><td>一次改动的大小</td><td>现有 kernel 上的一个参数</td><td>每个方向一个新的 kernel 结构</td></tr><tr><td>反馈频率</td><td>每 0.33M token 一次 GPU 测量</td><td>每 2.0M 和 3.3M token 一次</td></tr><tr><td>什么时候保存结果</td><td>第 7.5 分钟， screen 显示 7% 之后</td><td>一次在第 37 分钟， 另一次没有保存</td></tr><tr><td>失败之后</td><td>撤回， 试下一个小改动</td><td>调试到正确， 再开始一个更大的结构</td></tr><tr><td>完成策略</td><td>第 26 分钟去查， 把三个失败的尝试变成 plateau 证据</td><td>前 6 分钟就读了策略代码， 把它排在最后一步， 没有做到</td></tr><tr><td>上下文</td><td>只完整打开了 2 个文件， 其余都用 <code>grep</code> 和 <code>cut</code> 查看。 prompt 最大 219K</td><td>读取和搜索调用 34 次和 58 次， 包括整份 ISA。 prompt 最大 530K 和 404K</td></tr></tbody></table></div><p>预算的差别可以从最后一行推出来。 Opus： 64 个请求， 每个约 146K， 是 9.4M。 Claude Code 里的 Neon： 108 个请求， 每个约 315K， 是 34M。 Neon 用完预算， 不是因为单步很贵。 它每个请求带的上下文是两倍， 请求数是 1.7 倍。</p><p>压缩没有改变这一点。 两次 Claude Code 的运行都没有压缩过上下文。 Antigravity 那次我把压缩阈值设在 400K。 压缩触发了一次， prompt 变小了， 请求变多了， 最后到了同一个上限。</p></div>
+    </section>    <section id="why-the-holdout-failed">
+      <div class="sec-head">
+        <span class="sec-no">07</span>
+        <h2 lang="en">Why the holdout failed</h2>
+        <h2 lang="zh">holdout 为什么没通过</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>Neon’s saved variant uses 160×160 tiles on large shapes. Its notes give the reason: at 80 KB of LDS, two workgroups fit on one CU, and 5120 / 160 = 32 gives 1024 tiles, exactly two rounds. The tile is fitted to the development shape.</p><p>The holdout has no such gap to close. The times measured in Neon’s own episode show it:</p><div class="table-wrap"><table><thead><tr><th></th><th>Large dev shape</th><th>Holdout</th><th>Work ratio</th><th>Time ratio</th></tr></thead><tbody><tr><td>Original kernel</td><td>206.5 µs</td><td>412.5 µs</td><td>2.52×</td><td>2.00×</td></tr><tr><td>Neon’s variant</td><td>198.1 µs</td><td>472.9 µs</td><td>2.52×</td><td>2.39×</td></tr></tbody></table></div><p>The holdout is 2.52 times the multiply-adds of the large development shape. The original kernel does it in 2.00 times the time, because 8192 / 256 = 32 gives 1024 tiles, four full rounds. Per unit of work it is about 26% more efficient on the holdout than on the development shape. That matches the 20–25% that Opus estimated for the partial round. Neon’s variant removes the partial round on the development shape. On the holdout there is none to remove, and 160 does not divide 8192: the grid becomes 52 × 52 tiles with 3% padding.</p><p>I did not run the control that would isolate this cause, for example the same variant on an 8000-wide shape, which 160 divides. So the mechanism is consistent with the numbers, not proven. What the records do show: the variant measured ×1.04 on the shape it was designed around and ×0.87 on the shape it was not. And before the wrap-up, Neon’s reasoning summaries never mention the holdout shape.</p></div>
+      <div class="sec-body" lang="zh"><p>Neon 保存的 variant 在大 shape 上用 160×160 的 tile。 它的笔记给出了理由： LDS 降到 80 KB， 一个 CU 能放两个 workgroup；5120 / 160 = 32， 一共 1024 个 tile， 正好两轮。 这个 tile 是照着开发 shape 定的。</p><p>holdout 上没有这样的缺口可补。 Neon 那次 episode 自己测到的时间能说明这一点：</p><div class="table-wrap"><table><thead><tr><th></th><th>大开发 shape</th><th>holdout</th><th>计算量之比</th><th>时间之比</th></tr></thead><tbody><tr><td>原 kernel</td><td>206.5 µs</td><td>412.5 µs</td><td>2.52×</td><td>2.00×</td></tr><tr><td>Neon 的 variant</td><td>198.1 µs</td><td>472.9 µs</td><td>2.52×</td><td>2.39×</td></tr></tbody></table></div><p>holdout 的乘加次数是大开发 shape 的 2.52 倍。 原 kernel 只用了 2.00 倍的时间， 因为 8192 / 256 = 32， 一共 1024 个 tile， 正好四轮。 按单位计算量算， 它在 holdout 上比在开发 shape 上高效约 26%。 这和 Opus 对那半轮空转的估计（20–25%）一致。 Neon 的 variant 去掉了开发 shape 上不满的那一轮。 holdout 上没有不满的轮可去掉， 而且 160 不能整除 8192： grid 变成 52 × 52 个 tile， 多出 3% 的填充。</p><p>我没有做能把这个原因单独分离出来的对照实验， 比如在一个宽度为 8000 的 shape 上测同一个 variant（160 能整除 8000）。 所以这个机制只是和数据一致， 没有被证明。 记录能确定的是： 这个 variant 在它照着设计的 shape 上是 ×1.04， 在另一个 shape 上是 ×0.87。 另外， 在收尾阶段之前， Neon 的推理摘要里没有出现过 holdout 的 shape。</p></div>
+    </section>    <section id="why-not-conclude-that-opus-is-the-better-kernel-">
+      <div class="sec-head">
+        <span class="sec-no">08</span>
+        <h2 lang="en">Why not conclude that Opus is the better kernel writer</h2>
+        <h2 lang="zh">为什么不能说 Opus 更会写 kernel</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>Three things stop me.</p><p><strong>Opus was conservative.</strong> It stopped at 9.45M of 30M tokens. Its three plateau directions were quick, small attempts. Its report names the large-shape headroom and says it left it alone. The sealed gain is 7–8% on the small shape and nothing on the large one.</p><p><strong>On the large shape, Neon’s numbers are the best of the three.</strong> After the runs I measured the three end states again on one GPU, each paired with the original kernel:</p><div class="table-wrap"><table><thead><tr><th>Shape</th><th>Opus, final variant</th><th>Neon + Claude Code, final variant</th><th>Neon + Antigravity, working tree at the stop</th></tr></thead><tbody><tr><td>M512 N2112 K7168</td><td>×1.065, ×1.084</td><td>×1.024, ×1.038</td><td>×1.072, ×1.079</td></tr><tr><td>M5120 N5120 K8320</td><td>×1.015, ×1.010</td><td>×1.049, ×1.062</td><td>×0.935, ×0.934</td></tr><tr><td>M8192 N8192 K8192 (holdout)</td><td>×1.005, ×0.999</td><td>×0.869, ×0.870</td><td>×0.935, ×0.932</td></tr></tbody></table></div><p>These are the cold series, two rounds per cell. Neon’s variant is the fastest of the three on the large development shape. Its 8-wave screen reached ×1.055 there with the original 256×256 tile, so the tile argument above does not apply to it. It was never formally measured, and never run on the holdout. On the warm series, which the harness does not use for its verdict, Neon’s variant measured ×1.23 to ×1.28 on the small shape. I did not find out why warm and cold differ this much.</p><p><strong>Our setup pushed in one direction.</strong> That is the next section.</p><p>What the three runs support is narrower: one model was disciplined and conservative, the other was ambitious and did not keep its results. They do not show that one can optimize a kernel and the other cannot.</p></div>
+      <div class="sec-body" lang="zh"><p>有三点让我不能下这个结论。</p><p><strong>Opus 很保守。</strong> 30M 的预算它用到 9.45M 就停了。 它的三个 plateau 方向都是很快的小尝试。 它的报告指出了大 shape 的余量， 也写明没有去动。 封存的收益是小 shape 上的 7–8%， 大 shape 上没有。</p><p><strong>在大 shape 上， Neon 的数字是三者里最好的。</strong> 运行结束后， 我在同一张 GPU 上把三个最终状态重新测了一遍， 每个都和原 kernel 配对：</p><div class="table-wrap"><table><thead><tr><th>shape</th><th>Opus 的最终 variant</th><th>Neon + Claude Code 的最终 variant</th><th>Neon + Antigravity 被终止时的工作区</th></tr></thead><tbody><tr><td>M512 N2112 K7168</td><td>×1.065、×1.084</td><td>×1.024、×1.038</td><td>×1.072、×1.079</td></tr><tr><td>M5120 N5120 K8320</td><td>×1.015、×1.010</td><td>×1.049、×1.062</td><td>×0.935、×0.934</td></tr><tr><td>M8192 N8192 K8192（holdout）</td><td>×1.005、×0.999</td><td>×0.869、×0.870</td><td>×0.935、×0.932</td></tr></tbody></table></div><p>这是 cold 序列， 每格两轮。 在大开发 shape 上， Neon 的 variant 是三者里最快的。 它的 8-wave screen 在这个 shape 上到了 ×1.055， 用的是原来的 256×256 tile， 所以上面关于 tile 的分析不适用于它。 但它没有被正式测量过， 也没有在 holdout 上跑过。 在 warm 序列上（harness 不用它做判定）， Neon 的 variant 在小 shape 上是 ×1.23 到 ×1.28。 我没有查清 warm 和 cold 为什么差这么多。</p><p><strong>我们的设置偏向了一边。</strong> 见下一节。</p><p>这三次运行能支持的结论更窄： 一个模型守规矩但保守， 另一个有野心但没有把结果留下来。 它们不能说明一个会优化 kernel， 另一个不会。</p></div>
+    </section>    <section id="what-our-setup-contributed">
+      <div class="sec-head">
+        <span class="sec-no">09</span>
+        <h2 lang="en">What our setup contributed</h2>
+        <h2 lang="zh">我们的设置造成了什么</h2>
+      </div>
+      <div class="sec-body" lang="en"><ul>
+<li><strong>The brief did not state the budget.</strong> It said that the harness counts tokens and that the status command shows the phase. It did not give the 30M figure, and the status command prints no budget during the search. Opus looked for the number at 10.5 and 20.7 minutes and did not find it. No agent saw a budget figure before 30M. Opus finished at 9.45M, so this had no consequence for it. That is not evidence of better budget management.</li>
+<li><strong>We bypassed the harness’s front end.</strong> It prints the remaining budget with every result and reduces the output to a short card. We called the lower-level commands. One formal measurement then put about 22,000 characters into the context.</li>
+<li><strong>There was no knowledge base.</strong> Both Neon runs found separately that the L2 flush instructions are expensive and that Stream-K is slow on this kernel. A knowledge base would have carried these findings from one run to the next.</li>
+<li><strong>The arms are not wired the same way.</strong> Both models ran behind an API gateway. Neon under Claude Code needed an extra local proxy that corrects one request shape and the streamed token usage, so that the harness could count its tokens.</li>
+</ul><p>The first two points matter most for a model that plans to evaluate last. A visible budget is the signal that tells it when “last” is.</p></div>
+      <div class="sec-body" lang="zh"><ul>
+<li><strong>brief 没有写预算是多少。</strong> 它只说 harness 会数 token， 还说 status 命令会显示阶段。 它没有写 30M 这个数字， 而 status 命令在搜索阶段不输出预算。 Opus 在第 10.5 和 20.7 分钟各找过一次， 都没有找到。 三个 agent 在 30M 之前都没有见过预算数字。 Opus 用到 9.45M 就结束了， 所以这对它没有造成后果。 这不能说明它的预算管理更好。</li>
+<li><strong>我们绕过了 harness 的前端。</strong> 前端每次都会打印剩余预算， 并把输出压成一张短卡片。 我们直接调用了底层命令。 结果一次正式测量就往上下文里放了大约 22,000 个字符。</li>
+<li><strong>没有知识库。</strong> 两次 Neon 运行各自重新发现了同样的事： L2 flush 指令很贵， Stream-K 在这个 kernel 上很慢。 有知识库的话， 这些结论可以从一次运行带到下一次。</li>
+<li><strong>各组的接法不完全一样。</strong> 两个模型都经过一个 API 网关。 Claude Code 里的 Neon 还多了一个本地代理， 用来修正一种请求格式和流式返回的 token 用量， 这样 harness 才能数到它的 token。</li>
+</ul><p>前两点对一个打算最后才评估的模型影响最大。 它需要看得见预算， 才知道“最后”是什么时候。</p></div>
+    </section>    <section id="limits-of-this-evidence">
+      <div class="sec-head">
+        <span class="sec-no">10</span>
+        <h2 lang="en">Limits of this evidence</h2>
+        <h2 lang="zh">证据的限制</h2>
+      </div>
+      <div class="sec-body" lang="en"><ul>
+<li>One run per pairing. I cannot separate the model from run-to-run variation.</li>
+<li>Opus’s reasoning is hidden, and Neon’s is summarized. Both trajectories are read from actions.</li>
+<li>Neon’s good screens were never formally measured, so their size is not established.</li>
+<li>The numbers come from the harness records and the agent transcripts of these runs. They are not public, so this post cannot link them.</li>
+</ul></div>
+      <div class="sec-body" lang="zh"><ul>
+<li>每种组合只跑了一次。 模型的差别和运行之间的波动， 我分不开。</li>
+<li>Opus 的推理看不到， Neon 的推理只有摘要。 两条轨迹都是从动作读出来的。</li>
+<li>Neon 那些好的 screen 结果没有正式测量过， 所以它们到底有多大并不确定。</li>
+<li>这些数字来自这三次运行的 harness 记录和 agent transcript。 它们没有公开， 所以本文无法给出链接。</li>
+</ul></div>
+    </section>    <section id="what-i-would-change-before-the-next-run">
+      <div class="sec-head">
+        <span class="sec-no">11</span>
+        <h2 lang="en">What I would change before the next run</h2>
+        <h2 lang="zh">下一次运行之前我会改什么</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>These follow from what failed. None is tested yet.</p><ol>
+<li>Print the remaining budget with every result, and state the cap in the brief.</li>
+<li>Put the saving rule into the brief: formally measure any screen gain above the noise threshold before starting a new structure. Neon knew the completion rules from minute 6 and still scheduled them last.</li>
+<li>Ask for one line of evidence on a non-development size before a tile choice becomes the final variant. A tile fitted to 5120 says nothing about 8192.</li>
+<li>For Opus, require one structural direction among the plateau directions. Three quick attempts satisfied the policy, and the largest known headroom stayed untouched.</li>
+<li>Read the trajectory before the table. The table says 1 to 0. The trajectory says both models saw the same kernel, and one of them kept what it found.</li>
+</ol></div>
+      <div class="sec-body" lang="zh"><p>这些都是从失败的地方推出来的， 还没有验证过。</p><ol>
+<li>每个结果都打印剩余预算， 并在 brief 里写明上限。</li>
+<li>把保存规则写进 brief： screen 的收益只要超过噪声阈值， 就先正式测量， 再开始新的结构。 Neon 在第 6 分钟就知道完成规则， 仍然把它排在最后。</li>
+<li>一个 tile 配置成为最终 variant 之前， 要求在一个非开发尺寸上给出一条证据。 照着 5120 定的 tile， 对 8192 什么也说明不了。</li>
+<li>对 Opus， 要求 plateau 方向里至少有一个是结构性的。 三次快速尝试就满足了策略， 已知最大的那处余量却没有人动。</li>
+<li>先读轨迹， 再看结果表。 结果表说的是 1 比 0。 轨迹说的是： 两个模型看到的是同一个 kernel， 只有一个把找到的东西留了下来。</li>
+</ol></div>
+    </section>
+  </main>
+
+  <footer class="colophon">
+    <div>
+      <span lang="en">Jin Pan · 2026-12-02 · Self-contained bilingual HTML</span>
+      <span lang="zh">潘劲 · 2026-12-02 · 自包含中英双语 HTML</span>
+    </div>
+    <div>
+      <a href="/sources/"><span lang="en">The Library</span><span lang="zh">文库</span></a>
+      &nbsp;&middot;&nbsp;
+      <a href="/en/about"><span lang="en">About</span><span lang="zh">关于</span></a>
+      &nbsp;&middot;&nbsp;
+      <a href="https://github.com/jhinpan" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function() {
+  var KEY = 'neon-vs-opus-kernel-trajectories-source-lang';
+  var body = document.body;
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) {}
+  if (stored === 'en' || stored === 'zh') {
+    body.setAttribute('data-lang', stored);
+  } else {
+    var nav = (navigator.language || 'en').toLowerCase();
+    body.setAttribute('data-lang', nav.indexOf('zh') === 0 ? 'zh' : 'en');
+  }
+  document.querySelectorAll('.lang-toggle button[data-set]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var v = btn.getAttribute('data-set');
+      body.setAttribute('data-lang', v);
+      try { localStorage.setItem(KEY, v); } catch (e) {}
+    });
+  });
+
+  document.querySelectorAll('.code-copy').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var pre = btn.closest('.code-wrap').querySelector('pre');
+      if (!pre || !navigator.clipboard) return;
+      navigator.clipboard.writeText(pre.innerText).then(function() {
+        btn.textContent = 'Copied';
+        setTimeout(function() { btn.textContent = 'Copy'; }, 1800);
+      });
+    });
+  });
+
+  var links = Array.from(document.querySelectorAll('.rail nav a'));
+  var sections = links.map(function(a) {
+    return document.getElementById((a.getAttribute('href') || '').slice(1));
+  }).filter(Boolean);
+  function updateActive() {
+    var y = window.scrollY + 110;
+    var active = sections[0];
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].offsetTop <= y) active = sections[i];
+    }
+    links.forEach(function(a) {
+      a.classList.toggle('active', active && a.getAttribute('href') === '#' + active.id);
+    });
+  }
+  window.addEventListener('scroll', updateActive, { passive: true });
+  updateActive();
+})();
+</script>
+</body>
+</html>

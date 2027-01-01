@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NeMo-RL vs slime: RL Training Framework Comparison · Jin Pan</title>
+<meta name="description" content="Deep comparison of two RL training frameworks: algorithms, engineering quality, MoE support, and ROCm compatibility" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Lora:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: #f3f1ec;
+  --bg2: #e7e4dc;
+  --card: #fbfaf7;
+  --ink: #1c1d21;
+  --ink2: #35373e;
+  --ink3: #656873;
+  --ink4: #9396a2;
+  --rule: #d2cfc6;
+  --rule2: #b5b1a5;
+  --accent: #a63232;
+  --accent-soft: #f7dfdf;
+  --link: #186b68;
+  --grid: rgba(28, 29, 33, 0.03);
+  --display: 'Archivo Black', 'Noto Sans SC', sans-serif;
+  --serif: 'Lora', 'Noto Serif SC', Georgia, serif;
+  --sans: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --rail-w: 232px;
+  --max-content: 740px;
+  --astro-code-background: #1a1d22;
+  --astro-code-foreground: #ede9e0;
+  --astro-code-token-constant: #8ac6f2;
+  --astro-code-token-string: #9bd6a8;
+  --astro-code-token-comment: #858d99;
+  --astro-code-token-keyword: #f2a868;
+  --astro-code-token-parameter: #ede9e0;
+  --astro-code-token-function: #7dc4ff;
+  --astro-code-token-string-expression: #9bd6a8;
+  --astro-code-token-punctuation: #a3abb8;
+  --astro-code-token-link: #7dc4ff;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  padding-left: var(--rail-w);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 16.5px;
+  line-height: 1.78;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+body[data-lang="zh"] {
+  font-size: 16px;
+  line-height: 1.88;
+}
+
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+a:hover { color: var(--accent); }
+
+code {
+  font-family: var(--mono);
+  font-size: 0.84em;
+  background: var(--bg2);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 1px 5px;
+  color: var(--ink);
+}
+pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: inherit;
+}
+
+/* ============ LANGUAGE TOGGLE ============ */
+body[data-lang="en"] [lang="zh"]:not(html) { display: none !important; }
+body[data-lang="zh"] [lang="en"]:not(html) { display: none !important; }
+
+.lang-toggle {
+  position: fixed;
+  top: 16px;
+  right: 18px;
+  z-index: 300;
+  display: inline-flex;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.16);
+}
+.lang-toggle button {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--rule2);
+  color: var(--ink2);
+  padding: 7px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+}
+.lang-toggle button:last-child { border-right: none; }
+.lang-toggle button:hover { color: var(--accent); }
+body[data-lang="en"] .lang-toggle button[data-set="en"],
+body[data-lang="zh"] .lang-toggle button[data-set="zh"] {
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* ============ LEFT RAIL ============ */
+.rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--rail-w);
+  height: 100vh;
+  overflow-y: auto;
+  padding: 26px 18px 34px;
+  background: var(--bg2);
+  border-right: 1px solid var(--rule2);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+}
+.rail-home {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  text-decoration: none;
+  margin-bottom: 22px;
+}
+.rail-home:hover { color: var(--accent); }
+
+.rail-stamp {
+  border: 1px solid var(--rule2);
+  background: var(--card);
+  padding: 10px 11px;
+  margin-bottom: 22px;
+}
+.rail-stamp .title {
+  display: block;
+  font-family: var(--display);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.rail-stamp .sub {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink3);
+}
+
+.rail-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink4);
+  margin: 0 0 8px;
+}
+.rail nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rail nav a {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 6px;
+  align-items: baseline;
+  padding: 5px 8px;
+  margin: 0 -8px;
+  border-radius: 3px;
+  font-family: var(--sans);
+  font-size: 12px;
+  line-height: 1.42;
+  color: var(--ink2);
+  text-decoration: none;
+}
+.rail nav a .no {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink4);
+}
+.rail nav a:hover { background: rgba(128, 128, 128, 0.09); color: var(--ink); }
+.rail nav a.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.rail nav a.active .no { color: var(--accent); }
+
+.rail-foot {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink3);
+  line-height: 1.65;
+}
+
+/* ============ PAGE SHELL ============ */
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 54px clamp(20px, 5vw, 56px) 92px;
+}
+.mobile-bar {
+  display: none;
+  margin-bottom: 22px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.mobile-bar a { color: var(--ink3); text-decoration: none; }
+
+/* ============ MASTHEAD ============ */
+.masthead {
+  max-width: 820px;
+  padding-bottom: 30px;
+  border-bottom: 2px solid var(--ink);
+}
+.kicker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 14px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+.kicker { color: var(--accent); font-weight: 600; }
+.date-pill {
+  padding: 2px 8px;
+  border: 1px solid var(--rule2);
+  background: var(--card);
+  color: var(--ink3);
+}
+.masthead h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(30px, 4.4vw, 46px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+}
+body[data-lang="zh"] .masthead h1 {
+  font-size: clamp(27px, 3.8vw, 40px);
+  line-height: 1.28;
+}
+.subtitle {
+  margin: 16px 0 0;
+  max-width: 700px;
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--ink2);
+}
+body[data-lang="zh"] .subtitle { font-size: 16.5px; line-height: 1.8; }
+
+.spec-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 24px;
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+}
+.spec-cell {
+  padding: 11px 13px;
+  border-left: 1px solid var(--rule2);
+}
+.spec-cell:first-child { border-left: none; }
+.spec-cell .k {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+.spec-cell .v {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ============ ARTICLE ============ */
+.article {
+  max-width: var(--max-content);
+  margin-top: 34px;
+}
+.article p { margin: 0 0 1.2em; color: var(--ink2); }
+.article ul, .article ol {
+  margin: 0 0 1.3em;
+  padding-left: 1.4em;
+  color: var(--ink2);
+}
+.article li { margin-bottom: 0.45em; }
+.article li > ul, .article li > ol { margin-top: 0.4em; margin-bottom: 0.4em; }
+.article strong { color: var(--ink); font-weight: 700; }
+.article hr {
+  border: none;
+  border-top: 1px solid var(--rule2);
+  margin: 34px 0;
+}
+
+.article section {
+  margin-top: 52px;
+  scroll-margin-top: 26px;
+}
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding-bottom: 9px;
+  border-bottom: 1.5px solid var(--rule2);
+}
+.sec-no {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.sec-head h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(22px, 2.7vw, 28px);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.article h3 {
+  margin: 28px 0 12px;
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.article h4 {
+  margin: 22px 0 8px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+/* Blockquotes as editorial callouts */
+.article blockquote {
+  margin: 24px 0;
+  padding: 15px 18px 15px 20px;
+  border-left: 3px solid var(--accent);
+  border-top: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  background: var(--card);
+}
+.article blockquote p:last-child { margin-bottom: 0; }
+
+/* Tables */
+.table-wrap {
+  margin: 22px 0;
+  overflow-x: auto;
+  border: 1px solid var(--rule2);
+  background: var(--card);
+}
+.article table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.article th {
+  text-align: left;
+  padding: 10px 12px;
+  background: var(--bg2);
+  border-bottom: 1.5px solid var(--ink);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.article td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink2);
+  vertical-align: top;
+}
+.article tr:last-child td { border-bottom: none; }
+
+/* Code blocks */
+.code-wrap {
+  margin: 22px 0;
+  border: 1px solid var(--rule2);
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--astro-code-background);
+}
+.code-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: #9ca3af;
+}
+.code-lang { text-transform: uppercase; letter-spacing: 0.08em; }
+.code-copy {
+  appearance: none;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #d1d5db;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.code-copy:hover { border-color: var(--accent); color: #ffffff; }
+.code-wrap pre {
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  overflow-x: auto;
+}
+
+/* Plates & images */
+.plate {
+  margin: 30px 0;
+  max-width: 860px;
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.08);
+}
+.plate.wide {
+  width: min(860px, calc(100vw - var(--rail-w) - 80px));
+}
+.plate-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--rule2);
+  background: var(--bg2);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+.plate-meta b { color: var(--accent); }
+.plate-canvas { padding: 16px 16px 10px; }
+.plate svg { display: block; width: 100%; height: auto; }
+.plate-img-wrap {
+  padding: 14px;
+  background: #ffffff;
+}
+.plate-img-wrap img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+}
+.caption {
+  margin: 0;
+  padding: 10px 15px 12px;
+  border-top: 1px dashed var(--rule2);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink3);
+  font-style: italic;
+}
+body[data-lang="zh"] .caption { font-style: normal; }
+
+/* KaTeX overflow safety */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 0;
+}
+
+/* Colophon */
+.colophon {
+  margin-top: 68px;
+  padding-top: 20px;
+  border-top: 2px solid var(--ink);
+  max-width: 820px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 24px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink3);
+}
+.colophon a {
+  color: var(--ink2);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule2);
+}
+.colophon a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+@media (max-width: 1060px) {
+  .plate.wide { width: 100%; }
+}
+@media (max-width: 860px) {
+  body { padding-left: 0; }
+  .rail { display: none; }
+  .mobile-bar { display: block; }
+  .page { padding: 24px 18px 72px; }
+  .spec-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spec-cell:nth-child(odd) { border-left: none; }
+  .spec-cell:nth-child(n+3) { border-top: 1px solid var(--rule2); }
+}
+</style>
+</head>
+<body data-lang="en">
+
+<div class="lang-toggle" role="group" aria-label="Language">
+  <button type="button" data-set="en" aria-label="English">EN</button>
+  <button type="button" data-set="zh" aria-label="中文">中文</button>
+</div>
+
+<aside class="rail" aria-label="Outline">
+  <a class="rail-home" href="/sources/">
+    <span lang="en">&larr; The Library</span>
+    <span lang="zh">&larr; 返回文库</span>
+  </a>
+
+  <div class="rail-stamp">
+    <span class="title" lang="en">NeMo-RL vs slime</span>
+    <span class="title" lang="zh">NeMo-RL vs slime</span>
+    <span class="sub">Algorithms · MoE · ROCm Fit</span>
+  </div>
+
+  <p class="rail-label">
+    <span lang="en">Sections</span>
+    <span lang="zh">目录</span>
+  </p>
+  <nav>
+    <a href="#1-background"><span class="no">01</span><span lang="en">1. Background</span><span lang="zh">1. 背景</span></a>
+    <a href="#2-feature-matrix"><span class="no">02</span><span lang="en">2. Feature Matrix</span><span lang="zh">2. 功能矩阵</span></a>
+    <a href="#3-architecture-comparison"><span class="no">03</span><span lang="en">3. Architecture Comparison</span><span lang="zh">3. 架构对比</span></a>
+    <a href="#4-moe-support"><span class="no">04</span><span lang="en">4. MoE Support</span><span lang="zh">4. MoE 支持</span></a>
+    <a href="#5-rocm-compatibility"><span class="no">05</span><span lang="en">5. ROCm Compatibility</span><span lang="zh">5. ROCm 兼容性</span></a>
+    <a href="#6-dx-and-reproducibility"><span class="no">06</span><span lang="en">6. DX and Reproducibility</span><span lang="zh">6. DX 和可复现性</span></a>
+    <a href="#7-migration-plan"><span class="no">07</span><span lang="en">7. Migration Plan</span><span lang="zh">7. 迁移方案</span></a>
+    <a href="#8-verdict"><span class="no">08</span><span lang="en">8. Verdict</span><span lang="zh">8. 结论</span></a>
+  </nav>
+
+  <div class="rail-foot">
+    <div>Jin Pan · jinnpan.com</div>
+    <div>2025-11-10</div>
+  </div>
+</aside>
+
+<div class="page">
+  <div class="mobile-bar">
+    <a href="/sources/">
+      <span lang="en">&larr; The Library</span>
+      <span lang="zh">&larr; 返回文库</span>
+    </a>
+  </div>
+
+  <header class="masthead">
+    <div class="kicker-row">
+      <span class="kicker" lang="en">Comparison · RL Training Frameworks</span>
+      <span class="kicker" lang="zh">框架横评 · RL 训练框架</span>
+      <span class="date-pill">2025-11-10</span>
+    </div>
+    <h1 lang="en">NeMo-RL vs slime: RL Training Framework Comparison</h1>
+    <h1 lang="zh">NeMo-RL vs slime：RL 训练框架对比</h1>
+    <p class="subtitle" lang="en">Deep comparison of two RL training frameworks: algorithms, engineering quality, MoE support, and ROCm compatibility</p>
+    <p class="subtitle" lang="zh">两个主流 RL 训练框架的深度对比：算法、工程质量、MoE 支持、ROCm 兼容性</p>
+    <div class="spec-strip">
+      <div class="spec-cell"><span class="k" lang="en">Contenders</span><span class="k" lang="zh">对比对象</span><span class="v">NeMo-RL vs slime</span></div>
+      <div class="spec-cell"><span class="k" lang="en">Dimensions</span><span class="k" lang="zh">维度</span><span class="v">Algo · Eng · MoE</span></div>
+      <div class="spec-cell"><span class="k" lang="en">Target</span><span class="k" lang="zh">目标生态</span><span class="v">MI300X / MI355X</span></div>
+      <div class="spec-cell"><span class="k" lang="en">Rollout</span><span class="k" lang="zh">推理引擎</span><span class="v">vLLM vs SGLang</span></div>
+    </div>
+  </header>
+
+  <main class="article">
+    <div class="intro-block">
+      <div lang="en"><p>This post compares two RL training frameworks for LLMs: NVIDIA’s NeMo-RL and the community-driven slime. I cover algorithm support, engineering quality, MoE readiness, and ROCm compatibility, then give selection recommendations.</p></div>
+      <div lang="zh"><p>这篇文章对比两个面向 LLM 的 RL 训练框架： NVIDIA 的 NeMo-RL 和社区驱动的 slime。 从算法覆盖、工程质量、MoE 支持、ROCm 兼容性几个维度做深度对比， 最后给出选型建议。</p></div>
+    </div>
+    <section id="1-background">
+      <div class="sec-head">
+        <span class="sec-no">01</span>
+        <h2 lang="en">1. Background</h2>
+        <h2 lang="zh">1. 背景</h2>
+      </div>
+      <div class="sec-body" lang="en"><h3 id="11-why-we-need-rl-training-frameworks">1.1 Why We Need RL Training Frameworks</h3><p>SFT training works fine with HuggingFace Transformers or DeepSpeed alone. But RL training (RLHF/GRPO/PPO) involves coordinating multiple roles:</p><ul>
+<li><strong>Actor</strong>: generates rollouts (needs inference capability)</li>
+<li><strong>Critic / Reward Model</strong>: scores outputs (another model or rule-based)</li>
+<li><strong>Reference Model</strong>: computes KL constraint (prevents drifting too far)</li>
+<li><strong>Trainer</strong>: updates actor parameters based on rewards and KL</li>
+</ul><p>The scheduling, communication, and memory management of these roles is far more complex than SFT, requiring dedicated frameworks.</p><h3 id="12-candidate-frameworks">1.2 Candidate Frameworks</h3><div class="table-wrap"><table><thead><tr><th>Framework</th><th>Maintainer</th><th>First Release</th><th>Stars</th><th>Core Positioning</th></tr></thead><tbody><tr><td>NeMo-RL</td><td>NVIDIA</td><td>2024-Q3</td><td>~2.5K</td><td>Production-grade RL training, deep NeMo/Megatron integration</td></tr><tr><td>slime</td><td>Community (ByteDance &amp; academia)</td><td>2024-Q4</td><td>~1.8K</td><td>Lightweight, flexible RL training, research-friendly</td></tr><tr><td>OpenRLHF</td><td>Community</td><td>2023-Q2</td><td>~5K</td><td>Early framework, PPO/DPO</td></tr><tr><td>TRL</td><td>HuggingFace</td><td>2022-Q4</td><td>~10K</td><td>Entry-level, Transformers ecosystem</td></tr></tbody></table></div><p>This post focuses on NeMo-RL and slime, as they represent the best current options for engineering quality and MoE support.</p></div>
+      <div class="sec-body" lang="zh"><h3 id="11-为什么需要-rl-训练框架">1.1 为什么需要 RL 训练框架</h3><p>SFT 训练直接用 HuggingFace Transformers 或 DeepSpeed 就能搞定。 但 RL（RLHF / GRPO / PPO）训练涉及多个角色的协调：</p><ul>
+<li><strong>Actor</strong>： 生成 rollout（需要推理能力）</li>
+<li><strong>Critic / Reward Model</strong>： 打分（另一个模型或规则）</li>
+<li><strong>Reference Model</strong>： 计算 KL 约束（防止偏移太远）</li>
+<li><strong>Trainer</strong>： 根据 reward 和 KL 更新 actor 参数</li>
+</ul><p>这些角色的调度、通信、显存管理比 SFT 复杂得多， 需要专门的框架。</p><h3 id="12-候选框架">1.2 候选框架</h3><div class="table-wrap"><table><thead><tr><th>框架</th><th>维护方</th><th>首次发布</th><th>Stars</th><th>核心定位</th></tr></thead><tbody><tr><td>NeMo-RL</td><td>NVIDIA</td><td>2024-Q3</td><td>~2.5K</td><td>生产级 RL 训练， 深度集成 NeMo / Megatron</td></tr><tr><td>slime</td><td>社区 (字节 &amp; 学界)</td><td>2024-Q4</td><td>~1.8K</td><td>轻量灵活的 RL 训练， 研究友好</td></tr><tr><td>OpenRLHF</td><td>社区</td><td>2023-Q2</td><td>~5K</td><td>早期框架， PPO / DPO</td></tr><tr><td>TRL</td><td>HuggingFace</td><td>2022-Q4</td><td>~10K</td><td>入门级， 集成 Transformers 生态</td></tr></tbody></table></div><p>本文聚焦 NeMo-RL 和 slime， 因为它们是目前工程质量和 MoE 支持最好的两个选择。</p></div>
+    </section>    <section id="2-feature-matrix">
+      <div class="sec-head">
+        <span class="sec-no">02</span>
+        <h2 lang="en">2. Feature Matrix</h2>
+        <h2 lang="zh">2. 功能矩阵</h2>
+      </div>
+      <div class="sec-body" lang="en"><div class="table-wrap"><table><thead><tr><th>Feature</th><th>NeMo-RL</th><th>slime</th></tr></thead><tbody><tr><td>PPO</td><td>Complete (GAE, clipping)</td><td>Complete</td></tr><tr><td>GRPO</td><td>Supported</td><td>Supported</td></tr><tr><td>DPO / SimPO</td><td>Supported</td><td>Supported</td></tr><tr><td>REINFORCE (w/ baseline)</td><td>Supported</td><td>Supported</td></tr><tr><td>Custom reward function</td><td>Yes, via config</td><td>Yes, via Python callable</td></tr><tr><td>Rule-based reward (code exec, math verify)</td><td>Built-in sandbox</td><td>Built-in + external API</td></tr><tr><td>Online RL (generate + train)</td><td>Supported</td><td>Supported</td></tr><tr><td>Offline RL (pre-generated rollouts)</td><td>Supported</td><td>Supported</td></tr><tr><td>Multi-turn RL</td><td>Limited</td><td>Full (conversation tree)</td></tr></tbody></table></div><blockquote>
+<p><strong>Key difference:</strong> NeMo-RL’s algorithm implementations are more mature (validated at scale internally at NVIDIA), but less customizable (config-driven). slime is more research-friendly (transparent code, easy to fork and modify), but less validated at very large scale (1000+ GPUs).</p>
+</blockquote></div>
+      <div class="sec-body" lang="zh"><div class="table-wrap"><table><thead><tr><th>功能</th><th>NeMo-RL</th><th>slime</th></tr></thead><tbody><tr><td>PPO</td><td>完整 (GAE, clipping)</td><td>完整</td></tr><tr><td>GRPO</td><td>支持</td><td>支持</td></tr><tr><td>DPO / SimPO</td><td>支持</td><td>支持</td></tr><tr><td>REINFORCE (w/ baseline)</td><td>支持</td><td>支持</td></tr><tr><td>自定义 reward function</td><td>有， 通过 config</td><td>有， 通过 Python callable</td></tr><tr><td>规则 reward (code exec, math verify)</td><td>内置 sandbox</td><td>内置 + 外部 API</td></tr><tr><td>Online RL (边生成边训练)</td><td>支持</td><td>支持</td></tr><tr><td>Offline RL (预生成 rollout)</td><td>支持</td><td>支持</td></tr><tr><td>Multi-turn RL</td><td>有限</td><td>完整 (会话树)</td></tr></tbody></table></div><blockquote>
+<p><strong>关键差异：</strong> NeMo-RL 的算法实现更成熟（经过 NVIDIA 内部大规模验证）， 但自定义灵活度稍低（配置驱动）。 slime 更 research-friendly（代码透明， 容易 fork 和改）， 但在超大规模（1000+ GPU）上的可靠性验证不如 NeMo-RL。</p>
+</blockquote></div>
+    </section>    <section id="3-architecture-comparison">
+      <div class="sec-head">
+        <span class="sec-no">03</span>
+        <h2 lang="en">3. Architecture Comparison</h2>
+        <h2 lang="zh">3. 架构对比</h2>
+      </div>
+      <div class="sec-body" lang="en"><h3 id="31-nemo-rl">3.1 NeMo-RL</h3><div class="code-wrap"><div class="code-bar"><span class="code-lang">plaintext</span><button class="code-copy" type="button">Copy</button></div><pre class="astro-code css-variables" data-language="plaintext" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0"><code><span class="line"><span>┌─────────────────────────────────────────┐</span></span>
+<span class="line"><span>│              NeMo-RL Controller          │</span></span>
+<span class="line"><span>│  (Hydra config → DAG of tasks)          │</span></span>
+<span class="line"><span>├─────────────────────────────────────────┤</span></span>
+<span class="line"><span>│                                         │</span></span>
+<span class="line"><span>│  ┌─────────┐  ┌─────────┐  ┌────────┐  │</span></span>
+<span class="line"><span>│  │ Actor   │  │ Critic  │  │ Ref    │  │</span></span>
+<span class="line"><span>│  │(Megatron│  │(Megatron│  │(vLLM / │  │</span></span>
+<span class="line"><span>│  │ + vLLM) │  │  Core)  │  │ static)│  │</span></span>
+<span class="line"><span>│  └─────────┘  └─────────┘  └────────┘  │</span></span>
+<span class="line"><span>│        ↕ NCCL / Gloo ↕                  │</span></span>
+<span class="line"><span>│  ┌──────────────────────────────────┐   │</span></span>
+<span class="line"><span>│  │     Megatron-Core Distributed    │   │</span></span>
+<span class="line"><span>│  │     (TP/PP/DP/EP sharding)       │   │</span></span>
+<span class="line"><span>│  └──────────────────────────────────┘   │</span></span>
+<span class="line"><span>└─────────────────────────────────────────┘</span></span></code></pre></div><p>Characteristics:</p><ul>
+<li>Built on Megatron-Core for distribution, native TP/PP/EP support</li>
+<li>Actor inference (rollout generation) uses vLLM engine</li>
+<li>Training updates use Megatron’s optimizer</li>
+<li>Config-driven (Hydra YAML); changing algorithms means modifying config, not code</li>
+</ul><h3 id="32-slime">3.2 slime</h3><div class="code-wrap"><div class="code-bar"><span class="code-lang">plaintext</span><button class="code-copy" type="button">Copy</button></div><pre class="astro-code css-variables" data-language="plaintext" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0"><code><span class="line"><span>┌─────────────────────────────────────────┐</span></span>
+<span class="line"><span>│           slime Orchestrator            │</span></span>
+<span class="line"><span>│  (Python script → Ray actors)           │</span></span>
+<span class="line"><span>├─────────────────────────────────────────┤</span></span>
+<span class="line"><span>│                                         │</span></span>
+<span class="line"><span>│  ┌──────────┐  ┌──────────┐             │</span></span>
+<span class="line"><span>│  │ Rollout  │  │ Trainer  │             │</span></span>
+<span class="line"><span>│  │ Workers  │  │ Workers  │             │</span></span>
+<span class="line"><span>│  │ (SGLang /│  │(DeepSpeed│             │</span></span>
+<span class="line"><span>│  │  vLLM)   │  │  ZeRO)   │             │</span></span>
+<span class="line"><span>│  └──────────┘  └──────────┘             │</span></span>
+<span class="line"><span>│        ↕ Ray Object Store ↕             │</span></span>
+<span class="line"><span>│  ┌──────────────────────────────────┐   │</span></span>
+<span class="line"><span>│  │       Ray Cluster + NCCL         │   │</span></span>
+<span class="line"><span>│  └──────────────────────────────────┘   │</span></span>
+<span class="line"><span>└─────────────────────────────────────────┘</span></span></code></pre></div><p>Characteristics:</p><ul>
+<li>Ray-based scheduling; Rollout and Training are decoupled into independent Ray actor groups</li>
+<li>Rollout workers can use SGLang or vLLM (swappable engines)</li>
+<li>Training workers use DeepSpeed ZeRO (simple but sufficient)</li>
+<li>Code-driven (Python scripts); modify algorithms by editing code directly</li>
+</ul></div>
+      <div class="sec-body" lang="zh"><h3 id="31-nemo-rl">3.1 NeMo-RL</h3><div class="code-wrap"><div class="code-bar"><span class="code-lang">plaintext</span><button class="code-copy" type="button">Copy</button></div><pre class="astro-code css-variables" data-language="plaintext" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0"><code><span class="line"><span>┌─────────────────────────────────────────┐</span></span>
+<span class="line"><span>│              NeMo-RL Controller          │</span></span>
+<span class="line"><span>│  (Hydra config → DAG of tasks)          │</span></span>
+<span class="line"><span>├─────────────────────────────────────────┤</span></span>
+<span class="line"><span>│                                         │</span></span>
+<span class="line"><span>│  ┌─────────┐  ┌─────────┐  ┌────────┐  │</span></span>
+<span class="line"><span>│  │ Actor   │  │ Critic  │  │ Ref    │  │</span></span>
+<span class="line"><span>│  │(Megatron│  │(Megatron│  │(vLLM / │  │</span></span>
+<span class="line"><span>│  │ + vLLM) │  │  Core)  │  │ static)│  │</span></span>
+<span class="line"><span>│  └─────────┘  └─────────┘  └────────┘  │</span></span>
+<span class="line"><span>│        ↕ NCCL / Gloo ↕                  │</span></span>
+<span class="line"><span>│  ┌──────────────────────────────────┐   │</span></span>
+<span class="line"><span>│  │     Megatron-Core Distributed    │   │</span></span>
+<span class="line"><span>│  │     (TP/PP/DP/EP sharding)       │   │</span></span>
+<span class="line"><span>│  └──────────────────────────────────┘   │</span></span>
+<span class="line"><span>└─────────────────────────────────────────┘</span></span></code></pre></div><p>特点：</p><ul>
+<li>基于 Megatron-Core 做分布式， 直接支持 TP / PP / EP</li>
+<li>Actor 的推理（rollout 生成）走 vLLM engine</li>
+<li>训练更新走 Megatron 的 optimizer</li>
+<li>配置驱动（Hydra YAML）， 改算法需要改 config 而非代码</li>
+</ul><h3 id="32-slime">3.2 slime</h3><div class="code-wrap"><div class="code-bar"><span class="code-lang">plaintext</span><button class="code-copy" type="button">Copy</button></div><pre class="astro-code css-variables" data-language="plaintext" style="background-color:var(--astro-code-background);color:var(--astro-code-foreground); overflow-x: auto;" tabindex="0"><code><span class="line"><span>┌─────────────────────────────────────────┐</span></span>
+<span class="line"><span>│           slime Orchestrator            │</span></span>
+<span class="line"><span>│  (Python script → Ray actors)           │</span></span>
+<span class="line"><span>├─────────────────────────────────────────┤</span></span>
+<span class="line"><span>│                                         │</span></span>
+<span class="line"><span>│  ┌──────────┐  ┌──────────┐             │</span></span>
+<span class="line"><span>│  │ Rollout  │  │ Trainer  │             │</span></span>
+<span class="line"><span>│  │ Workers  │  │ Workers  │             │</span></span>
+<span class="line"><span>│  │ (SGLang /│  │(DeepSpeed│             │</span></span>
+<span class="line"><span>│  │  vLLM)   │  │  ZeRO)   │             │</span></span>
+<span class="line"><span>│  └──────────┘  └──────────┘             │</span></span>
+<span class="line"><span>│        ↕ Ray Object Store ↕             │</span></span>
+<span class="line"><span>│  ┌──────────────────────────────────┐   │</span></span>
+<span class="line"><span>│  │       Ray Cluster + NCCL         │   │</span></span>
+<span class="line"><span>│  └──────────────────────────────────┘   │</span></span>
+<span class="line"><span>└─────────────────────────────────────────┘</span></span></code></pre></div><p>特点：</p><ul>
+<li>基于 Ray 做调度， Rollout 和 Training 解耦为独立的 Ray actor group</li>
+<li>Rollout worker 可以用 SGLang 或 vLLM（可换引擎）</li>
+<li>Training worker 用 DeepSpeed ZeRO（简单但够用）</li>
+<li>代码驱动（Python 脚本）， 改算法直接改代码</li>
+</ul></div>
+    </section>    <section id="4-moe-support">
+      <div class="sec-head">
+        <span class="sec-no">04</span>
+        <h2 lang="en">4. MoE Support</h2>
+        <h2 lang="zh">4. MoE 支持</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>This is particularly important for our project since our target models (Kimi-K2.5, Qwen3-Coder-Next) are all MoE.</p><div class="table-wrap"><table><thead><tr><th>Dimension</th><th>NeMo-RL</th><th>slime</th></tr></thead><tbody><tr><td>MoE training</td><td>Native (Megatron-Core MoE)</td><td>Via DeepSpeed MoE</td></tr><tr><td>Expert Parallelism</td><td>Native EP</td><td>Relies on DeepSpeed EP</td></tr><tr><td>MoE + TP + PP</td><td>Full combination</td><td>EP + TP available, PP limited</td></tr><tr><td>Expert load balancing loss</td><td>Built-in</td><td>Manual addition needed</td></tr><tr><td>Token drop policy</td><td>Configurable (capacity factor)</td><td>Manual implementation needed</td></tr><tr><td>MoE rollout inference</td><td>vLLM MoE</td><td>SGLang MoE</td></tr></tbody></table></div><blockquote>
+<p><strong>NeMo-RL is more mature for MoE.</strong> Megatron-Core’s MoE implementation is extensively validated; EP + TP + PP three-dimensional parallelism works out of the box. slime’s DeepSpeed MoE support is newer, and reliability at large scale (384 experts, TP=8, EP=8) needs your own validation.</p>
+</blockquote></div>
+      <div class="sec-body" lang="zh"><p>这对我们的项目特别重要， 因为我们的目标模型（Kimi-K2.5、Qwen3-Coder-Next）都是 MoE。</p><div class="table-wrap"><table><thead><tr><th>维度</th><th>NeMo-RL</th><th>slime</th></tr></thead><tbody><tr><td>MoE 训练</td><td>原生支持 (Megatron-Core MoE)</td><td>通过 DeepSpeed MoE</td></tr><tr><td>Expert Parallelism</td><td>原生 EP</td><td>依赖 DeepSpeed EP</td></tr><tr><td>MoE + TP + PP</td><td>完整组合</td><td>EP + TP 可用， PP 有限</td></tr><tr><td>Expert load balancing loss</td><td>内置</td><td>需手动加</td></tr><tr><td>Token drop policy</td><td>可配置 (capacity factor)</td><td>需手动实现</td></tr><tr><td>MoE rollout 推理</td><td>vLLM MoE</td><td>SGLang MoE</td></tr></tbody></table></div><blockquote>
+<p><strong>NeMo-RL 在 MoE 上更成熟。</strong> Megatron-Core 的 MoE 实现经过大量验证， EP + TP + PP 三维并行可以直接用。 slime 的 DeepSpeed MoE 支持较新， 大规模场景（384 expert、TP=8、EP=8）的可靠性需要自己验证。</p>
+</blockquote></div>
+    </section>    <section id="5-rocm-compatibility">
+      <div class="sec-head">
+        <span class="sec-no">05</span>
+        <h2 lang="en">5. ROCm Compatibility</h2>
+        <h2 lang="zh">5. ROCm 兼容性</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>This is another critical dimension. Our hardware is MI300X/MI355X running ROCm 7.0.</p><div class="table-wrap"><table><thead><tr><th>Dimension</th><th>NeMo-RL</th><th>slime</th></tr></thead><tbody><tr><td>Official ROCm support</td><td>No (NVIDIA framework)</td><td>Partial (community PRs)</td></tr><tr><td>Dependency ROCm compatibility</td><td>Megatron-Core: has forks</td><td>DeepSpeed: official support</td></tr><tr><td>NCCL vs RCCL</td><td>NCCL only</td><td>Configurable for RCCL</td></tr><tr><td>Triton kernels</td><td>CUDA Triton</td><td>Can swap Triton-ROCm</td></tr><tr><td>FlashAttention</td><td>CUDA FA2</td><td>Can swap CK FA</td></tr><tr><td>Practical usability</td><td>Needs extensive patching</td><td>Moderate patching</td></tr></tbody></table></div><blockquote>
+<p><strong>Neither framework works out-of-the-box on ROCm.</strong> But slime is easier to port because: (1) shorter dependency chain (Ray + DeepSpeed vs the entire Megatron-Core suite); (2) DeepSpeed officially supports ROCm; (3) the inference engine can be SGLang (good ROCm support). NeMo-RL’s deep dependency on Megatron-Core makes ROCm adaptation significantly more work.</p>
+</blockquote></div>
+      <div class="sec-body" lang="zh"><p>这是另一个关键维度。 我们的硬件是 MI300X / MI355X， 跑的是 ROCm 7.0。</p><div class="table-wrap"><table><thead><tr><th>维度</th><th>NeMo-RL</th><th>slime</th></tr></thead><tbody><tr><td>官方 ROCm 支持</td><td>无（NVIDIA 框架）</td><td>部分（社区 PR）</td></tr><tr><td>依赖项 ROCm 兼容</td><td>Megatron-Core: 有 fork</td><td>DeepSpeed: 官方支持</td></tr><tr><td>NCCL vs RCCL</td><td>NCCL only</td><td>可配 RCCL</td></tr><tr><td>Triton kernels</td><td>CUDA Triton</td><td>可换 Triton-ROCm</td></tr><tr><td>FlashAttention</td><td>CUDA FA2</td><td>可换 CK FA</td></tr><tr><td>实际可用性</td><td>需要大量 patch</td><td>中等量 patch</td></tr></tbody></table></div><blockquote>
+<p><strong>两个框架都不直接在 ROCm 上开箱即用。</strong> 但 slime 更容易 port， 因为： (1) 依赖链更短（Ray + DeepSpeed vs Megatron-Core 全家桶）；(2) DeepSpeed 官方支持 ROCm；(3) 推理引擎可以选 SGLang（ROCm 支持好）。 NeMo-RL 对 Megatron-Core 的深度依赖使得 ROCm 适配工作量大得多。</p>
+</blockquote></div>
+    </section>    <section id="6-dx-and-reproducibility">
+      <div class="sec-head">
+        <span class="sec-no">06</span>
+        <h2 lang="en">6. DX and Reproducibility</h2>
+        <h2 lang="zh">6. DX 和可复现性</h2>
+      </div>
+      <div class="sec-body" lang="en"><div class="table-wrap"><table><thead><tr><th>Dimension</th><th>NeMo-RL</th><th>slime</th></tr></thead><tbody><tr><td>Installation</td><td><code>pip install nemo-rl</code> (but Megatron-Core needs separate install)</td><td><code>pip install slime-rl</code></td></tr><tr><td>Minimal runnable example</td><td>~50 lines YAML</td><td>~30 lines Python</td></tr><tr><td>Documentation</td><td>Good (NVIDIA-style, complete but dense)</td><td>Moderate (README + examples)</td></tr><tr><td>Wandb/TensorBoard</td><td>Built-in</td><td>Built-in</td></tr><tr><td>Checkpoint format</td><td>Megatron format (needs conversion)</td><td>HuggingFace format (use directly)</td></tr><tr><td>Paper reproduction</td><td>Has benchmark suite</td><td>Has recipe scripts</td></tr><tr><td>Debug friendliness</td><td>Hard (many Megatron layers)</td><td>Good (simple code)</td></tr></tbody></table></div><blockquote>
+<p><strong>slime has better DX.</strong> HuggingFace-format checkpoints mean no format conversion needed to interface with inference engines. NeMo-RL’s Megatron checkpoints need conversion to HF format for SGLang/vLLM inference, which is sometimes painful (especially for MoE models).</p>
+</blockquote></div>
+      <div class="sec-body" lang="zh"><div class="table-wrap"><table><thead><tr><th>维度</th><th>NeMo-RL</th><th>slime</th></tr></thead><tbody><tr><td>安装</td><td><code>pip install nemo-rl</code>（但 Megatron-Core 要单独装）</td><td><code>pip install slime-rl</code></td></tr><tr><td>最小可运行示例</td><td>~50 行 YAML</td><td>~30 行 Python</td></tr><tr><td>文档</td><td>好（NVIDIA 风格， 完整但密）</td><td>中等（README + examples）</td></tr><tr><td>Wandb / TensorBoard</td><td>内置</td><td>内置</td></tr><tr><td>Checkpoint 格式</td><td>Megatron 格式（需要转换）</td><td>HuggingFace 格式（直接用）</td></tr><tr><td>复现论文结果</td><td>有 benchmark suite</td><td>有 recipe 脚本</td></tr><tr><td>Debug 友好度</td><td>难（Megatron 层数多）</td><td>好（代码简单）</td></tr></tbody></table></div><blockquote>
+<p><strong>slime 的 DX 更好。</strong> HuggingFace 格式的 checkpoint 意味着不需要做格式转换就能和推理引擎对接。 NeMo-RL 的 Megatron checkpoint 需要转成 HF 格式才能在 SGLang / vLLM 上推理， 这一步有时候很痛苦（尤其是 MoE 模型）。</p>
+</blockquote></div>
+    </section>    <section id="7-migration-plan">
+      <div class="sec-head">
+        <span class="sec-no">07</span>
+        <h2 lang="en">7. Migration Plan</h2>
+        <h2 lang="zh">7. 迁移方案</h2>
+      </div>
+      <div class="sec-body" lang="en"><p>Starting from scratch, here’s a selection flowchart:</p><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="RL framework decision tree: choose based on hardware, MoE model, scale, and PP requirements" src="/blog/diagrams/nemo-rl-vs-slime-decision-tree-en.svg"/></div><figcaption class="caption">RL framework decision tree: choose based on hardware, MoE model, scale, and PP requirements</figcaption></figure><p>For our scenario (AMD MI300X/MI355X, MoE models, research iteration focus):</p><ol>
+<li><strong>Short-term (1-2 months)</strong>: Use slime + SGLang + DeepSpeed on ROCm</li>
+<li><strong>Mid-term (3-6 months)</strong>: Contribute ROCm + CK optimization patches to slime, establish benchmark baselines</li>
+<li><strong>Long-term</strong>: If needing very large scale (1000+ GPU), evaluate feasibility of a NeMo-RL ROCm fork</li>
+</ol></div>
+      <div class="sec-body" lang="zh"><p>如果要从零开始选型：</p><figure class="plate img-plate"><div class="plate-img-wrap"><img alt="RL 框架选型决策树：根据硬件、MoE 模型、规模、PP 需求选择" src="/blog/diagrams/nemo-rl-vs-slime-decision-tree-zh.svg"/></div><figcaption class="caption">RL 框架选型决策树：根据硬件、MoE 模型、规模、PP 需求选择</figcaption></figure><p>对于我们的场景（AMD MI300X / MI355X， MoE 模型， 研究迭代为主）：</p><ol>
+<li><strong>短期（1-2 月）</strong>： 用 slime + SGLang + DeepSpeed on ROCm</li>
+<li><strong>中期（3-6 月）</strong>： 贡献 slime 的 ROCm + CK 优化 patch， 建立 benchmark baseline</li>
+<li><strong>长期</strong>： 如果需要超大规模（1000+ GPU）， 评估 NeMo-RL ROCm fork 的可行性</li>
+</ol></div>
+    </section>    <section id="8-verdict">
+      <div class="sec-head">
+        <span class="sec-no">08</span>
+        <h2 lang="en">8. Verdict</h2>
+        <h2 lang="zh">8. 结论</h2>
+      </div>
+      <div class="sec-body" lang="en"><div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Winner</th><th>Reason</th></tr></thead><tbody><tr><td>Algorithm maturity</td><td>NeMo-RL</td><td>Large-scale validation inside NVIDIA</td></tr><tr><td>MoE support</td><td>NeMo-RL</td><td>Megatron-Core MoE is more complete</td></tr><tr><td>ROCm compatibility</td><td>slime</td><td>Shorter dependency chain, DeepSpeed official ROCm support</td></tr><tr><td>Developer experience</td><td>slime</td><td>HF checkpoints, Python-driven, debug-friendly</td></tr><tr><td>Customizability</td><td>slime</td><td>Transparent code, easy to fork</td></tr><tr><td>Large-scale reliability</td><td>NeMo-RL</td><td>Validated on 1000+ GPUs</td></tr></tbody></table></div><p>No absolute winner. NeMo-RL suits production-grade large-scale training on NVIDIA hardware; slime suits research iteration and AMD hardware. For us, slime is the right choice today, but thorough validation on MoE + ROCm scenarios is needed.</p></div>
+      <div class="sec-body" lang="zh"><div class="table-wrap"><table><thead><tr><th>维度</th><th>赢家</th><th>原因</th></tr></thead><tbody><tr><td>算法成熟度</td><td>NeMo-RL</td><td>NVIDIA 内部大规模验证</td></tr><tr><td>MoE 支持</td><td>NeMo-RL</td><td>Megatron-Core MoE 更完整</td></tr><tr><td>ROCm 兼容性</td><td>slime</td><td>依赖链短， DeepSpeed 官方支持 ROCm</td></tr><tr><td>开发体验</td><td>slime</td><td>HF checkpoint、Python 驱动、debug 友好</td></tr><tr><td>可定制性</td><td>slime</td><td>代码透明， 容易 fork</td></tr><tr><td>大规模可靠性</td><td>NeMo-RL</td><td>在 1000+ GPU 上验证过</td></tr></tbody></table></div><p>没有绝对的赢家。 NeMo-RL 适合 NVIDIA 硬件上的生产级大规模训练， slime 适合研究迭代和 AMD 硬件。 对我们来说， slime 是当前的正确选择， 但需要在 MoE + ROCm 场景下做充分验证。</p></div>
+    </section>
+  </main>
+
+  <footer class="colophon">
+    <div>
+      <span lang="en">Jin Pan · 2025-11-10 · Self-contained bilingual HTML</span>
+      <span lang="zh">潘劲 · 2025-11-10 · 自包含中英双语 HTML</span>
+    </div>
+    <div>
+      <a href="/sources/"><span lang="en">The Library</span><span lang="zh">文库</span></a>
+      &nbsp;&middot;&nbsp;
+      <a href="/en/about"><span lang="en">About</span><span lang="zh">关于</span></a>
+      &nbsp;&middot;&nbsp;
+      <a href="https://github.com/jhinpan" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function() {
+  var KEY = 'nemo-rl-vs-slime-source-lang';
+  var body = document.body;
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) {}
+  if (stored === 'en' || stored === 'zh') {
+    body.setAttribute('data-lang', stored);
+  } else {
+    var nav = (navigator.language || 'en').toLowerCase();
+    body.setAttribute('data-lang', nav.indexOf('zh') === 0 ? 'zh' : 'en');
+  }
+  document.querySelectorAll('.lang-toggle button[data-set]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var v = btn.getAttribute('data-set');
+      body.setAttribute('data-lang', v);
+      try { localStorage.setItem(KEY, v); } catch (e) {}
+    });
+  });
+
+  document.querySelectorAll('.code-copy').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var pre = btn.closest('.code-wrap').querySelector('pre');
+      if (!pre || !navigator.clipboard) return;
+      navigator.clipboard.writeText(pre.innerText).then(function() {
+        btn.textContent = 'Copied';
+        setTimeout(function() { btn.textContent = 'Copy'; }, 1800);
+      });
+    });
+  });
+
+  var links = Array.from(document.querySelectorAll('.rail nav a'));
+  var sections = links.map(function(a) {
+    return document.getElementById((a.getAttribute('href') || '').slice(1));
+  }).filter(Boolean);
+  function updateActive() {
+    var y = window.scrollY + 110;
+    var active = sections[0];
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].offsetTop <= y) active = sections[i];
+    }
+    links.forEach(function(a) {
+      a.classList.toggle('active', active && a.getAttribute('href') === '#' + active.id);
+    });
+  }
+  window.addEventListener('scroll', updateActive, { passive: true });
+  updateActive();
+})();
+</script>
+</body>
+</html>
