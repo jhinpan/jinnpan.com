@@ -1368,7 +1368,7 @@ python3 -m sglang.bench_serving --backend sglang --dataset-name random \
 
 <script>
 (function() {
-  var KEY = 'glm53-mxfp4-mi355x-source-lang', body = document.body, stored = null;
+  var KEY = 'jinnpan-source-lang', body = document.body, stored = null;
   try { stored = localStorage.getItem(KEY); } catch (e) {}
   if (stored === 'en' || stored === 'zh') { body.setAttribute('data-lang', stored); }
   else { var nav = (navigator.language || 'en').toLowerCase(); body.setAttribute('data-lang', nav.indexOf('zh') === 0 ? 'zh' : 'en'); }

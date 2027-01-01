@@ -6,7 +6,7 @@
 <title>mini-SGLang — Source Reading No. 004 (with reflections)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Crimson+Pro:ital,wght@0,300..700;1,300..700&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Crimson+Pro:ital,wght@0,300..700;1,300..700&family=Fira+Code:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
   --paper: #faf3e7;
@@ -28,9 +28,9 @@
   --moss-soft: #7a8e5a;
   --ochre: #b58410;
 
-  --display: 'Marcellus', 'Times New Roman', serif;
-  --body: 'Crimson Pro', 'Times New Roman', serif;
-  --mono: 'Fira Code', ui-monospace, monospace;
+  --display: 'Marcellus', 'Noto Serif SC', 'Times New Roman', serif;
+  --body: 'Crimson Pro', 'Noto Serif SC', 'Times New Roman', serif;
+  --mono: 'Fira Code', 'Noto Sans SC', ui-monospace, monospace;
 
   --col-main: 540px;
   --col-margin: 260px;
@@ -651,23 +651,85 @@ td code { font-size: 12px; padding: 0 4px; }
   .colophon { padding: 40px 24px 56px; }
   .toc ol { columns: 1; }
 }
+
+/* ============ LANGUAGE TOGGLE ============ */
+.lang-toggle {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  z-index: 120;
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+  background: rgba(250, 243, 231, 0.9);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 3px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 18px rgba(28, 26, 24, 0.12);
+}
+.lang-toggle button {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  padding: 5px 13px;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+.lang-toggle button:hover { color: var(--oxblood); }
+body[data-lang="en"] .lang-toggle button[data-set="en"],
+body[data-lang="zh"] .lang-toggle button[data-set="zh"] {
+  color: var(--paper);
+  background: var(--oxblood);
+}
+@media (max-width: 768px) {
+  .lang-toggle { top: 12px; right: 12px; }
+}
+
+body[data-lang="zh"] .reflection::before { content: '反思'; }
+body[data-lang="en"] .reflection p:nth-last-child(2) { margin-bottom: 0; }
+body[data-lang="zh"] .essay .lede::first-letter {
+  font-size: 64px;
+  line-height: 0.98;
+  margin: 6px 12px 0 0;
+}
+
+body[data-lang="en"] [lang="zh"]:not(html) { display: none !important; }
+body[data-lang="zh"] [lang="en"]:not(html) { display: none !important; }
 </style>
 </head>
-<body>
+<body data-lang="en">
+
+<div class="lang-toggle" role="group" aria-label="Language">
+  <button type="button" data-set="en" aria-label="English">EN</button>
+  <button type="button" data-set="zh" aria-label="中文">中文</button>
+</div>
 
 <!-- ============ MASTHEAD ============ -->
 <header class="masthead">
-  <a class="home-link" href="/sources/">← The Library</a>
-  <div class="series">File N° 004 · Source Reading · with reflections</div>
+  <a class="home-link" href="/sources/"><span lang="en">← The Library</span><span lang="zh">← 文库</span></a>
+  <div class="series"><span lang="en">File N° 004 · Source Reading · with reflections</span><span lang="zh">档案 N° 004 · 源码精读 · 附反思</span></div>
 
   <h1><span class="mini">mini-</span><span class="sg">SGLang.</span></h1>
 
-  <p class="subtitle">
+  <p class="subtitle" lang="en">
     140× smaller than its parent, by design. A reading of the 5,000-line teaching implementation that maps cleanly onto every concept in the 728,000-line production engine — and what that mapping <em>itself</em> teaches.
   </p>
+  <p class="subtitle" lang="zh">
+    刻意缩减至母项目 1/140 的体量。 精读这份 5,000 行教学实现如何与 728,000 行生产引擎的每个核心概念一一对应 —— 以及这种对应关系<em>本身</em>在教给我们什么。
+  </p>
 
-  <div class="byline">
+  <div class="byline" lang="en">
     <strong>2026.05.15</strong>  ·  Jhin Pan  ·  AMD Spring 2026 Intern  ·  Source Reading series, entry № 004
+  </div>
+  <div class="byline" lang="zh">
+    <strong>2026.05.15</strong>  ·  Jhin Pan  ·  AMD 2026 春季实习生  ·  源码精读系列， 第 004 篇
   </div>
 </header>
 
@@ -678,69 +740,86 @@ td code { font-size: 12px; padding: 0 4px; }
 
   <!-- TOC -->
   <nav class="toc">
-    <span class="lbl">Contents</span>
+    <span class="lbl"><span lang="en">Contents</span><span lang="zh">目录</span></span>
     <ol>
-      <li><a href="#prologue">A gift, in five thousand lines</a></li>
-      <li><a href="#shrink">The 140× shrink, accounted</a></li>
-      <li><a href="#mirror">What's preserved: the skeleton</a></li>
-      <li><a href="#reading-order">A guided reading order</a></li>
-      <li><a href="#scheduler">280 lines vs four thousand</a></li>
-      <li><a href="#radix">RadixCache, quietly refactored</a></li>
-      <li><a href="#engine">Engine in 253 lines</a></li>
-      <li><a href="#missing">What's missing, on purpose</a></li>
-      <li><a href="#workflow">How to actually use both</a></li>
-      <li><a href="#epilogue">Epilogue · pedagogy as code</a></li>
+      <li><a href="#prologue"><span lang="en">A gift, in five thousand lines</span><span lang="zh">五千行写就的礼物</span></a></li>
+      <li><a href="#shrink"><span lang="en">The 140× shrink, accounted</span><span lang="zh">140× 瘦身账本</span></a></li>
+      <li><a href="#mirror"><span lang="en">What's preserved: the skeleton</span><span lang="zh">保留了什么： 系统骨架</span></a></li>
+      <li><a href="#reading-order"><span lang="en">A guided reading order</span><span lang="zh">一份带路的阅读顺序</span></a></li>
+      <li><a href="#scheduler"><span lang="en">280 lines vs four thousand</span><span lang="zh">280 行对照四千行</span></a></li>
+      <li><a href="#radix"><span lang="en">RadixCache, quietly refactored</span><span lang="zh">被悄然重构的 RadixCache</span></a></li>
+      <li><a href="#engine"><span lang="en">Engine in 253 lines</span><span lang="zh">253 行的 Engine</span></a></li>
+      <li><a href="#missing"><span lang="en">What's missing, on purpose</span><span lang="zh">有意删去了什么</span></a></li>
+      <li><a href="#workflow"><span lang="en">How to actually use both</span><span lang="zh">如何结合使用两个代码库</span></a></li>
+      <li><a href="#epilogue"><span lang="en">Epilogue · pedagogy as code</span><span lang="zh">尾声 · 以代码作教材</span></a></li>
     </ol>
   </nav>
 
   <!-- ====== PROLOGUE ====== -->
   <section id="prologue">
-    <p class="lede">
+    <p class="lede" lang="en">
       In December 2025 the SGLang team did something rare in open source: they wrote a <em>second</em>, smaller implementation of their own system — not to replace it, but to explain it. mini-SGLang is roughly 5,000 lines of Python, ~140× smaller than its parent. It preserves the four-process architecture, RadixAttention, chunked prefill, overlap scheduling, and tensor parallelism. Everything else — 27 attention backends, hierarchical caches, disaggregation, speculative decoding, EAGLE, multimodal — is gone. The result is a system you can read end-to-end in an afternoon, and which makes the production engine's 728k lines suddenly legible.
+    </p>
+    <p class="lede" lang="zh">
+      开源社区罕见地出现过这样一次做法： 2025 年 12 月， SGLang 团队为自家系统写了<em>第二份</em>更小的实现 —— 不是为了替代原系统， 而是为了把它讲清楚。 mini-SGLang 约 5,000 行 Python， 体量约为母项目的 1/140。 它完整保留了四进程架构、RadixAttention、chunked prefill、overlap scheduling 与张量并行。 其余部分 —— 27 个 attention 后端、分层缓存、disaggregation、投机解码、EAGLE、多模态 —— 全部剥离。 最终得到的是一套一下午就能从头读完的系统， 也让生产引擎那 728k 行代码骤然变得清晰可读。
     </p>
   </section>
 
   <aside class="margin">
-    <span class="lbl">Frame</span>
+    <span class="lbl" lang="en">Frame</span>
+    <span class="lbl" lang="zh">体例</span>
     <span class="glyph">¶</span>
-    <p>This entry breaks the format of the previous three Source Readings: instead of just covering the codebase, the right-margin track runs <em>reflections</em> in parallel with the main text. Read the marginalia as a meta-commentary on <em>learning from minimal implementations in general</em>.</p>
+    <p lang="en">This entry breaks the format of the previous three Source Readings: instead of just covering the codebase, the right-margin track runs <em>reflections</em> in parallel with the main text. Read the marginalia as a meta-commentary on <em>learning from minimal implementations in general</em>.</p>
+    <p lang="zh">本篇打破了前三篇源码精读的体例： 除了梳理代码库本身， 右侧边栏还并行记录着<em>反思</em>。 可以把这些边注当作一层元评注， 讨论的是一般意义上<em>如何从最小实现中学习</em>。</p>
   </aside>
 
   <section>
-    <p>
+    <p lang="en">
       The previous entry in this series read full SGLang end-to-end. I came away admiring the engineering but uneasy about the reading experience — a 4,006-line single-class Scheduler, a 3,607-line ModelRunner, 27 attention backends. mini-SGLang is the project I wish I'd read <em>first</em>.
     </p>
-    <p>
+    <p lang="zh">
+      本系列的上一篇从头到尾精读了完整版 SGLang。 读完之后我佩服它的工程实现， 却对阅读体验颇感吃力 —— 4,006 行的单类 Scheduler、3,607 行的 ModelRunner、27 个 attention 后端。 mini-SGLang 正是我希望自己<em>最先</em>读到的那个项目。
+    </p>
+    <p lang="en">
       This entry is structured around that wish. Each section reads a piece of mini-SGLang, and where the design choice illuminates something about the full SGLang — or about software pedagogy in general — there's a margin note or a numbered <em>Reflection</em> callout.
+    </p>
+    <p lang="zh">
+      本篇正围绕这个心愿展开。 每一节都拆读 mini-SGLang 的一块模块； 凡是某处设计选择能照亮完整版 SGLang， 或折射出一般软件教学规律的地方， 我都会配上一条边注或一则带编号的<em>反思</em>卡片。
     </p>
   </section>
 
   <!-- big number strip -->
   <div class="metrics">
-    <div class="cell"><div class="num"><span class="acc">5,000</span></div><div class="lbl">mini-SGLang lines</div></div>
-    <div class="cell"><div class="num">728,969</div><div class="lbl">full SGLang lines</div></div>
-    <div class="cell"><div class="num"><span class="acc">140×</span></div><div class="lbl">ratio</div></div>
-    <div class="cell"><div class="num">4</div><div class="lbl">cooperating processes</div></div>
-    <div class="cell"><div class="num">2</div><div class="lbl">attention backends</div></div>
-    <div class="cell"><div class="num">2</div><div class="lbl">models (Llama · Qwen3)</div></div>
+    <div class="cell"><div class="num"><span class="acc">5,000</span></div><div class="lbl" lang="en">mini-SGLang lines</div><div class="lbl" lang="zh">mini-SGLang 行数</div></div>
+    <div class="cell"><div class="num">728,969</div><div class="lbl" lang="en">full SGLang lines</div><div class="lbl" lang="zh">完整版 SGLang 行数</div></div>
+    <div class="cell"><div class="num"><span class="acc">140×</span></div><div class="lbl" lang="en">ratio</div><div class="lbl" lang="zh">压缩比</div></div>
+    <div class="cell"><div class="num">4</div><div class="lbl" lang="en">cooperating processes</div><div class="lbl" lang="zh">协作进程</div></div>
+    <div class="cell"><div class="num">2</div><div class="lbl" lang="en">attention backends</div><div class="lbl" lang="zh">attention 后端</div></div>
+    <div class="cell"><div class="num">2</div><div class="lbl" lang="en">models (Llama · Qwen3)</div><div class="lbl" lang="zh">模型（Llama · Qwen3）</div></div>
   </div>
 
   <!-- ====== SHRINK ====== -->
   <section id="shrink">
-    <h2><span class="secnum">§ 01 · Accounting</span>The 140× <em>shrink</em>, accounted.</h2>
+    <h2 lang="en"><span class="secnum">§ 01 · Accounting</span>The 140× <em>shrink</em>, accounted.</h2>
+    <h2 lang="zh"><span class="secnum">§ 01 · 瘦身账本</span>把 140× <em>瘦身</em>算清楚。</h2>
 
-    <p>
+    <p lang="en">
       To know what was kept, count what was cut. Here's the file-level comparison for the modules that appear in both:
+    </p>
+    <p lang="zh">
+      要知道留下了什么， 先数清楚删掉了什么。 以下是两边共有模块的文件级对比：
     </p>
   </section>
 
   <aside class="margin">
-    <span class="lbl indigo">Lens</span>
+    <span class="lbl indigo" lang="en">Lens</span>
+    <span class="lbl indigo" lang="zh">视角</span>
     <span class="glyph">⊕</span>
-    <p>The ratios are not uniform. The scheduler shrinks 14×; the radix cache only 3.3×. <strong>The non-uniformity is the data</strong> — modules with high ratios were carrying many features (versions, plugins, edge cases). Modules with low ratios are dominated by algorithmic substance.</p>
+    <p lang="en">The ratios are not uniform. The scheduler shrinks 14×; the radix cache only 3.3×. <strong>The non-uniformity is the data</strong> — modules with high ratios were carrying many features (versions, plugins, edge cases). Modules with low ratios are dominated by algorithmic substance.</p>
+    <p lang="zh">压缩比并不均匀。 调度器缩小了 14×， radix cache 却只缩小了 3.3×。 <strong>这种不均匀本身就是信息</strong> —— 压缩比高的模块原本背负着大量特性（版本兼容、插件、边界情况）， 而压缩比低的模块则由算法实质主导。</p>
   </aside>
 
-  <table>
+  <table lang="en">
     <thead><tr><th>Module / file</th><th>full SGLang</th><th>mini</th><th>ratio</th></tr></thead>
     <tbody>
       <tr><td><code>scheduler.py</code></td><td>4,006 lines + Mixins</td><td>280 lines + 7 helpers</td><td><strong>14×</strong></td></tr>
@@ -752,19 +831,39 @@ td code { font-size: 12px; padding: 0 4px; }
       <tr><td>whole package</td><td>728,969 LOC</td><td>~5,000 LOC</td><td><strong>140×</strong></td></tr>
     </tbody>
   </table>
+  <table lang="zh">
+    <thead><tr><th>模块 / 文件</th><th>完整版 SGLang</th><th>mini</th><th>压缩比</th></tr></thead>
+    <tbody>
+      <tr><td><code>scheduler.py</code></td><td>4,006 行 + Mixin</td><td>280 行 + 7 个辅助文件</td><td><strong>14×</strong></td></tr>
+      <tr><td><code>model_runner.py</code> / <code>engine.py</code></td><td>3,607 行</td><td>253 行</td><td><strong>14×</strong></td></tr>
+      <tr><td><code>radix_cache.py</code></td><td>828 行</td><td>253 行</td><td>3.3×</td></tr>
+      <tr><td>attention 后端</td><td>27 个后端</td><td>2 个后端</td><td><strong>13×</strong></td></tr>
+      <tr><td>模型</td><td>~50 种架构</td><td>2 种（Llama、Qwen3）</td><td><strong>25×</strong></td></tr>
+      <tr><td>硬件后端</td><td>4 种（gpu / mlx / musa / npu）</td><td>1 种（gpu）</td><td>4×</td></tr>
+      <tr><td>整个代码包</td><td>728,969 LOC</td><td>~5,000 LOC</td><td><strong>140×</strong></td></tr>
+    </tbody>
+  </table>
 
   <section>
-    <p>
+    <p lang="en">
       The scheduler's 14× compression is the most informative. Full SGLang's scheduler is a single 4,006-line class with Mixins (<code>SchedulerMlxOverlapMixin</code>, <code>scheduler_dp_attn_mixin</code>, <code>scheduler_output_processor_mixin</code>, <code>scheduler_input_blocker</code>). The mini version splits the same responsibilities into 7 small files: <code>scheduler.py</code> (280 lines, the loop), <code>cache.py</code>, <code>config.py</code>, <code>decode.py</code>, <code>io.py</code>, <code>prefill.py</code>, <code>table.py</code>. Same total surface area, completely different cognitive surface.
+    </p>
+    <p lang="zh">
+      调度器的 14× 压缩最具启发。 完整版 SGLang 的调度器是一个 4,006 行的单一类， 辅以多个 Mixin（<code>SchedulerMlxOverlapMixin</code>、<code>scheduler_dp_attn_mixin</code>、<code>scheduler_output_processor_mixin</code>、<code>scheduler_input_blocker</code>）。 mini 版把同样的职责拆成 7 个小文件： <code>scheduler.py</code>（280 行， 主循环）、<code>cache.py</code>、<code>config.py</code>、<code>decode.py</code>、<code>io.py</code>、<code>prefill.py</code>、<code>table.py</code>。 功能覆盖面相同， 认知负担却截然不同。
     </p>
   </section>
 
   <!-- =============== PLATE I =============== -->
   <section class="plate">
-    <div class="plate-meta">
+    <div class="plate-meta" lang="en">
       <span class="num">Plate I — The shrink, to scale</span>
       <span class="name">file-by-file, proportional rectangles</span>
       <span class="scale">comparative</span>
+    </div>
+    <div class="plate-meta" lang="zh">
+      <span class="num">图版 I — 按比例绘制的瘦身图</span>
+      <span class="name">逐文件按行数比例呈现</span>
+      <span class="scale">对比视图</span>
     </div>
     <svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Size comparison between full SGLang and mini-SGLang">
       <defs>
@@ -824,45 +923,68 @@ td code { font-size: 12px; padding: 0 4px; }
       <text x="828" y="390" text-anchor="middle" class="diag-text ox" style="font-weight: 600;">~5,000</text>
       <text x="880" y="390" class="diag-text muted" style="font-style: italic;">— 140× ratio</text>
     </svg>
-    <div class="caption">
+    <div class="caption" lang="en">
       Width is proportional to line count, clipped to fit. The mini bars don't look that small in absolute terms because of the necessary minimum-rectangle rendering — but the 140× total-package ratio is no exaggeration. The scheduler and runner/engine shrink the most. The radix cache shrinks least, because it's algorithmic substance — there's a floor on how short a correct radix tree can be.
+    </div>
+    <div class="caption" lang="zh">
+      矩形宽度与代码行数成正比， 并在画布边界截断以适配版面。 mini 这一侧的条块在绝对视觉上显得没有那么细， 只是出于最小可读矩形的绘制需要 —— 但整个代码包 140× 的比例绝无夸张。 调度器与 runner / engine 缩减幅度最大； radix cache 缩减最少， 因为它承载的是算法实质 —— 一棵正确的基数树存在代码长度下界。
     </div>
   </section>
 
   <!-- ====== MIRROR ====== -->
   <section id="mirror">
-    <h2><span class="secnum">§ 02 · Skeleton</span>What's preserved: <em>the bones</em>.</h2>
+    <h2 lang="en"><span class="secnum">§ 02 · Skeleton</span>What's preserved: <em>the bones</em>.</h2>
+    <h2 lang="zh"><span class="secnum">§ 02 · 骨架</span>保留了什么： <em>系统骨骼</em>。</h2>
 
-    <p>
+    <p lang="en">
       Despite the 140× shrink, mini-SGLang is the same <em>shape</em> as full SGLang. Four cooperating processes communicate over ZeroMQ for control and NCCL (via <code>torch.distributed</code>) for tensors:
+    </p>
+    <p lang="zh">
+      尽管缩小了 140×， mini-SGLang 在<em>形态</em>上仍与完整版 SGLang 如出一辙。 四个协作进程通过 ZeroMQ 传递控制消息， 通过 NCCL（经由 <code>torch.distributed</code>）通信张量：
     </p>
   </section>
 
   <aside class="margin">
-    <span class="lbl">Same topology</span>
+    <span class="lbl" lang="en">Same topology</span>
+    <span class="lbl" lang="zh">相同拓扑</span>
     <span class="glyph">⌬</span>
-    <p>Both engines settled on the same four-process layout. <strong>This is the load-bearing architectural decision</strong> of modern LLM serving — separate tokenize / schedule / forward / detokenize into different processes so that any one's latency or crash doesn't stall the others. Once you internalize this from mini, the same shape in full SGLang reads instantly.</p>
+    <p lang="en">Both engines settled on the same four-process layout. <strong>This is the load-bearing architectural decision</strong> of modern LLM serving — separate tokenize / schedule / forward / detokenize into different processes so that any one's latency or crash doesn't stall the others. Once you internalize this from mini, the same shape in full SGLang reads instantly.</p>
+    <p lang="zh">两套引擎最终都落在同一个四进程布局上。 <strong>这是现代 LLM 推理服务的承重架构决策</strong> —— 把 tokenize / schedule / forward / detokenize 拆分到不同进程中， 使任一环节的延迟或崩溃都不会拖死其他环节。 一旦你在 mini 里把这套形态吃透， 再看完整版 SGLang 的同构骨架便能一眼读懂。</p>
   </aside>
 
-  <ul>
+  <ul lang="en">
     <li><strong>API Server</strong> — HTTP entry, OpenAI-compatible</li>
     <li><strong>Tokenizer Worker</strong> — text → token ids</li>
     <li><strong>Scheduler Worker</strong> — request batching + forward dispatch (one per GPU)</li>
     <li><strong>Detokenizer Worker</strong> — token ids → streamed text</li>
   </ul>
+  <ul lang="zh">
+    <li><strong>API Server</strong> —— HTTP 入口， 兼容 OpenAI 接口</li>
+    <li><strong>Tokenizer Worker</strong> —— 文本 → token id</li>
+    <li><strong>Scheduler Worker</strong> —— 请求组批与前向派发（每张 GPU 一个）</li>
+    <li><strong>Detokenizer Worker</strong> —— token id → 流式文本</li>
+  </ul>
 
   <section>
-    <p>
+    <p lang="en">
       The mini version has one structural simplification: in full SGLang the scheduler <em>is</em> on every GPU (N schedulers for TP=N, fully symmetric). In mini, the scheduler is the only "manager" process and the workers are pure execution endpoints. This is a real architectural decision, not just code shrinkage — and arguably the cleaner one for understanding.
+    </p>
+    <p lang="zh">
+      mini 版做了一项结构简化： 在完整版 SGLang 中， 每张 GPU 上都运行一个调度器（TP=N 时对应 N 个调度器， 完全对称）。 而在 mini 里， 调度器是唯一的“管理者”进程， 各 worker 只是纯粹的执行端点。 这是一次货真价实的架构抉择， 而非简单的代码删减 —— 从便于理解的角度看， 甚至更为清晰。
     </p>
   </section>
 
   <!-- =============== PLATE II =============== -->
   <section class="plate">
-    <div class="plate-meta">
+    <div class="plate-meta" lang="en">
       <span class="num">Plate II — Mirroring topology</span>
       <span class="name">four processes in both engines</span>
       <span class="scale">structural</span>
+    </div>
+    <div class="plate-meta" lang="zh">
+      <span class="num">图版 II — 镜像拓扑</span>
+      <span class="name">两套引擎共享四进程结构</span>
+      <span class="scale">架构视图</span>
     </div>
     <svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid meet" role="img">
       <defs>
@@ -940,39 +1062,55 @@ td code { font-size: 12px; padding: 0 4px; }
       <!-- center label -->
       <text x="600" y="200" text-anchor="middle" class="diag-text" style="font-family: var(--body); font-style:italic; font-size:14px; fill: var(--margin);">= same shape =</text>
     </svg>
-    <div class="caption">
+    <div class="caption" lang="en">
       Same four-role topology, same wire protocols, same conceptual roles. The mini version pushes the scheduler to single-manager rather than per-GPU — a real simplification, but the responsibilities map. <em>This is the architectural skeleton you carry from mini into reading the full code.</em>
+    </div>
+    <div class="caption" lang="zh">
+      相同的四角色拓扑， 相同的底层通信协议， 相同的概念分工。 mini 版把调度器收束为单管理者而非每 GPU 一份 —— 这是一处实质简化， 但核心职责一一对应。 <em>这就是你从 mini 带入完整版源码阅读的架构骨架。</em>
     </div>
   </section>
 
   <!-- REFLECTION 1 -->
   <section class="reflection">
     <div class="num">N° 1</div>
-    <h4>Small is a lens, not a constraint.</h4>
-    <p>
+    <h4 lang="en">Small is a lens, not a constraint.</h4>
+    <h4 lang="zh">小体量是一枚透镜， 而非束缚。</h4>
+    <p lang="en">
       It's tempting to read mini-SGLang as a "stepping stone toward the real thing." That framing undersells it. The 5,000-line version isn't lesser — it's a <strong>different artifact serving a different purpose</strong>. The production engine optimizes for throughput, model coverage, hardware portability, and feature breadth. The teaching engine optimizes for <em>read time per concept</em>. Both are correct; both are necessary.
     </p>
-    <p>
+    <p lang="zh">
+      人们很容易把 mini-SGLang 看作“通往真正系统的垫脚石”。 这种说法低估了它。 这份 5,000 行的版本并不是低配版 —— 它是<strong>服务于另一重目的的独立作品</strong>。 生产引擎优化的是吞吐、模型覆盖率、硬件可移植性与功能广度； 教学引擎优化的则是<em>单个概念的阅读耗时</em>。 两者各得其所， 也都不可或缺。
+    </p>
+    <p lang="en">
       The cultural innovation in publishing mini-SGLang isn't the code; it's <strong>the decision to write code whose primary user is a reader, not an operator</strong>. That decision is rare in open source and historically required to come from individuals (Karpathy's nanoGPT, Kaiming He's MAE) rather than from institutional teams. LMSYS doing this at scale is, quietly, a precedent.
+    </p>
+    <p lang="zh">
+      发布 mini-SGLang 带来的文化创新不在于代码本身， 而在于<strong>决定去写一份主要用户是读者、而非运维者的代码</strong>。 这种决定在开源界极为罕见， 历史上往往只能出自个人之手（如 Karpathy 的 nanoGPT、何恺明的 MAE）， 鲜少由机构团队推动。 LMSYS 在这种规模上迈出这一步， 悄然立下了一个先例。
     </p>
   </section>
 
   <!-- ====== READING ORDER ====== -->
   <section id="reading-order">
-    <h2><span class="secnum">§ 03 · Path</span>A guided <em>reading order</em>.</h2>
+    <h2 lang="en"><span class="secnum">§ 03 · Path</span>A guided <em>reading order</em>.</h2>
+    <h2 lang="zh"><span class="secnum">§ 03 · 路径</span>一份带路的<em>阅读顺序</em>。</h2>
 
-    <p>
+    <p lang="en">
       Because mini is small enough to read sequentially, there's a real "correct order." Here's the path I'd recommend, in eight stops:
+    </p>
+    <p lang="zh">
+      因为 mini 小到足以按顺序通读， 所以它存在一条真正意义上的“正确读法”。 这是我推荐的八站路线：
     </p>
   </section>
 
   <aside class="margin">
-    <span class="lbl moss">Sequence</span>
+    <span class="lbl moss" lang="en">Sequence</span>
+    <span class="lbl moss" lang="zh">阅读次序</span>
     <span class="glyph">→</span>
-    <p>Each stop is small enough (~50-300 lines) to fully comprehend before moving on. <strong>Don't skip ahead.</strong> The whole point is that each module is a complete idea you can hold in working memory before adding the next one.</p>
+    <p lang="en">Each stop is small enough (~50-300 lines) to fully comprehend before moving on. <strong>Don't skip ahead.</strong> The whole point is that each module is a complete idea you can hold in working memory before adding the next one.</p>
+    <p lang="zh">每一站都足够小（约 50–300 行）， 可以在进入下一站之前彻底消化。 <strong>不要跳着读</strong>。 整套路线的意义在于： 每个模块都是一个完整概念， 先装进工作记忆， 再叠加下一个。</p>
   </aside>
 
-  <ol>
+  <ol lang="en">
     <li><strong><code>__main__.py</code> (3 lines)</strong> — just calls <code>launch_server()</code>. The thinnest possible entry.</li>
     <li><strong><code>server/</code></strong> — spawns the four processes, wires their ZMQ sockets.</li>
     <li><strong><code>tokenizer/</code></strong> — wrap HF tokenizer; simplest worker, helps you read ZMQ patterns.</li>
@@ -982,13 +1120,28 @@ td code { font-size: 12px; padding: 0 4px; }
     <li><strong><code>engine/engine.py</code> (253 lines)</strong> — the GPU side. <code>forward_batch</code> dispatches to attention + model.</li>
     <li><strong><code>attention/</code> + <code>models/</code> + <code>layers/</code></strong> — the bottom of the stack. Read after you know <em>who</em> calls <em>what</em>.</li>
   </ol>
+  <ol lang="zh">
+    <li><strong><code>__main__.py</code>（3 行）</strong> —— 只调用 <code>launch_server()</code>， 薄得不能再薄的入口。</li>
+    <li><strong><code>server/</code></strong> —— 拉起四个进程， 接好彼此的 ZeroMQ socket。</li>
+    <li><strong><code>tokenizer/</code></strong> —— 封装 HF tokenizer； 最简单的 worker， 用来熟悉 ZMQ 通信套路。</li>
+    <li><strong><code>core.py</code></strong> —— 定义 <code>Req</code>、<code>Batch</code>、<code>SamplingParams</code>， 它们是贯穿后续所有模块的值对象。</li>
+    <li><strong><code>kvcache/radix_cache.py</code>（253 行）</strong> —— 算法核心所在， 采用 RAII 句柄模式， 值得细读。</li>
+    <li><strong><code>scheduler/scheduler.py</code>（280 行）+ 6 个辅助文件</strong> —— 核心调度循环。 读懂 kvcache 之后， 调度决策就会一目了然。</li>
+    <li><strong><code>engine/engine.py</code>（253 行）</strong> —— GPU 执行端。 <code>forward_batch</code> 负责把批次派发给 attention 与模型。</li>
+    <li><strong><code>attention/</code> + <code>models/</code> + <code>layers/</code></strong> —— 整个调用栈的最底层。 等弄清了<em>谁在调用谁</em>之后再读这一层。</li>
+  </ol>
 
   <!-- =============== PLATE III =============== -->
   <section class="plate">
-    <div class="plate-meta">
+    <div class="plate-meta" lang="en">
       <span class="num">Plate III — A reading walk</span>
       <span class="name">8 stops through the package</span>
       <span class="scale">narrative</span>
+    </div>
+    <div class="plate-meta" lang="zh">
+      <span class="num">图版 III — 阅读路线图</span>
+      <span class="name">贯穿代码包的 8 个停靠点</span>
+      <span class="scale">导读视图</span>
     </div>
     <svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid meet" role="img">
       <defs>
@@ -1071,24 +1224,33 @@ td code { font-size: 12px; padding: 0 4px; }
 
       <text x="600" y="290" text-anchor="middle" class="diag-text" style="font-style: italic; font-size: 13px; fill: var(--margin);">≈ 4-5 hours total · stops 5 and 6 are where the substance lives</text>
     </svg>
-    <div class="caption">
+    <div class="caption" lang="en">
       The walk is roughly 4-5 hours from start to finish. <strong>kvcache</strong> and <strong>scheduler</strong> are the two stops where you should slow down — these contain the algorithmic substance that the rest of the system arranges around.
+    </div>
+    <div class="caption" lang="zh">
+      从头读到尾大约需要 4–5 小时。 <strong>kvcache</strong> 与 <strong>scheduler</strong> 是最值得放慢脚步的两站 —— 它们承载着算法实质， 系统其余部分都围绕它们排布。
     </div>
   </section>
 
   <!-- ====== SCHEDULER ====== -->
   <section id="scheduler">
-    <h2><span class="secnum">§ 04 · Scheduler</span>280 lines vs <em>four thousand</em>.</h2>
+    <h2 lang="en"><span class="secnum">§ 04 · Scheduler</span>280 lines vs <em>four thousand</em>.</h2>
+    <h2 lang="zh"><span class="secnum">§ 04 · 调度器</span>280 行对照<em>四千行</em>。</h2>
 
-    <p>
+    <p lang="en">
       The full SGLang scheduler is the system's heart and also its largest single file. The mini version is the same heart, drawn in 280 lines plus six focused helpers:
+    </p>
+    <p lang="zh">
+      完整版 SGLang 的调度器是整套系统的心脏， 也是体积最大的单个文件。 mini 版用 280 行主循环加六个职责单一的辅助文件， 勾勒出了同一颗心脏：
     </p>
   </section>
 
   <aside class="margin">
-    <span class="lbl">Split or merge</span>
+    <span class="lbl" lang="en">Split or merge</span>
+    <span class="lbl" lang="zh">拆分还是合并</span>
     <span class="glyph">⌗</span>
-    <p>Mini splits into 7 files of one concern each. Full SGLang puts them in one class with Mixins. <strong>The Mixin pattern is what happens when "split into files" meets "Python prefers one class per logical unit"</strong> — a compromise that ages poorly. The mini choice (separate files, not Mixins) is the cleaner kind of split.</p>
+    <p lang="en">Mini splits into 7 files of one concern each. Full SGLang puts them in one class with Mixins. <strong>The Mixin pattern is what happens when "split into files" meets "Python prefers one class per logical unit"</strong> — a compromise that ages poorly. The mini choice (separate files, not Mixins) is the cleaner kind of split.</p>
+    <p lang="zh">mini 按单一关注点拆成 7 个文件； 完整版 SGLang 则用 Mixin 塞进同一个类。 <strong>Mixin 模式正是“想拆分文件”撞上“Python 偏好把逻辑单元放进一个类”后的折中产物</strong> —— 一种随时间推移越来越难维护的妥协。 mini 的选择（独立文件， 不用 Mixin）才是更干净的拆分方式。</p>
   </aside>
 
   <pre data-lang="python · mini-sglang scheduler/"><code>scheduler.py    # 280 — class Scheduler(SchedulerIOMixin), run_forever()
@@ -1100,17 +1262,25 @@ io.py           # SchedulerIOMixin — ZMQ I/O
 table.py        # TableManager — per-request block tables</code></pre>
 
   <section>
-    <p>
+    <p lang="en">
       Each file has one concern. <code>decode.py</code> handles "what to do with already-running requests"; <code>prefill.py</code> handles "what new requests can we admit, possibly chunking"; <code>cache.py</code> mediates with the radix cache; <code>table.py</code> tracks block tables. The main <code>scheduler.py</code> just orchestrates these. <strong>This is what 4,006 lines look like when you stop optimizing for production and start optimizing for the reader.</strong>
+    </p>
+    <p lang="zh">
+      每个文件只管一件事。 <code>decode.py</code> 处理“已在运行中的请求如何继续 decode”； <code>prefill.py</code> 处理“能准入哪些新请求， 以及是否需要分块”； <code>cache.py</code> 负责与 radix cache 交互； <code>table.py</code> 维护每个请求的 block table。 主文件 <code>scheduler.py</code> 只负责编排这几块模块。 <strong>当你不再一味面向生产优化， 而是开始面向读者优化， 4,006 行代码就会显露出这副模样。</strong>
     </p>
   </section>
 
   <!-- =============== PLATE IV =============== -->
   <section class="plate">
-    <div class="plate-meta">
+    <div class="plate-meta" lang="en">
       <span class="num">Plate IV — Same concerns, different shape</span>
       <span class="name">Scheduler structure: full vs mini</span>
       <span class="scale">organizational</span>
+    </div>
+    <div class="plate-meta" lang="zh">
+      <span class="num">图版 IV — 同样职责， 不同形态</span>
+      <span class="name">调度器组织方式： 完整版对照 mini</span>
+      <span class="scale">组织视图</span>
     </div>
     <svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid meet" role="img">
       <text x="300" y="32" text-anchor="middle" class="diag-text head">full SGLang · one class</text>
@@ -1192,36 +1362,51 @@ table.py        # TableManager — per-request block tables</code></pre>
       <text x="600" y="220" text-anchor="middle" class="diag-text" style="font-size: 14px; fill: var(--oxblood); font-style: italic;">same concerns,</text>
       <text x="600" y="240" text-anchor="middle" class="diag-text" style="font-size: 14px; fill: var(--oxblood); font-style: italic;">different shape</text>
     </svg>
-    <div class="caption">
+    <div class="caption" lang="en">
       Both engines need to manage prefill, decode, cache, block tables, IO, config. The production engine puts them in one class with Mixins; the teaching engine puts each in its own file. <em>For new contributors, the right-hand layout is meaningfully easier to onboard onto</em> — even if both ultimately do the same work.
+    </div>
+    <div class="caption" lang="zh">
+      两套引擎都要管理 prefill、decode、cache、block table、IO 与 config。 生产引擎用 Mixin 把它们塞进一个大类， 教学引擎则把每项职责放进独立文件。 <em>对新贡献者而言， 右侧的布局明显更容易上手</em> —— 即便两边最终干的是同一件事。
     </div>
   </section>
 
   <!-- REFLECTION 2 -->
   <section class="reflection">
     <div class="num">N° 2</div>
-    <h4>Splitting <em>is</em> the lesson.</h4>
-    <p>
+    <h4 lang="en">Splitting <em>is</em> the lesson.</h4>
+    <h4 lang="zh">拆分<em>本身</em>就是这一课。</h4>
+    <p lang="en">
       The single most teaching-rich move in mini-SGLang is that scheduler split. It shows what the full SGLang's scheduler <em>could</em> look like if cognitive load were optimized over locality. Mixins are clever because they avoid file-explosion, but they also <strong>scatter behavior across inheritance chains in ways grep can't easily reveal</strong>. Reading a 4,006-line class with four Mixins requires the reader to mentally maintain a partial method-resolution order — a tax that compounds with codebase age.
     </p>
-    <p>
+    <p lang="zh">
+      mini-SGLang 中最具教学价值的一步， 正是这次调度器拆分。 它展示了： 如果把降低认知负担置于局部聚合之上， 完整版 SGLang 的调度器<em>本可以</em>长成什么样。 Mixin 看似巧妙， 因为它避免了文件数膨胀， 但它也<strong>把行为打散在继承链中， 让 grep 难以直接追踪</strong>。 读一个带四个 Mixin 的 4,006 行大类， 读者必须在脑中手动维护一部分方法解析顺序（MRO） —— 这笔认知税会随着代码库老化不断复利增长。
+    </p>
+    <p lang="en">
       For your own systems: when a class crosses roughly <strong>800 lines</strong>, ask whether you're really building one thing or whether you're papering over a missed decomposition. The teaching version of your future system will probably split it — so the production version should consider splitting it sooner.
+    </p>
+    <p lang="zh">
+      推及你自己的系统： 当一个类膨胀到大约 <strong>800 行</strong>时， 就该停下来追问， 自己究竟是在造一个整体， 还是在掩盖一次本该完成的模块拆解。 你未来系统的“教学版”多半会把它拆开 —— 那么生产版不妨趁早动手。
     </p>
   </section>
 
   <!-- ====== RADIX ====== -->
   <section id="radix">
-    <h2><span class="secnum">§ 05 · RadixCache</span>RadixCache, <em>quietly refactored</em>.</h2>
+    <h2 lang="en"><span class="secnum">§ 05 · RadixCache</span>RadixCache, <em>quietly refactored</em>.</h2>
+    <h2 lang="zh"><span class="secnum">§ 05 · RadixCache</span>被悄然重构的 <em>RadixCache</em>。</h2>
 
-    <p>
+    <p lang="en">
       The 253-line <code>kvcache/radix_cache.py</code> in mini-SGLang isn't just shorter than its 828-line parent — it has a quietly better API. Where full SGLang requires callers to manually pair <code>inc_lock_ref()</code> and <code>dec_lock_ref()</code>, mini introduces a single <code>lock_handle()</code> that returns a <code>RadixCacheHandle</code> dataclass:
+    </p>
+    <p lang="zh">
+      mini-SGLang 里这 253 行的 <code>kvcache/radix_cache.py</code> 不只是比 828 行的母版更短 —— 它还悄然换上了一套更好的 API。 完整版 SGLang 要求调用方手动配对 <code>inc_lock_ref()</code> 与 <code>dec_lock_ref()</code>， 而 mini 引入了单个 <code>lock_handle()</code>， 直接返回一个 <code>RadixCacheHandle</code> dataclass：
     </p>
   </section>
 
   <aside class="margin">
     <span class="lbl indigo">RAII</span>
     <span class="glyph">⊟</span>
-    <p>Full SGLang's <code>inc_lock_ref / dec_lock_ref</code> pair is a known footgun (it's literally <em>Trap N° 3</em> in <a href="/sources/sglang.html">File N° 002</a>). The mini handle pattern fixes it. <strong>Teaching code can choose the better design</strong> when production code is locked in by callers.</p>
+    <p lang="en">Full SGLang's <code>inc_lock_ref / dec_lock_ref</code> pair is a known footgun (it's literally <em>Trap N° 3</em> in <a href="/sources/sglang.html">File N° 002</a>). The mini handle pattern fixes it. <strong>Teaching code can choose the better design</strong> when production code is locked in by callers.</p>
+    <p lang="zh">完整版 SGLang 的 <code>inc_lock_ref / dec_lock_ref</code> 配对是出了名的暗坑（它正是 <a href="/sources/sglang.html">档案 N° 002</a> 里的 <em>Trap N° 3</em>）。 mini 的句柄模式顺手修掉了这个问题。 当生产代码被既有调用方锁死时， <strong>教学代码反而能选出更好的设计</strong>。</p>
   </aside>
 
   <pre data-lang="python · mini-sglang"><code>class RadixCacheHandle:        # frozen dataclass
@@ -1238,36 +1423,52 @@ class RadixPrefixCache:
     def check_integrity(self) -> None: ...                # no-op</code></pre>
 
   <section>
-    <p>
+    <p lang="en">
       The handle is a small, idiomatic Python pattern (frozen dataclass + explicit lifecycle). It makes leakage essentially impossible. The full SGLang couldn't introduce this without breaking many internal callers; mini, having no callers to protect, ships the cleaner design.
+    </p>
+    <p lang="zh">
+      这个句柄是一种小巧地道的 Python 模式（frozen dataclass 加显式生命周期）， 几乎杜绝了引用计数泄漏的可能。 完整版 SGLang 如果贸然引入它， 会破坏大量内部调用方； mini 没有历史调用方需要兜底， 于是直接交付了更干净的设计。
     </p>
   </section>
 
   <!-- REFLECTION 3 -->
   <section class="reflection">
     <div class="num">N° 3</div>
-    <h4>The teaching version is sometimes <em>better</em>.</h4>
-    <p>
+    <h4 lang="en">The teaching version is sometimes <em>better</em>.</h4>
+    <h4 lang="zh">教学版本有时反而<em>更好</em>。</h4>
+    <p lang="en">
       You'd expect a minimal version to be strictly a subset of its parent — fewer features, otherwise the same. But mini-SGLang occasionally <em>improves</em> on full SGLang: the RAII handle for KV cache references, the seven-file scheduler split, the elimination of Mixins, the single overlap loop instead of dual normal/overlap loops. These are <strong>refactors the production version can't take cheaply</strong>, because they'd break callers.
     </p>
-    <p>
+    <p lang="zh">
+      按直觉， 最小实现应该只是母项目的严格子集 —— 功能更少， 其余照旧。 但 mini-SGLang 时不时会<em>反超</em>完整版 SGLang： 用于 KV cache 引用的 RAII 句柄、七文件拆分的调度器、彻底移除 Mixin、用单一 overlap 循环取代 normal / overlap 双循环。 这些都是<strong>生产版本无法低成本落地的重构</strong>， 因为它们会牵动大批既有调用方。
+    </p>
+    <p lang="en">
       So mini-SGLang functions as a <strong>shadow design</strong> — a working sketch of what full SGLang could become given a green field. That's another reason to read it: not just to learn the current system, but to glimpse the next version of it.
+    </p>
+    <p lang="zh">
+      因此 mini-SGLang 还扮演着一份<strong>影子设计稿</strong>的角色 —— 一份在绿地前提下可运行的草图， 勾勒出完整版 SGLang 未来可能的样子。 这也是读它的另一重理由： 不仅为了理解当下的系统， 更为了窥见它的下一代形态。
     </p>
   </section>
 
   <!-- ====== ENGINE ====== -->
   <section id="engine">
-    <h2><span class="secnum">§ 06 · Engine</span>The Engine, <em>in 253 lines</em>.</h2>
+    <h2 lang="en"><span class="secnum">§ 06 · Engine</span>The Engine, <em>in 253 lines</em>.</h2>
+    <h2 lang="zh"><span class="secnum">§ 06 · Engine</span>253 行写完的 <em>Engine</em>。</h2>
 
-    <p>
+    <p lang="en">
       <code>engine/engine.py</code> is mini's equivalent of full SGLang's 3,607-line <code>model_runner.py</code>. The shrinkage ratio is the same as the scheduler (14×), and the technique is the same: pull related concerns into sibling files.
+    </p>
+    <p lang="zh">
+      <code>engine/engine.py</code> 是 mini 中对应完整版 SGLang 3,607 行 <code>model_runner.py</code> 的模块。 它的压缩比与调度器相同（14×）， 手法也如出一辙： 把关联职责抽离到同级文件里。
     </p>
   </section>
 
   <aside class="margin">
-    <span class="lbl moss">Graph runner</span>
+    <span class="lbl moss" lang="en">Graph runner</span>
+    <span class="lbl moss" lang="zh">图执行器</span>
     <span class="glyph">◷</span>
-    <p>CUDA graph capture/replay is non-trivial. Mini keeps it in <code>engine/graph.py</code> as a dedicated <code>GraphRunner</code>. <strong>The forward path then becomes "graph hit? replay. graph miss? model.forward()"</strong> — six lines you can hold in your head.</p>
+    <p lang="en">CUDA graph capture/replay is non-trivial. Mini keeps it in <code>engine/graph.py</code> as a dedicated <code>GraphRunner</code>. <strong>The forward path then becomes "graph hit? replay. graph miss? model.forward()"</strong> — six lines you can hold in your head.</p>
+    <p lang="zh">CUDA graph 的捕获 / 回放绝不简单。 mini 把它放进 <code>engine/graph.py</code>， 封装为独立的 <code>GraphRunner</code>。 <strong>这样前向热路径就简化为“命中图？ 直接回放； 未命中？ 走 model.forward()”</strong> —— 六行代码， 轻松装进脑子里。</p>
   </aside>
 
   <pre data-lang="python · mini-sglang engine/"><code>class Engine:
@@ -1287,27 +1488,36 @@ class RadixPrefixCache:
 # config.py — EngineConfig</code></pre>
 
   <section>
-    <p>
+    <p lang="en">
       Compare this to full SGLang's <code>model_runner.py</code>: 3,607 lines coordinating model forward, attention backend selection (out of 27), KV cache writes, multiple CUDA graph capture strategies (graph/piecewise/breakable/cpu), LoRA, speculative decoding, EP MoE, mixed-precision paths. Every additional concern is real and necessary in production — but it makes the file unreadable as a learning artifact.
+    </p>
+    <p lang="zh">
+      拿它对照完整版 SGLang 的 <code>model_runner.py</code>： 3,607 行代码同时协调模型前向、attention 后端选择（从 27 个中挑选）、KV cache 写入、多种 CUDA graph 捕获策略（graph / piecewise / breakable / cpu）、LoRA、投机解码、EP MoE 与混合精度路径。 每一项额外关注点在生产中都真实且必要 —— 但叠加在一起， 就让这个文件彻底丧失了作为学习材料的可读性。
     </p>
   </section>
 
   <!-- ====== MISSING ====== -->
   <section id="missing">
-    <h2><span class="secnum">§ 07 · Cut</span>What's <em>missing</em>, on purpose.</h2>
+    <h2 lang="en"><span class="secnum">§ 07 · Cut</span>What's <em>missing</em>, on purpose.</h2>
+    <h2 lang="zh"><span class="secnum">§ 07 · 删减清单</span>有意<em>删去</em>了什么。</h2>
 
-    <p>
+    <p lang="en">
       A list of what mini-SGLang deliberately leaves out, with brief notes on why each is "not architecture":
+    </p>
+    <p lang="zh">
+      以下是 mini-SGLang 刻意留白的特性清单， 并简述为何每一项都“不属于架构”：
     </p>
   </section>
 
   <aside class="margin">
-    <span class="lbl">Subtractive design</span>
+    <span class="lbl" lang="en">Subtractive design</span>
+    <span class="lbl" lang="zh">减法设计</span>
     <span class="glyph">−</span>
-    <p>The decision <em>what to leave out</em> is the design. Every absent feature implicitly says "this is an optimization or product feature, not a fundamental of LLM serving." That curatorial judgment is the most valuable part of the project — not the code that remains.</p>
+    <p lang="en">The decision <em>what to leave out</em> is the design. Every absent feature implicitly says "this is an optimization or product feature, not a fundamental of LLM serving." That curatorial judgment is the most valuable part of the project — not the code that remains.</p>
+    <p lang="zh">决定<em>删掉什么</em>， 本身就是设计。 每一项被拿掉的特性都在无声地宣告： “这是性能优化或产品特性， 而非 LLM 推理服务的基本盘。” 这种策展式的取舍判断才是这个项目最有价值的部分 —— 甚至胜过保留下来的代码本身。</p>
   </aside>
 
-  <table>
+  <table lang="en">
     <thead><tr><th>Feature</th><th>Why it's cut</th></tr></thead>
     <tbody>
       <tr><td>25 of 27 attention backends</td><td>backends are kernel selections, not architecture — once you understand <em>one</em> backend interface, the others are variants</td></tr>
@@ -1323,66 +1533,114 @@ class RadixPrefixCache:
       <tr><td>Web dashboard / observability stack</td><td>operations layer</td></tr>
     </tbody>
   </table>
+  <table lang="zh">
+    <thead><tr><th>特性</th><th>为何删去</th></tr></thead>
+    <tbody>
+      <tr><td>27 个 attention 后端中的 25 个</td><td>后端属于 kernel 选择而非架构 —— 只要吃透<em>一个</em>后端接口， 其余都是变体</td></tr>
+      <tr><td>~50 种模型架构</td><td>模型文件主要是权重加载加前向计算； 从 Llama 掌握的模式可迁移至其他模型</td></tr>
+      <tr><td>AITER / ROCm / MUSA / NPU 路径</td><td>硬件可移植性是叠在可用 CUDA 路径之上的独立分层</td></tr>
+      <tr><td>投机解码（EAGLE）</td><td>属于吞吐优化， 而非基础架构</td></tr>
+      <tr><td>Prefill / Decode 分离（P/D）</td><td>属于分布式系统优化， 而非核心推理</td></tr>
+      <tr><td>结构化生成（JSON、正则、EBNF）</td><td>属于 logits 掩码特性， 与调度正交</td></tr>
+      <tr><td>多模态（视觉 / 音频）</td><td>属于预处理器加适配器， 不改变服务核心</td></tr>
+      <tr><td>分层 / 稀疏 / Mamba 缓存</td><td>面向特定模型的专用内存池</td></tr>
+      <tr><td>vLLM / TensorRT-LLM 连接器</td><td>属于互操作层， 而非架构</td></tr>
+      <tr><td>独立 wheel 发布的 sgl-kernel</td><td>属于发布工程关注点， 而非运行时</td></tr>
+      <tr><td>Web 仪表盘 / 可观测性栈</td><td>属于运维层</td></tr>
+    </tbody>
+  </table>
 
   <section>
-    <p>
+    <p lang="en">
       <strong>None of these are unimportant</strong> — they're the reasons production SGLang exists. They're just not <em>foundational</em> to "how an LLM inference engine works." mini-SGLang's curatorial line falls exactly at the boundary between <em>architecture</em> and <em>features that ride on top of architecture</em>.
+    </p>
+    <p lang="zh">
+      <strong>这些特性绝非无关紧要</strong> —— 它们正是生产版 SGLang 存在的理由。 只是对于“LLM 推理引擎如何工作”这个问题而言， 它们并不属于<em>地基</em>。 mini-SGLang 的取舍分界线， 恰好切在<em>架构本身</em>与<em>附着于架构之上的特性</em>之间。
     </p>
   </section>
 
   <!-- REFLECTION 4 -->
   <section class="reflection">
     <div class="num">N° 4</div>
-    <h4>What's missing teaches what's <em>optional</em>.</h4>
-    <p>
+    <h4 lang="en">What's missing teaches what's <em>optional</em>.</h4>
+    <h4 lang="zh">删去的部分， 标出了什么是<em>可选项</em>。</h4>
+    <p lang="en">
       For your own work — multi-agent kernel optimization, AMD inference, anywhere — the question <em>"what can I cut from this system and still call it the system?"</em> is the most powerful design audit you can run. mini-SGLang is that audit performed on full SGLang in public.
     </p>
-    <p>
+    <p lang="zh">
+      落回你自己的工作 —— 面向 kernel 优化的多智能体系统、AMD 推理， 或任何工程方向 —— <em>“从这套系统里删掉哪些东西， 它依然还能叫这套系统？”</em> 是你能做的最有力的一次设计审计。 mini-SGLang 就是把对完整版 SGLang 的这场审计公开做了出来。
+    </p>
+    <p lang="en">
       When you build your own inference or orchestration system, mentally write the mini version first. Identify <strong>what cannot be removed without breaking the central claim</strong>. Build that first; layer the rest as optional features. Production systems that grew this way (designed-mini-first, even if never published) are conspicuously more maintainable than ones that grew by accretion.
+    </p>
+    <p lang="zh">
+      搭建你自己的推理或编排系统时， 先在脑中写出它的 mini 版本。 辨认出<strong>哪些部分一旦拿掉， 核心主张就会坍塌</strong>。 先把这部分造出来， 再把其余功能作为可选项逐层叠加。 按这种方式生长起来的生产系统（哪怕从未公开发布过 mini 版）， 在可维护性上都会明显胜过靠不断堆砌长大的系统。
     </p>
   </section>
 
   <!-- ====== WORKFLOW ====== -->
   <section id="workflow">
-    <h2><span class="secnum">§ 08 · Method</span>How to actually <em>use both</em>.</h2>
+    <h2 lang="en"><span class="secnum">§ 08 · Method</span>How to actually <em>use both</em>.</h2>
+    <h2 lang="zh"><span class="secnum">§ 08 · 方法</span>如何真正<em>结合两者</em>。</h2>
 
-    <p>
+    <p lang="en">
       A concrete reading-and-reference workflow that combines mini-SGLang and full SGLang. This is the practical takeaway for anyone who needs to work in either codebase:
+    </p>
+    <p lang="zh">
+      下面是一套把 mini-SGLang 与完整版 SGLang 结合起来的阅读与查阅工作流。 对任何需要在这两个代码库中干活的人来说， 这都是最直接的实用收获：
     </p>
   </section>
 
   <aside class="margin">
-    <span class="lbl">Concrete</span>
+    <span class="lbl" lang="en">Concrete</span>
+    <span class="lbl" lang="zh">实战例子</span>
     <span class="glyph">☞</span>
-    <p>For my AMD work specifically: when I touch <code>aiter_backend.py</code> (3,284 lines), I first re-read mini's <code>attention/</code> to refresh the interface contract. The interface is identical; only the implementation depth differs. <strong>Mini becomes a personal lexicon for the API surface</strong>.</p>
+    <p lang="en">For my AMD work specifically: when I touch <code>aiter_backend.py</code> (3,284 lines), I first re-read mini's <code>attention/</code> to refresh the interface contract. The interface is identical; only the implementation depth differs. <strong>Mini becomes a personal lexicon for the API surface</strong>.</p>
+    <p lang="zh">具体到我的 AMD 工作： 每次改动 <code>aiter_backend.py</code>（3,284 行）之前， 我都会先重读一遍 mini 的 <code>attention/</code> 来刷新接口契约。 两边接口完全一致， 差异只在实现深度。 <strong>mini 于是成了我随手可查的 API 词典</strong>。</p>
   </aside>
 
-  <ol>
+  <ol lang="en">
     <li><strong>First pass</strong> — read all of mini-SGLang sequentially, in the order from Plate III. ~5 hours. Goal: form vocabulary.</li>
     <li><strong>Indexing</strong> — for each mini file, note which full-SGLang file/directory is its parent. Keep this as a private cheat sheet.</li>
     <li><strong>Targeted reads</strong> — when you need to touch full SGLang, find the mini parent of the target module first. Refresh the simple version (~15 min), then dive into the full version with the simple version's structure in mind.</li>
     <li><strong>Diff reading</strong> — when full SGLang adds something mini doesn't have (e.g., disaggregation), read it as an <em>add-on</em>, not a re-learn. The add-on attaches to a part of mini that you already understand.</li>
     <li><strong>Contribution direction</strong> — if you find a cleaner pattern in mini that full doesn't have, it's a potential refactor PR for full SGLang. The RAII handle pattern is one such candidate.</li>
   </ol>
+  <ol lang="zh">
+    <li><strong>第一遍通读</strong> —— 按图版 III 的顺序从头读完 mini-SGLang， 约 5 小时。 目标： 建立整套术语词汇表。</li>
+    <li><strong>建立索引</strong> —— 为每个 mini 文件标出它在完整版 SGLang 中对应的母文件 / 目录， 留作自己的速查表。</li>
+    <li><strong>定点精读</strong> —— 需要修改完整版 SGLang 时， 先找到目标模块在 mini 里的对应项。 花约 15 分钟重温简明版本， 再带着清晰的骨架扎进完整版源码。</li>
+    <li><strong>差分阅读</strong> —— 遇到完整版独有、mini 没有的特性（例如 disaggregation）时， 把它当作<em>外挂扩展</em>去读， 而不是推倒重学。 它一定挂接在你已经读懂的某块 mini 骨架上。</li>
+    <li><strong>反向贡献</strong> —— 如果你在 mini 里发现了完整版尚未采纳的更干净模式， 那它本身就是一个潜在的重构 PR 方向。 RAII 句柄模式就是这样的候选之一。</li>
+  </ol>
 
   <!-- ====== EPILOGUE ====== -->
   <section id="epilogue">
-    <h2><span class="secnum">§ 09 · Epilogue</span>Pedagogy, <em>as code</em>.</h2>
+    <h2 lang="en"><span class="secnum">§ 09 · Epilogue</span>Pedagogy, <em>as code</em>.</h2>
+    <h2 lang="zh"><span class="secnum">§ 09 · 尾声</span>以代码<em>作教材</em>。</h2>
 
-    <p>
+    <p lang="en">
       What LMSYS did with mini-SGLang is, in a small way, an example for the open-source community at large. Big systems become impenetrable. Documentation tries to bridge the gap and often fails because docs decay faster than code. <em>A second smaller implementation</em>, maintained in lockstep with the main one, is a third path — neither just-code nor just-docs, but code that exists to be read.
+    </p>
+    <p lang="zh">
+      LMSYS 用 mini-SGLang 做成的事， 在某种微小却深远的意义上， 给整个开源社区立了一个范例。 庞大系统终究会变得晦涩难入； 文档试图弥合这道鸿沟， 却常常败下阵来， 因为文档的腐坏速度远快于代码。 <em>第二份更小的实现</em>， 与主系统同步演进， 走出的是第三条路 —— 既非单纯的代码， 也非单纯的文档， 而是生来就为了被阅读的代码。
     </p>
   </section>
 
   <aside class="margin">
-    <span class="lbl">Coda</span>
+    <span class="lbl" lang="en">Coda</span>
+    <span class="lbl" lang="zh">尾注</span>
     <span class="glyph">∎</span>
-    <p>nanoGPT taught a generation about transformers. MAE's reference code taught about masked autoencoders. mini-SGLang may, in retrospect, turn out to be the first <strong>institutional</strong> example of the same impulse — a teaching twin maintained by the same team that ships production.</p>
+    <p lang="en">nanoGPT taught a generation about transformers. MAE's reference code taught about masked autoencoders. mini-SGLang may, in retrospect, turn out to be the first <strong>institutional</strong> example of the same impulse — a teaching twin maintained by the same team that ships production.</p>
+    <p lang="zh">nanoGPT 教会了一代人读懂 Transformer， MAE 的参考实现讲透了掩码自编码器。 回过头看， mini-SGLang 或许正是同一冲动的第一个<strong>机构化</strong>范例 —— 由交付生产系统的同一支团队亲手维护的教学孪生体。</p>
   </aside>
 
   <section>
-    <p>
+    <p lang="en">
       If you're an MLSys engineer in 2026, the most valuable hour you can spend this week is reading mini-SGLang. It will give you the vocabulary to read every modern inference engine — vLLM, TensorRT-LLM, your own future system — with confidence. And it will quietly shape how you write your own code: smaller, more decomposed, more readable. <em>That's the real shrink</em>.
+    </p>
+    <p lang="zh">
+      如果你是一名身处 2026 年的 MLSys 工程师， 这周你能投入的最值当的一小时， 就是去读 mini-SGLang。 它会赋予你一整套词汇， 让你从容读懂所有现代推理引擎 —— vLLM、TensorRT-LLM， 以及你未来亲手搭建的系统。 同时它还会潜移默化地重塑你的编码习惯： 更小巧、更解耦、更易读。 <em>这才是真正的瘦身</em>。
     </p>
     <p style="margin-top:32px; font-style: italic; color: var(--margin);">— Fin.</p>
   </section>
@@ -1393,37 +1651,86 @@ class RadixPrefixCache:
 <footer class="colophon">
   <div class="row">
     <div class="col">
-      <h5>Colophon</h5>
-      <p>Source: github.com/sgl-project/mini-sglang</p>
-      <p>Branch: main · 2026-05-15</p>
-      <p>Reading: ~5 hours, single sitting</p>
-      <p>Total lines surveyed: ~5,000</p>
+      <h5 lang="en">Colophon</h5>
+      <h5 lang="zh">版本说明</h5>
+      <p lang="en">Source: github.com/sgl-project/mini-sglang</p>
+      <p lang="zh">来源： github.com/sgl-project/mini-sglang</p>
+      <p lang="en">Branch: main · 2026-05-15</p>
+      <p lang="zh">分支： main · 2026-05-15</p>
+      <p lang="en">Reading: ~5 hours, single sitting</p>
+      <p lang="zh">精读： 约 5 小时， 一次读完</p>
+      <p lang="en">Total lines surveyed: ~5,000</p>
+      <p lang="zh">通览代码行数： 约 5,000 行</p>
     </div>
     <div class="col">
-      <h5>Companion</h5>
-      <p>Read alongside</p>
-      <p><a href="/sources/sglang.html" style="color:var(--oxblood);">File N° 002 — full SGLang</a></p>
-      <p>to see the 140× version</p>
+      <h5 lang="en">Companion</h5>
+      <h5 lang="zh">姊妹篇</h5>
+      <p lang="en">Read alongside</p>
+      <p lang="zh">建议对照阅读</p>
+      <p lang="en"><a href="/sources/sglang.html" style="color:var(--oxblood);">File N° 002 — full SGLang</a></p>
+      <p lang="zh"><a href="/sources/sglang.html" style="color:var(--oxblood);">档案 N° 002 — 完整版 SGLang</a></p>
+      <p lang="en">to see the 140× version</p>
+      <p lang="zh">以观 140× 体量的生产版本</p>
     </div>
     <div class="col">
-      <h5>Typography</h5>
-      <p>Display — Marcellus</p>
-      <p>Body — Crimson Pro</p>
-      <p>Mono — Fira Code</p>
+      <h5 lang="en">Typography</h5>
+      <h5 lang="zh">字体</h5>
+      <p lang="en">Display — Marcellus</p>
+      <p lang="zh">标题 — Marcellus / Noto Serif SC</p>
+      <p lang="en">Body — Crimson Pro</p>
+      <p lang="zh">正文 — Crimson Pro / Noto Serif SC</p>
+      <p lang="en">Mono — Fira Code</p>
+      <p lang="zh">等宽 — Fira Code / Noto Sans SC</p>
     </div>
     <div class="col">
-      <h5>Palette</h5>
+      <h5 lang="en">Palette</h5>
+      <h5 lang="zh">配色</h5>
       <p>ivory · ink · oxblood · indigo · moss</p>
-      <p>after Tufte essays, ca. 2001</p>
+      <p lang="en">after Tufte essays, ca. 2001</p>
+      <p lang="zh">取法 Tufte 随笔版式， 约 2001 年</p>
     </div>
     <div class="col">
-      <h5>Compiled for</h5>
-      <p>Jhin Pan · AMD Spring 2026 Intern</p>
-      <p>MAS for Kernel Optimization</p>
+      <h5 lang="en">Compiled for</h5>
+      <h5 lang="zh">编纂予</h5>
+      <p lang="en">Jhin Pan · AMD Spring 2026 Intern</p>
+      <p lang="zh">Jhin Pan · AMD 2026 春季实习生</p>
+      <p lang="en">MAS for Kernel Optimization</p>
+      <p lang="zh">面向 Kernel 优化的多智能体系统</p>
       <p>panjin1221@gmail.com</p>
     </div>
   </div>
 </footer>
+
+<script>
+(function() {
+  var KEY = 'jinnpan-source-lang';
+  var LEGACY_KEY = 'mini-sglang-source-lang';
+  var body = document.body;
+  var stored = null;
+  try {
+    var primary = localStorage.getItem(KEY);
+    if (primary === 'en' || primary === 'zh') {
+      stored = primary;
+    } else {
+      var legacy = localStorage.getItem(LEGACY_KEY);
+      if (legacy === 'en' || legacy === 'zh') stored = legacy;
+    }
+  } catch (e) {}
+  if (stored === 'en' || stored === 'zh') {
+    body.setAttribute('data-lang', stored);
+  } else {
+    var nav = (navigator.language || 'en').toLowerCase();
+    body.setAttribute('data-lang', nav.indexOf('zh') === 0 ? 'zh' : 'en');
+  }
+  document.querySelectorAll('.lang-toggle button[data-set]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var v = btn.getAttribute('data-set');
+      body.setAttribute('data-lang', v);
+      try { localStorage.setItem(KEY, v); } catch (e) {}
+    });
+  });
+})();
+</script>
 
 </body>
 </html>

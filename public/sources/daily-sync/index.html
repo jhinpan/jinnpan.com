@@ -8,7 +8,7 @@
   <title>Open Source PR Tracker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Faustina:ital,wght@0,400;0,500;1,400&family=Golos+Text:wght@400;500;600;700&family=Overpass+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Faustina:ital,wght@0,400;0,500;1,400&family=Golos+Text:wght@400;500;600;700&family=Overpass+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap" />
   <style>
     :root {
       color-scheme: light;
@@ -37,7 +37,40 @@
     .backlink:hover { color: var(--text); }
     .kicker { margin: 0; color: var(--text-2); font: 500 11.5px var(--mono); letter-spacing: .18em; text-transform: uppercase; }
     h1 { margin: 4px 0 0; font: italic 400 clamp(44px, 7vw, 72px)/1 var(--display); letter-spacing: -.015em; }
+    body[data-lang="zh"] h1 { font-style: normal; font-size: clamp(34px, 5.5vw, 56px); line-height: 1.15; }
     .lede { margin: 18px 0 0; max-width: 62ch; color: var(--text-2); font: 400 17.5px/1.65 var(--prose); }
+
+    body[data-lang="en"] [lang="zh"]:not(html) { display: none !important; }
+    body[data-lang="zh"] [lang="en"]:not(html) { display: none !important; }
+    .lang-toggle {
+      position: fixed;
+      top: 18px;
+      right: 20px;
+      z-index: 120;
+      display: inline-flex;
+      border: 1px solid var(--line-strong);
+      background: var(--panel);
+      border-radius: 999px;
+      padding: 3px;
+      box-shadow: 0 4px 14px rgba(42, 46, 53, .08);
+    }
+    .lang-toggle button {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font: 500 11px var(--mono);
+      letter-spacing: .08em;
+      color: var(--text-2);
+      cursor: pointer;
+    }
+    .lang-toggle button:hover { color: var(--text); }
+    body[data-lang="en"] .lang-toggle button[data-set="en"],
+    body[data-lang="zh"] .lang-toggle button[data-set="zh"] {
+      background: var(--text);
+      color: var(--panel);
+    }
 
     ol.entries { margin: 36px 0 0; padding: 0; list-style: none; }
     ol.entries > li { border-top: 1px solid var(--line); }
@@ -69,15 +102,30 @@
     footer { margin-top: 48px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font: 11px/1.7 var(--mono); }
   </style>
 </head>
-<body>
+<body data-lang="en">
+  <div class="lang-toggle" role="group" aria-label="Language">
+    <button type="button" data-set="en" aria-label="English">EN</button>
+    <button type="button" data-set="zh" aria-label="中文">中文</button>
+  </div>
+
   <main>
-    <a class="backlink" href="/sources/">← jinnpan.com / sources</a>
-    <p class="kicker">Series</p>
-    <h1>Open Source PR Tracker</h1>
-    <p class="lede">
+    <a class="backlink" href="/sources/">
+      <span lang="en">← The Library</span>
+      <span lang="zh">← 返回文库</span>
+    </a>
+    <p class="kicker">
+      <span lang="en">Series</span>
+      <span lang="zh">系列</span>
+    </p>
+    <h1 lang="en">Open Source PR Tracker</h1>
+    <h1 lang="zh">开源 PR 追踪板</h1>
+    <p class="lede" lang="en">
       A numbered series of status entries. Each one is a board of every pull request in its window —
       landed, in flight, blocked, parked for a decision — grouped by the thread it advances, with the
       reason each exists and the single next step. State and numbers come from GitHub, not from memory.
+    </p>
+    <p class="lede" lang="zh">
+      按时间窗口编号的状态记录。 每一期都是一张覆盖窗口内所有 PR 的看板——已合并、进行中、被阻塞、待决定——按推进的工作线分组， 写明每个 PR 的原因和下一步动作。 状态和数字直接来自 GitHub， 不靠记忆。
     </p>
 
     <ol class="entries" id="entries"></ol>
@@ -91,9 +139,11 @@
     "issue": 1,
     "slug": "001",
     "title": "Aug 19 → Aug 26, 2026",
+    "title_zh": "2026 年 8 月 19 日 → 8 月 26 日",
     "windowStart": "2026-08-19",
     "windowEnd": "2026-08-26",
     "summary": "The Softmax family on gfx950 is complete — backward, a gated autotune, native exp2 — and the agent skills got a mechanical docs gate. Eleven PRs stay open on my side across thirteen repositories, most of them waiting on a person rather than on code; the review harness found real bugs in four repos; the stale bot took two SGLang PRs.",
+    "summary_zh": "gfx950 上的 Softmax 家族已收齐——反向核、门控 autotune、原生 exp2——同时 agent 技能也加上了机械化的文档关卡。 跨 13 个仓库仍有 11 个 PR 处于打开状态， 大多数卡在等评审而非代码本身； 评审 harness 在四个仓库里挖出了真实 bug； 另有两条 SGLang PR 被 stale bot 关闭。",
     "landed": 7,
     "inFlight": 5,
     "undecided": 2,
@@ -108,43 +158,76 @@
 
   <script>
     (() => {
+      const KEY = "jinnpan-source-lang";
+      const LEGACY_KEY = "daily-sync-index-source-lang";
+      const body = document.body;
       const entries = JSON.parse(document.getElementById("entry-data").textContent);
       const list = document.getElementById("entries");
       const fmt = (n) => (n == null ? "—" : n.toLocaleString("en-US"));
       const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-      const shortDay = (s) => { const [y, m, d] = s.split("-").map(Number); return `${m}/${d}`; };
 
-      entries.slice().sort((a, b) => b.issue - a.issue).forEach((entry) => {
-        const li = el("li");
-        const a = el("a", "entry");
-        a.href = `./${entry.slug}.html`;
-        a.append(el("span", "no", String(entry.issue).padStart(3, "0")));
+      const getInitialLang = () => {
+        try {
+          const s = localStorage.getItem(KEY) || localStorage.getItem(LEGACY_KEY);
+          if (s === "en" || s === "zh") return s;
+        } catch (e) {}
+        return (navigator.language || "en").toLowerCase().startsWith("zh") ? "zh" : "en";
+      };
 
-        const mid = el("div");
-        const h2 = el("h2", null, entry.title);
-        h2.append(el("span", "win", `entry ${String(entry.issue).padStart(3, "0")}`));
-        mid.append(h2);
-        mid.append(el("p", null, entry.summary));
+      const render = (lang) => {
+        list.innerHTML = "";
+        const isZh = lang === "zh";
+        entries.slice().sort((a, b) => b.issue - a.issue).forEach((entry) => {
+          const li = el("li");
+          const a = el("a", "entry");
+          a.href = `./${entry.slug}.html`;
+          a.append(el("span", "no", String(entry.issue).padStart(3, "0")));
 
-        const figs = el("div", "figs");
-        const fig = (cls, n, label) => { const s = el("span"); if (cls) s.append(el("i", cls)); s.append(el("b", null, fmt(n))); s.append(document.createTextNode(" " + label)); return s; };
-        figs.append(fig("landed", entry.landed, "landed"));
-        figs.append(fig("flight", entry.inFlight, "in flight"));
-        if (entry.undecided) figs.append(fig("", entry.undecided, "to decide"));
-        figs.append(fig(null, entry.reviewed, "reviewed"));
-        const m = el("span", "mono", `+${fmt(entry.additions)} −${fmt(entry.deletions)} · ${entry.repositories} repos`);
-        figs.append(m);
-        mid.append(figs);
-        a.append(mid);
+          const mid = el("div");
+          const h2 = el("h2", null, isZh && entry.title_zh ? entry.title_zh : entry.title);
+          h2.append(el("span", "win", isZh ? `第 ${String(entry.issue).padStart(3, "0")} 期` : `entry ${String(entry.issue).padStart(3, "0")}`));
+          mid.append(h2);
+          mid.append(el("p", null, isZh && entry.summary_zh ? entry.summary_zh : entry.summary));
 
-        a.append(el("span", "arrow", "→"));
-        li.append(a);
-        list.append(li);
+          const figs = el("div", "figs");
+          const fig = (cls, n, label) => { const s = el("span"); if (cls) s.append(el("i", cls)); s.append(el("b", null, fmt(n))); s.append(document.createTextNode(" " + label)); return s; };
+          figs.append(fig("landed", entry.landed, isZh ? "已合并" : "landed"));
+          figs.append(fig("flight", entry.inFlight, isZh ? "进行中" : "in flight"));
+          if (entry.undecided) figs.append(fig("", entry.undecided, isZh ? "待决定" : "to decide"));
+          figs.append(fig(null, entry.reviewed, isZh ? "已评审" : "reviewed"));
+          const m = el("span", "mono", `+${fmt(entry.additions)} −${fmt(entry.deletions)} · ${entry.repositories} ${isZh ? "个仓库" : "repos"}`);
+          figs.append(m);
+          mid.append(figs);
+          a.append(mid);
+
+          a.append(el("span", "arrow", "→"));
+          li.append(a);
+          list.append(li);
+        });
+
+        const latest = entries.reduce((a, b) => (a.issue > b.issue ? a : b));
+        document.getElementById("colophon").textContent = isZh
+          ? `共 ${entries.length} 期。 最新一期覆盖 ${latest.windowStart} → ${latest.windowEnd}。`
+          : `${entries.length} ${entries.length === 1 ? "entry" : "entries"}. Latest covers ${latest.windowStart} → ${latest.windowEnd}.`;
+      };
+
+      const setLang = (lang) => {
+        body.setAttribute("data-lang", lang);
+        render(lang);
+      };
+
+      setLang(getInitialLang());
+
+      document.querySelectorAll(".lang-toggle button[data-set]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const v = btn.getAttribute("data-set");
+          setLang(v);
+          try {
+            localStorage.setItem(KEY, v);
+            localStorage.setItem(LEGACY_KEY, v);
+          } catch (e) {}
+        });
       });
-
-      const latest = entries.reduce((a, b) => (a.issue > b.issue ? a : b));
-      document.getElementById("colophon").textContent =
-        `${entries.length} ${entries.length === 1 ? "entry" : "entries"}. Latest covers ${latest.windowStart} → ${latest.windowEnd}.`;
     })();
   </script>
 </body>

@@ -6,7 +6,7 @@
 <title>GCNasm — 一次源码精读 · No.005</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Manrope:wght@200;300;400;500;600;700&family=Geist+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Manrope:wght@200;300;400;500;600;700&family=Geist+Mono:wght@300;400;500;600&family=Noto+Serif+SC:wght@300;400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
   --void: #07090c;
@@ -31,9 +31,9 @@
   --crimson: #e25555;
   --crimson-deep: #8a2a2a;
 
-  --serif: 'Newsreader', 'Times New Roman', serif;
-  --sans: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
-  --mono: 'Geist Mono', ui-monospace, 'JetBrains Mono', monospace;
+  --serif: 'Newsreader', 'Noto Serif SC', 'Times New Roman', serif;
+  --sans: 'Manrope', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, 'JetBrains Mono', 'Noto Sans SC', monospace;
 
   --max-content: 720px;
   --rail-w: 188px;
@@ -684,67 +684,119 @@ body::before {
 
 /* SECTION ANCHOR PADDING */
 section { scroll-margin-top: 32px; }
+
+/* ============ LANGUAGE TOGGLE ============ */
+.lang-toggle {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  z-index: 250;
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+  background: rgba(13, 17, 22, 0.86);
+  border: 1px solid var(--etch);
+  border-radius: 999px;
+  padding: 3px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+.lang-toggle button {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--vellum-dim);
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  padding: 5px 13px;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+.lang-toggle button:hover { color: var(--amber); }
+body[data-lang="en"] .lang-toggle button[data-set="en"],
+body[data-lang="zh"] .lang-toggle button[data-set="zh"] {
+  color: var(--void);
+  background: var(--phosphor);
+  font-weight: 600;
+}
+@media (max-width: 768px) {
+  .lang-toggle { top: 12px; right: 12px; }
+}
+
+body[data-lang="en"] [lang="zh"]:not(html) { display: none !important; }
+body[data-lang="zh"] [lang="en"]:not(html) { display: none !important; }
 </style>
 </head>
-<body>
+<body data-lang="en">
+
+<div class="lang-toggle" role="group" aria-label="Language">
+  <button type="button" data-set="en" aria-label="English">EN</button>
+  <button type="button" data-set="zh" aria-label="中文">中文</button>
+</div>
 
 <!-- ============ NAV RAIL ============ -->
 <nav class="rail">
-  <a class="rail-home" href="/sources/">← The Library</a>
+  <a class="rail-home" href="/sources/"><span lang="en">← The Library</span><span lang="zh">← 文库</span></a>
   <div class="brand"><em>gcnasm</em></div>
-  <div class="ref">FILE № <span class="pin">005</span> · 2026.05.17</div>
+  <div class="ref"><span lang="en">FILE № <span class="pin">005</span> · 2026.05.17</span><span lang="zh">档案 № <span class="pin">005</span> · 2026.05.17</span></div>
   <ol>
-    <li><a href="#prologue">Prologue</a></li>
-    <li><a href="#m0-topography">Topography of 64 katas</a></li>
-    <li><a href="#m1-cdna3">CDNA3 in ten minutes</a></li>
-    <li><a href="#m2-vector-add">Five patterns of <em>vector_add_asm</em></a></li>
-    <li><a href="#m3-roofline">Roofline · <em>bandwidth_memread</em></a></li>
-    <li><a href="#m4-mfma">Matrix Core · MFMA layouts</a></li>
-    <li><a href="#m5-dpp">Cross-lane · DPP wavefront</a></li>
-    <li><a href="#m6-iteration">Iteration speed · co-exec, measure_ips</a></li>
-    <li><a href="#m7-oddments">Oddments · integer, atomics, type cvt</a></li>
+    <li><a href="#prologue"><span lang="en">Prologue</span><span lang="zh">序言</span></a></li>
+    <li><a href="#m0-topography"><span lang="en">Topography of 64 katas</span><span lang="zh">64 个练习的地形图</span></a></li>
+    <li><a href="#m1-cdna3"><span lang="en">CDNA3 in ten minutes</span><span lang="zh">十分钟理解 CDNA3</span></a></li>
+    <li><a href="#m2-vector-add"><span lang="en">Five patterns of <em>vector_add_asm</em></span><span lang="zh"><em>vector_add_asm</em> 的五种模式</span></a></li>
+    <li><a href="#m3-roofline"><span lang="en">Roofline · <em>bandwidth_memread</em></span><span lang="zh">Roofline 上限 · <em>bandwidth_memread</em></span></a></li>
+    <li><a href="#m4-mfma"><span lang="en">Matrix Core · MFMA layouts</span><span lang="zh">矩阵核心 · MFMA 布局</span></a></li>
+    <li><a href="#m5-dpp"><span lang="en">Cross-lane · DPP wavefront</span><span lang="zh">跨 lane · DPP wavefront</span></a></li>
+    <li><a href="#m6-iteration"><span lang="en">Iteration speed · co-exec, measure_ips</span><span lang="zh">迭代速度 · co-exec 与 measure_ips</span></a></li>
+    <li><a href="#m7-oddments"><span lang="en">Oddments · integer, atomics, type cvt</span><span lang="zh">其余杂项 · 整数、原子与类型转换</span></a></li>
     <div class="divider"></div>
-    <li><a href="#reefs">Reefs (six pitfalls)</a></li>
-    <li><a href="#redlines">Red lines for kernel agents</a></li>
-    <li><a href="#epilogue">Epilogue</a></li>
-    <li><a href="#references">Primary references · AMD ISA docs</a></li>
+    <li><a href="#reefs"><span lang="en">Reefs (six pitfalls)</span><span lang="zh">暗礁（六个深坑）</span></a></li>
+    <li><a href="#redlines"><span lang="en">Red lines for kernel agents</span><span lang="zh">Kernel Agent 的三条红线</span></a></li>
+    <li><a href="#epilogue"><span lang="en">Epilogue</span><span lang="zh">尾声</span></a></li>
+    <li><a href="#references"><span lang="en">Primary references · AMD ISA docs</span><span lang="zh">一手参考 · AMD ISA 文档</span></a></li>
   </ol>
 </nav>
 
 <!-- ============ MASTHEAD ============ -->
 <header class="masthead">
   <div class="kicker">
-    <span>FILE № 005</span>
+    <span lang="en">FILE № 005</span><span lang="zh">档案 № 005</span>
     <span class="dot"></span>
     <span>2026.05.17</span>
     <span class="clock">·</span>
     <span class="clock">gfx942 / gfx950 / gfx1030</span>
   </div>
   <h1><em>GCN</em>asm</h1>
-  <p class="subtitle">
+  <p class="subtitle" lang="en">
     A field reading of carlushuang's kata book — sixty-four
     self-contained kernels that teach what the CDNA3 ISA manual
     refuses to spell out, from <em>buffer_load…lds</em> tricks the
     assembler will not accept to the <em>vmcnt(3)</em> arithmetic
     that turns a vector add into a pipelined loom.
   </p>
+  <p class="subtitle" lang="zh">
+    一份对 carlushuang 汇编练习集的田野精读： 64 个自包含 kernel， 讲透 CDNA3 ISA 手册不肯明说的实战细节， 从汇编器拒收的 <em>buffer_load…lds</em> 编码技巧， 到把向量加法织成流水织机的 <em>vmcnt(3)</em> 算术。
+  </p>
 
   <div class="meta">
     <div class="item">
-      <div class="label">Source lines</div>
+      <div class="label"><span lang="en">Source lines</span><span lang="zh">源码行数</span></div>
       <div class="value">72,878<span class="unit">.s/.cc/.cu/.py</span></div>
     </div>
     <div class="item">
-      <div class="label">Kata folders</div>
-      <div class="value">64<span class="unit">independent</span></div>
+      <div class="label"><span lang="en">Kata folders</span><span lang="zh">练习目录</span></div>
+      <div class="value">64<span class="unit" lang="en">independent</span><span class="unit" lang="zh">独立目录</span></div>
     </div>
     <div class="item">
-      <div class="label">Roofline ceiling</div>
+      <div class="label"><span lang="en">Roofline ceiling</span><span lang="zh">Roofline 上限</span></div>
       <div class="value"><span class="accent">4.56</span><span class="unit">TB/s · MI308X</span></div>
     </div>
     <div class="item">
-      <div class="label">Reading time</div>
-      <div class="value">~6<span class="unit">hours, careful</span></div>
+      <div class="label"><span lang="en">Reading time</span><span lang="zh">阅读耗时</span></div>
+      <div class="value">~6<span class="unit" lang="en">hours, careful</span><span class="unit" lang="zh">小时 · 精读</span></div>
     </div>
   </div>
 </header>
@@ -757,53 +809,61 @@ section { scroll-margin-top: 32px; }
 <!-- PROLOGUE -->
 <!-- ====================================================== -->
 <section id="prologue">
-<h2><span class="num">§ 00 · Why this repo, why now</span>Prologue</h2>
+<h2 lang="en"><span class="num">§ 00 · Why this repo, why now</span>Prologue</h2>
+<h2 lang="zh"><span class="num">§ 00 · 为何是这个仓库， 为何是现在</span>序言</h2>
 
-<p class="dropcap">There is a well-documented chasm in AMD GPU programming. On one bank stands the HIP-level tutorial: <code>__global__</code>, <code>blockIdx</code>, <code>__shfl_xor</code>. Friendly, portable, and almost entirely unable to express the half-dozen tricks that separate a 30% kernel from a 95% kernel. On the other bank stands the CDNA3 ISA manual: an authoritative 1,200-page artifact that catalogs every bit of every opcode, never once showing what a <em>complete, optimized, hand-written</em> kernel actually looks like.</p>
+<p class="dropcap" lang="en">There is a well-documented chasm in AMD GPU programming. On one bank stands the HIP-level tutorial: <code>__global__</code>, <code>blockIdx</code>, <code>__shfl_xor</code>. Friendly, portable, and almost entirely unable to express the half-dozen tricks that separate a 30% kernel from a 95% kernel. On the other bank stands the CDNA3 ISA manual: an authoritative 1,200-page artifact that catalogs every bit of every opcode, never once showing what a <em>complete, optimized, hand-written</em> kernel actually looks like.</p>
+<p class="dropcap" lang="zh">AMD GPU 编程领域一直存在一条公认的鸿沟。 此岸是 HIP 入门教程： <code>__global__</code>、<code>blockIdx</code>、<code>__shfl_xor</code>。 友好、可移植， 但几乎表达不了那五六招决定 kernel 停在 30% 还是跑到 95% 峰值的核心技巧。 彼岸是 CDNA3 ISA 手册： 一部 1,200 页的权威文档， 逐比特列出每条操作码的编码， 却从未完整展示过一个<em>写透、调优过的手写</em> kernel 到底长什么样。</p>
 
-<p>carlushuang's <a href="https://github.com/carlushuang/gcnasm">gcnasm</a> is a bridge built of plank-by-plank examples — 64 short folders, each one a complete program demonstrating one technique. The repo has no library, no central abstraction, no build system that ties anything together. Every folder has a <code>build.sh</code>, an <code>.s</code> or <code>.cc</code> or both, and (if you're lucky) a README. That structure is the point: each kata is something you can read, compile, run, and modify in an hour.</p>
+<p lang="en">carlushuang's <a href="https://github.com/carlushuang/gcnasm">gcnasm</a> is a bridge built of plank-by-plank examples — 64 short folders, each one a complete program demonstrating one technique. The repo has no library, no central abstraction, no build system that ties anything together. Every folder has a <code>build.sh</code>, an <code>.s</code> or <code>.cc</code> or both, and (if you're lucky) a README. That structure is the point: each kata is something you can read, compile, run, and modify in an hour.</p>
+<p lang="zh">carlushuang 的 <a href="https://github.com/carlushuang/gcnasm">gcnasm</a> 是一座由一个个样例搭出来的桥： 64 个精短目录， 每个都是一个独立完整的小程序， 专门演示一项技术。 这个仓库没有公共库， 没有中心抽象层， 也没有把所有东西绑在一起的构建系统。 每个目录里就是一个 <code>build.sh</code>、一份 <code>.s</code> 或 <code>.cc</code>（或两者都有）， 运气好还会附带一份 README。 这种结构本身就是目的： 每个练习都能在一小时内读完、编译、跑通并动手改写。</p>
 
-<p>For someone whose work involves <em>generating</em> AMD kernels — whether by hand, by codegen, or by autonomous agent — this repo is a calibration target. It answers a question the official docs do not: <em>what should a good kernel look like when a fluent AMD engineer writes it?</em> The first time you see the <code>vmcnt(3)</code> incantation in <code>vector_add_asm/vector_add_kernel.s:237</code> and trace through the FIFO logic in <code>README.md:410-452</code>, the chasm closes by a step.</p>
+<p lang="en">For someone whose work involves <em>generating</em> AMD kernels — whether by hand, by codegen, or by autonomous agent — this repo is a calibration target. It answers a question the official docs do not: <em>what should a good kernel look like when a fluent AMD engineer writes it?</em> The first time you see the <code>vmcnt(3)</code> incantation in <code>vector_add_asm/vector_add_kernel.s:237</code> and trace through the FIFO logic in <code>README.md:410-452</code>, the chasm closes by a step.</p>
+<p lang="zh">如果你的工作涉及<em>编写或生成</em> AMD kernel， 无论是手写、代码生成还是自主 Agent， 这个仓库都是一把校准尺。 它回答了官方文档没有回答的问题： <em>熟手 AMD 工程师写出来的优秀 kernel 应该长什么样？</em> 当你第一次在 <code>vector_add_asm/vector_add_kernel.s:237</code> 看到 <code>vmcnt(3)</code> 这句咒语， 再顺着 <code>README.md:410-452</code> 把 FIFO 账本走一遍， 那条鸿沟便收窄了一步。</p>
 
 <div class="callout phosphor">
-  <span class="ctag">Reading order</span>
-  <p>The cleanest path is roughly: <strong>M1</strong> (CDNA3 background, so the rest makes sense) → <strong>M2</strong> (<code>vector_add_asm</code>, the canonical example) → <strong>M3</strong> (<code>bandwidth_memread</code>, your roofline ceiling) → <strong>M4</strong> (MFMA, the only path to peak FLOPS) → <strong>M5/M6/M7</strong> in any order. Skip the rest of this prologue if you already know why you are here.</p>
+  <span class="ctag"><span lang="en">Reading order</span><span lang="zh">阅读顺序</span></span>
+  <p><span lang="en">The cleanest path is roughly: <strong>M1</strong> (CDNA3 background, so the rest makes sense) → <strong>M2</strong> (<code>vector_add_asm</code>, the canonical example) → <strong>M3</strong> (<code>bandwidth_memread</code>, your roofline ceiling) → <strong>M4</strong> (MFMA, the only path to peak FLOPS) → <strong>M5/M6/M7</strong> in any order. Skip the rest of this prologue if you already know why you are here.</span><span lang="zh">最顺畅的路线大致是： <strong>M1</strong>（CDNA3 硬件背景， 让后文顺理成章） → <strong>M2</strong>（<code>vector_add_asm</code>， 标杆样例） → <strong>M3</strong>（<code>bandwidth_memread</code>， 你的 roofline 上限） → <strong>M4</strong>（MFMA， 通往峰值算力的唯一路径） → <strong>M5 / M6 / M7</strong> 任意顺序阅读。 如果你已经清楚自己为什么来看这份仓库， 可以直接跳过序言余下内容。</span></p>
 </div>
 
-<p>Three things this writeup is <em>not</em>: it is not a build guide (the READMEs handle that), it is not a tutorial for HIP itself (assume you can write a basic kernel), and it is not a substitute for the ISA manual (read sections 8–10 of the <a href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/instruction-set-architectures/amd-instinct-mi300-cdna3-instruction-set-architecture.pdf"><em>AMD Instinct MI300 CDNA3 Instruction Set Architecture</em></a> document alongside this — full link list in <a href="#references">§ References</a> below). It is a reader's report: what each example teaches, what assumptions it leaves unstated, and where it fits in the larger geography of AMD optimization.</p>
+<p lang="en">Three things this writeup is <em>not</em>: it is not a build guide (the READMEs handle that), it is not a tutorial for HIP itself (assume you can write a basic kernel), and it is not a substitute for the ISA manual (read sections 8–10 of the <a href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/instruction-set-architectures/amd-instinct-mi300-cdna3-instruction-set-architecture.pdf"><em>AMD Instinct MI300 CDNA3 Instruction Set Architecture</em></a> document alongside this — full link list in <a href="#references">§ References</a> below). It is a reader's report: what each example teaches, what assumptions it leaves unstated, and where it fits in the larger geography of AMD optimization.</p>
+<p lang="zh">本文刻意<em>不做</em>三件事： 它不是构建指南（各目录的 README 已经写清楚）， 不是 HIP 语言入门教程（默认你会写基础 kernel）， 也不是 ISA 手册的替代品（请配合阅读 <a href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/instruction-set-architectures/amd-instinct-mi300-cdna3-instruction-set-architecture.pdf"><em>AMD Instinct MI300 CDNA3 Instruction Set Architecture</em></a> 第 8 至 10 章， 完整链接列在文末 <a href="#references">§ 一手参考</a>）。 这是一份精读报告： 梳理每个样例教了什么、藏了哪些未明说的前提， 以及它在 AMD 优化版图里的位置。</p>
 </section>
 
 <!-- ====================================================== -->
 <!-- M0 — TOPOGRAPHY -->
 <!-- ====================================================== -->
 <section id="m0-topography">
-<h2><span class="num">M0 · The cartography</span>Topography of <em>64 katas</em></h2>
+<h2 lang="en"><span class="num">M0 · The cartography</span>Topography of <em>64 katas</em></h2>
+<h2 lang="zh"><span class="num">M0 · 仓库测绘</span><em>64 个练习</em>的地形图</h2>
 
-<p>Before walking through any single example, it helps to see the shape of the whole. gcnasm has no top-level layering — every folder is a peer — but the names cluster naturally into seven orthogonal categories. The README gives a tagged index; the table below distills it into something readable.</p>
+<p lang="en">Before walking through any single example, it helps to see the shape of the whole. gcnasm has no top-level layering — every folder is a peer — but the names cluster naturally into seven orthogonal categories. The README gives a tagged index; the table below distills it into something readable.</p>
+<p lang="zh">在深入任何一个样例之前， 先俯瞰全局轮廓很有帮助。 gcnasm 没有任何顶层分层， 所有目录彼此平级， 但按命名天然聚成若干正交类别。 README 附带一份带标签的索引， 下表把它提炼成了更易扫读的结构。</p>
 
 <table class="tbl">
-  <thead><tr><th>Group</th><th>Count</th><th>Anchor examples</th><th>What you learn</th></tr></thead>
+  <thead><tr><th><span lang="en">Group</span><span lang="zh">分组</span></th><th><span lang="en">Count</span><span lang="zh">数量</span></th><th><span lang="en">Anchor examples</span><span lang="zh">代表样例</span></th><th><span lang="en">What you learn</span><span lang="zh">核心收获</span></th></tr></thead>
   <tbody>
-    <tr><td class="k">Vector / element-wise</td><td class="num">3</td><td><code>vector_add_asm</code>, <code>absdiff</code></td><td>The whole stack — persistent kernels, LDS, OOB, pipelining</td></tr>
-    <tr><td class="k">GEMM + MFMA</td><td class="num">11</td><td><code>hgemm_mfma</code>, <code>matrix_core_asm</code>, <code>opus_gemm</code></td><td>Tile layouts, AGPR scheduling, swap-and-swizzle</td></tr>
-    <tr><td class="k">Bandwidth / memcpy</td><td class="num">10</td><td><code>bandwidth_memread</code>, <code>membench</code></td><td>The ceiling — peak HBM bandwidth on every part you own</td></tr>
-    <tr><td class="k">Warp / wave primitives</td><td class="num">6</td><td><code>wave_reduce_dpp</code>, <code>warp_sort_bitonic</code></td><td>DPP control codes, <code>ds_permute</code>, <code>readlane</code></td></tr>
-    <tr><td class="k">Atomics / sync</td><td class="num">3</td><td><code>cmpswap_atomic</code>, <code>cross-wg-sync</code></td><td>bf16x2 atomic reduction, cross-workgroup ordering</td></tr>
-    <tr><td class="k">Type conversion</td><td class="num">6</td><td><code>cvt_fp8</code>, <code>pk_cvt</code>, <code>lqq</code></td><td>FP8, INT4, packed conversions on the cheap</td></tr>
-    <tr><td class="k">Integer arithmetic</td><td class="num">3</td><td><code>magic_integer_division</code></td><td>Multiply-shift replacement for division in address math</td></tr>
-    <tr><td class="k">HW probing / IPS</td><td class="num">4</td><td><code>measure_ips</code>, <code>hwreg</code></td><td>Instruction throughput, <code>HW_ID</code> register decoding</td></tr>
-    <tr><td class="k">Python / PyTorch glue</td><td class="num">7</td><td><code>co-exec</code>, <code>opus_fmm</code>, <code>warp_histogram</code></td><td>How to make a hand-written kernel callable from PyTorch</td></tr>
+    <tr><td class="k"><span lang="en">Vector / element-wise</span><span lang="zh">向量 / 逐元素</span></td><td class="num">3</td><td><code>vector_add_asm</code>, <code>absdiff</code></td><td><span lang="en">The whole stack — persistent kernels, LDS, OOB, pipelining</span><span lang="zh">全套技法： 持久化 kernel、LDS、OOB 与流水线调度</span></td></tr>
+    <tr><td class="k"><span lang="en">GEMM + MFMA</span><span lang="zh">GEMM 与 MFMA</span></td><td class="num">11</td><td><code>hgemm_mfma</code>, <code>matrix_core_asm</code>, <code>opus_gemm</code></td><td><span lang="en">Tile layouts, AGPR scheduling, swap-and-swizzle</span><span lang="zh">分块布局、AGPR 调度、交换与 swizzle</span></td></tr>
+    <tr><td class="k"><span lang="en">Bandwidth / memcpy</span><span lang="zh">带宽 / memcpy</span></td><td class="num">10</td><td><code>bandwidth_memread</code>, <code>membench</code></td><td><span lang="en">The ceiling — peak HBM bandwidth on every part you own</span><span lang="zh">性能天花板： 测出每张卡真实的 HBM 峰值带宽</span></td></tr>
+    <tr><td class="k"><span lang="en">Warp / wave primitives</span><span lang="zh">Warp / Wave 原语</span></td><td class="num">6</td><td><code>wave_reduce_dpp</code>, <code>warp_sort_bitonic</code></td><td><span lang="en">DPP control codes, <code>ds_permute</code>, <code>readlane</code></span><span lang="zh">DPP 控制码、<code>ds_permute</code> 与 <code>readlane</code></span></td></tr>
+    <tr><td class="k"><span lang="en">Atomics / sync</span><span lang="zh">原子操作 / 同步</span></td><td class="num">3</td><td><code>cmpswap_atomic</code>, <code>cross-wg-sync</code></td><td><span lang="en">bf16x2 atomic reduction, cross-workgroup ordering</span><span lang="zh">bf16x2 原子归约与跨 workgroup 内存序</span></td></tr>
+    <tr><td class="k"><span lang="en">Type conversion</span><span lang="zh">类型转换</span></td><td class="num">6</td><td><code>cvt_fp8</code>, <code>pk_cvt</code>, <code>lqq</code></td><td><span lang="en">FP8, INT4, packed conversions on the cheap</span><span lang="zh">低开销的 FP8、INT4 与打包类型转换</span></td></tr>
+    <tr><td class="k"><span lang="en">Integer arithmetic</span><span lang="zh">整数算术</span></td><td class="num">3</td><td><code>magic_integer_division</code></td><td><span lang="en">Multiply-shift replacement for division in address math</span><span lang="zh">在地址计算中用乘法加移位替代整数除法</span></td></tr>
+    <tr><td class="k"><span lang="en">HW probing / IPS</span><span lang="zh">硬件探测 / IPS</span></td><td class="num">4</td><td><code>measure_ips</code>, <code>hwreg</code></td><td><span lang="en">Instruction throughput, <code>HW_ID</code> register decoding</span><span lang="zh">指令吞吐实测与 <code>HW_ID</code> 寄存器解码</span></td></tr>
+    <tr><td class="k"><span lang="en">Python / PyTorch glue</span><span lang="zh">Python / PyTorch 胶水层</span></td><td class="num">7</td><td><code>co-exec</code>, <code>opus_fmm</code>, <code>warp_histogram</code></td><td><span lang="en">How to make a hand-written kernel callable from PyTorch</span><span lang="zh">如何把手写 kernel 接入 PyTorch 调用</span></td></tr>
   </tbody>
 </table>
 
-<p>The folder names tell a small story by themselves. <code>opus_*</code> directories use the <a href="https://github.com/ROCm/aiter">aiter / opus</a> library — these are higher-level building blocks that look more like a kernel you would actually ship. The bare names (<code>hgemm</code>, <code>sgemm</code>, <code>matrix_core</code>) are the pedagogical minimums. The <code>_asm</code> suffix flags hand-written assembly. The <code>_bench</code> suffix means there's a measurement harness around the kernel.</p>
+<p lang="en">The folder names tell a small story by themselves. <code>opus_*</code> directories use the <a href="https://github.com/ROCm/aiter">aiter / opus</a> library — these are higher-level building blocks that look more like a kernel you would actually ship. The bare names (<code>hgemm</code>, <code>sgemm</code>, <code>matrix_core</code>) are the pedagogical minimums. The <code>_asm</code> suffix flags hand-written assembly. The <code>_bench</code> suffix means there's a measurement harness around the kernel.</p>
+<p lang="zh">目录名本身就透出不少信息。 <code>opus_*</code> 目录基于 <a href="https://github.com/ROCm/aiter">aiter / opus</a> 库， 属于更高层的构建块， 长得更接近真正会上线交付的 kernel。 不带前缀的短名（<code>hgemm</code>、<code>sgemm</code>、<code>matrix_core</code>）是教学极简版。 <code>_asm</code> 后缀标明手写汇编。 <code>_bench</code> 后缀表示外层包着一套计时测量框架。</p>
 
 <!-- ============ PLATE I ============ -->
 <div class="plate wide">
   <div class="plate-meta">
-    <span class="pnum">Plate I</span>
-    <span class="pname">Repo compass — sixty-four kernels on a six-axis grid</span>
-    <span class="pscale">Scale: 1 = one folder</span>
+    <span class="pnum"><span lang="en">Plate I</span><span lang="zh">图版 I</span></span>
+    <span class="pname"><span lang="en">Repo compass — sixty-four kernels on a six-axis grid</span><span lang="zh">仓库指南针： 六轴网格上的 64 个 kernel</span></span>
+    <span class="pscale"><span lang="en">Scale: 1 = one folder</span><span lang="zh">比例： 1 格 = 1 个目录</span></span>
   </div>
   <div class="plate-body">
 <svg viewBox="0 0 980 460" xmlns="http://www.w3.org/2000/svg">
@@ -967,12 +1027,13 @@ section { scroll-margin-top: 32px; }
 
 </svg>
   </div>
-  <div class="caption">A six-by-five floor plan of the repo. Green-bordered tiles are the kernels you should read first; magenta marks cross-lane work; cyan marks data-movement; amber marks integer or probing utilities; crimson is atomics. The empty cells (e.g. scalar-reduce, scalar-communicate) are gaps the repo does not cover — those are problems CDNA solves with hardware features (<code>s_barrier</code>, kernarg loads) and so do not need standalone examples.</div>
+  <div class="caption" lang="en">A six-by-five floor plan of the repo. Green-bordered tiles are the kernels you should read first; magenta marks cross-lane work; cyan marks data-movement; amber marks integer or probing utilities; crimson is atomics. The empty cells (e.g. scalar-reduce, scalar-communicate) are gaps the repo does not cover — those are problems CDNA solves with hardware features (<code>s_barrier</code>, kernarg loads) and so do not need standalone examples.</div>
+  <div class="caption" lang="zh">仓库的六乘五平面图。 绿框卡片是应当先读的核心 kernel； 品红标注跨 lane 原语； 青色标注数据搬运； 琥珀色标注整数算术与硬件探测工具； 绯红标注原子操作。 空白格子（例如标量归约、标量通信）并非遗漏， 而是 CDNA 直接用硬件机制（<code>s_barrier</code>、kernarg 加载）解决掉的问题， 不需要单写样例。</div>
 </div>
 
 <div class="callout">
-  <span class="ctag">Steal this taxonomy</span>
-  <p>If you maintain your own AMD kernel knowledge base — Obsidian, Notion, internal wiki — this six-axis grid is a better organizational principle than alphabetical or chronological. Group by <em>data shape × operation</em> and the same kernels will be findable from either direction. The empty cells are also informative: when you find yourself wanting to add something there, you have probably found a problem that does not need a kernel.</p>
+  <span class="ctag"><span lang="en">Steal this taxonomy</span><span lang="zh">这套分类法可以直接拿走</span></span>
+  <p><span lang="en">If you maintain your own AMD kernel knowledge base — Obsidian, Notion, internal wiki — this six-axis grid is a better organizational principle than alphabetical or chronological. Group by <em>data shape × operation</em> and the same kernels will be findable from either direction. The empty cells are also informative: when you find yourself wanting to add something there, you have probably found a problem that does not need a kernel.</span><span lang="zh">如果你自己维护 AMD kernel 知识库（Obsidian、Notion 或内部 wiki）， 这个六轴网格比按字母或按时间排序好用得多。 按<em>数据形态 × 操作类型</em>分组， 从任一维度都能查到目标 kernel。 空白格同样有信息量： 当你很想往空白格里补点什么时， 多半说明你碰到了一个根本不需要写 kernel 的问题。</span></p>
 </div>
 
 </section>
@@ -981,21 +1042,26 @@ section { scroll-margin-top: 32px; }
 <!-- M1 — CDNA3 PRIMER -->
 <!-- ====================================================== -->
 <section id="m1-cdna3">
-<h2><span class="num">M1 · The hardware behind the assembly</span>CDNA3 in <em>ten minutes</em></h2>
+<h2 lang="en"><span class="num">M1 · The hardware behind the assembly</span>CDNA3 in <em>ten minutes</em></h2>
+<h2 lang="zh"><span class="num">M1 · 汇编背后的硬件</span><em>十分钟</em>理解 CDNA3</h2>
 
-<p>Every line of <code>vector_add_kernel.s</code> assumes you know things this section will state outright. If you've written CUDA, two-thirds of this maps cleanly onto NVIDIA equivalents; the differences are concentrated and worth memorizing.</p>
+<p lang="en">Every line of <code>vector_add_kernel.s</code> assumes you know things this section will state outright. If you've written CUDA, two-thirds of this maps cleanly onto NVIDIA equivalents; the differences are concentrated and worth memorizing.</p>
+<p lang="zh"><code>vector_add_kernel.s</code> 的每一行都默认你知道本节要摊开讲的背景。 如果你写过 CUDA， 其中三分之二能直接对应到 NVIDIA 概念； 真正的差异集中在少数几处， 值得背下来。</p>
 
-<h3>Wavefront, CU, SIMD — the execution unit</h3>
+<h3 lang="en">Wavefront, CU, SIMD — the execution unit</h3>
+<h3 lang="zh">Wavefront、CU 与 SIMD： 执行单元</h3>
 
-<p>An AMD <strong>wavefront</strong> is 64 lanes, not 32. This single fact ripples through everything: every cross-lane primitive operates over 64-bit masks (<code>exec</code>, <code>vcc</code>), DPP shuffles cover 64 lanes in 6 tree stages instead of 5, and LDS bank conflicts behave differently because the bank arbiter sees twice as many threads per cycle.</p>
+<p lang="en">An AMD <strong>wavefront</strong> is 64 lanes, not 32. This single fact ripples through everything: every cross-lane primitive operates over 64-bit masks (<code>exec</code>, <code>vcc</code>), DPP shuffles cover 64 lanes in 6 tree stages instead of 5, and LDS bank conflicts behave differently because the bank arbiter sees twice as many threads per cycle.</p>
+<p lang="zh">AMD 的一个 <strong>wavefront</strong> 是 64 条 lane， 而不是 32 条。 仅这一条事实就会牵动全局： 所有跨 lane 原语都操作 64 位掩码（<code>exec</code>、<code>vcc</code>）， DPP 洗牌归约 64 条 lane 需要 6 级树而不是 5 级， LDS bank 冲突的形态也随之变化， 因为 bank 仲裁器每周期面对的线程数翻了一倍。</p>
 
-<p>A <strong>Compute Unit (CU)</strong> on CDNA3 holds 4 SIMDs, each 16 lanes wide. A wavefront occupies one SIMD, and the wave's instructions issue 16 lanes per cycle, taking 4 cycles to fully execute one 64-lane instruction. The wave scheduler interleaves up to 10 waves per SIMD (40 waves per CU); this is why occupancy is measured in "waves per SIMD" not "warps per SM."</p>
+<p lang="en">A <strong>Compute Unit (CU)</strong> on CDNA3 holds 4 SIMDs, each 16 lanes wide. A wavefront occupies one SIMD, and the wave's instructions issue 16 lanes per cycle, taking 4 cycles to fully execute one 64-lane instruction. The wave scheduler interleaves up to 10 waves per SIMD (40 waves per CU); this is why occupancy is measured in "waves per SIMD" not "warps per SM."</p>
+<p lang="zh">CDNA3 上每个 <strong>Compute Unit（CU）</strong> 包含 4 个 SIMD， 每个 SIMD 宽 16 条 lane。 一个 wavefront 驻留在单个 SIMD 上， 指令按每周期 16 条 lane 发射， 4 个周期执行完一条 64-lane 指令。 wave 调度器在每个 SIMD 上最多交错驻留 10 个 wave（每个 CU 40 个 wave）， 因此占用率按“每个 SIMD 的 wave 数”而非“每个 SM 的 warp 数”来衡量。</p>
 
 <!-- ============ PLATE II ============ -->
 <div class="plate">
   <div class="plate-meta">
-    <span class="pnum">Plate II</span>
-    <span class="pname">CU exploded view — where a wavefront actually lives</span>
+    <span class="pnum"><span lang="en">Plate II</span><span lang="zh">图版 II</span></span>
+    <span class="pname"><span lang="en">CU exploded view — where a wavefront actually lives</span><span lang="zh">CU 拆解图： 一个 wavefront 究竟住在何处</span></span>
     <span class="pscale">CDNA3 / MI300X · gfx942</span>
   </div>
   <div class="plate-body">
@@ -1150,88 +1216,116 @@ section { scroll-margin-top: 32px; }
 
 </svg>
   </div>
-  <div class="caption">A CU is four SIMDs sharing one 64 KB LDS bank and one matrix-core unit. Each wavefront pins itself to one SIMD and its 64 lanes execute in groups of 16 over 4 cycles — that's why <code>vmcnt</code> arithmetic counts <em>operations</em>, not cycles. The unified VGPR/AGPR register file is the CDNA-specific oddity: <code>.amdhsa_accum_offset</code> is the directive that draws the line.</div>
+  <div class="caption" lang="en">A CU is four SIMDs sharing one 64 KB LDS bank and one matrix-core unit. Each wavefront pins itself to one SIMD and its 64 lanes execute in groups of 16 over 4 cycles — that's why <code>vmcnt</code> arithmetic counts <em>operations</em>, not cycles. The unified VGPR/AGPR register file is the CDNA-specific oddity: <code>.amdhsa_accum_offset</code> is the directive that draws the line.</div>
+  <div class="caption" lang="zh">一个 CU 由 4 个 SIMD 组成， 共享同一块 64 KB LDS 与一个矩阵核心单元。 每个 wavefront 固定绑定在单个 SIMD 上， 64 条 lane 分 4 周期、每周期 16 条执行， 这也是为什么 <code>vmcnt</code> 算术按<em>操作条数</em>而非周期数计数。 统一 VGPR / AGPR 寄存器堆是 CDNA 特有的设计， 由 <code>.amdhsa_accum_offset</code> 伪指令划出分界线。</div>
 </div>
 
-<h3>The two register classes — VGPR vs <em>AGPR</em></h3>
+<h3 lang="en">The two register classes — VGPR vs <em>AGPR</em></h3>
+<h3 lang="zh">两类寄存器： VGPR 与 <em>AGPR</em></h3>
 
-<p>CDNA3 has one physical register file but two logical register classes. <strong>VGPRs</strong> are general-purpose vector registers. <strong>AGPRs</strong> are accumulator registers; only the MFMA matrix-core instructions can write them as destinations, and only MFMA inputs (and a handful of <code>v_accvgpr_*</code> moves) can read them. The directive <code>.amdhsa_accum_offset</code> declares where in the unified file the AGPR range begins. If you allocate 8 VGPRs and no AGPRs, you write <code>.amdhsa_accum_offset 8</code> (<code>vector_add_kernel.s:290</code>). If you allocate 128 VGPRs and 128 AGPRs, you write <code>.amdhsa_accum_offset 128</code> (<code>matrix_core_asm/kernel.s:62</code>).</p>
+<p lang="en">CDNA3 has one physical register file but two logical register classes. <strong>VGPRs</strong> are general-purpose vector registers. <strong>AGPRs</strong> are accumulator registers; only the MFMA matrix-core instructions can write them as destinations, and only MFMA inputs (and a handful of <code>v_accvgpr_*</code> moves) can read them. The directive <code>.amdhsa_accum_offset</code> declares where in the unified file the AGPR range begins. If you allocate 8 VGPRs and no AGPRs, you write <code>.amdhsa_accum_offset 8</code> (<code>vector_add_kernel.s:290</code>). If you allocate 128 VGPRs and 128 AGPRs, you write <code>.amdhsa_accum_offset 128</code> (<code>matrix_core_asm/kernel.s:62</code>).</p>
+<p lang="zh">CDNA3 只有一块物理寄存器堆， 却划分出两类逻辑寄存器。 <strong>VGPR</strong> 是通用向量寄存器。 <strong>AGPR</strong> 是累加器寄存器， 只有 MFMA 矩阵核心指令能将其作为目的操作数写入， 也只有 MFMA 输入（以及少量 <code>v_accvgpr_*</code> 搬运指令）能够读取。 伪指令 <code>.amdhsa_accum_offset</code> 声明 AGPR 区间在统一寄存器堆中的起始偏移。 如果只分配 8 个 VGPR、不用 AGPR， 就写 <code>.amdhsa_accum_offset 8</code>（<code>vector_add_kernel.s:290</code>）。 如果分配 128 个 VGPR 和 128 个 AGPR， 就写 <code>.amdhsa_accum_offset 128</code>（<code>matrix_core_asm/kernel.s:62</code>）。</p>
 
-<p>Omitting the directive on a CDNA target causes the assembler to error out. This is not just a metadata field — it actually affects register allocation and forms part of the kernel descriptor that the GPU reads at launch.</p>
+<p lang="en">Omitting the directive on a CDNA target causes the assembler to error out. This is not just a metadata field — it actually affects register allocation and forms part of the kernel descriptor that the GPU reads at launch.</p>
+<p lang="zh">在 CDNA 目标上漏写这条伪指令会直接导致汇编器报错。 它绝非单纯的元数据标注， 而是真实参与寄存器分配， 并写入 GPU 启动时读取的 kernel 描述符。</p>
 
-<h3>The two wait counters — <em>vmcnt</em> and <em>lgkmcnt</em></h3>
+<h3 lang="en">The two wait counters — <em>vmcnt</em> and <em>lgkmcnt</em></h3>
+<h3 lang="zh">两个等待计数器： <em>vmcnt</em> 与 <em>lgkmcnt</em></h3>
 
-<p>AMD memory operations are asynchronous. Each one increments a counter; software is responsible for waiting until the counter drains before reading the result. There are two independent FIFOs:</p>
+<p lang="en">AMD memory operations are asynchronous. Each one increments a counter; software is responsible for waiting until the counter drains before reading the result. There are two independent FIFOs:</p>
+<p lang="zh">AMD 的访存指令都是异步执行的。 每发射一条访存指令， 对应计数器就加 1； 软件负责在读取结果前显式等待计数器排空。 硬件提供两条彼此独立的 FIFO：</p>
 
 <table class="tbl">
-  <thead><tr><th>Counter</th><th>Tracks</th><th>Wait instruction</th><th>Depth (CDNA3)</th></tr></thead>
+  <thead><tr><th><span lang="en">Counter</span><span lang="zh">计数器</span></th><th><span lang="en">Tracks</span><span lang="zh">追踪对象</span></th><th><span lang="en">Wait instruction</span><span lang="zh">等待指令</span></th><th><span lang="en">Depth (CDNA3)</span><span lang="zh">深度（CDNA3）</span></th></tr></thead>
   <tbody>
-    <tr><td><code>vmcnt</code></td><td>Global / buffer memory ops — including <code>buffer_load…lds</code> and <code>buffer_store</code></td><td><code>s_waitcnt vmcnt(N)</code></td><td>up to 63</td></tr>
-    <tr><td><code>lgkmcnt</code></td><td>LDS reads/writes (<code>ds_read</code>, <code>ds_write</code>) plus scalar memory ops (<code>s_load_dword</code>)</td><td><code>s_waitcnt lgkmcnt(N)</code></td><td>up to 15</td></tr>
+    <tr><td><code>vmcnt</code></td><td><span lang="en">Global / buffer memory ops — including <code>buffer_load…lds</code> and <code>buffer_store</code></span><span lang="zh">全局内存 / 缓冲区访存操作， 包括 <code>buffer_load…lds</code> 与 <code>buffer_store</code></span></td><td><code>s_waitcnt vmcnt(N)</code></td><td><span lang="en">up to 63</span><span lang="zh">最高 63</span></td></tr>
+    <tr><td><code>lgkmcnt</code></td><td><span lang="en">LDS reads/writes (<code>ds_read</code>, <code>ds_write</code>) plus scalar memory ops (<code>s_load_dword</code>)</span><span lang="zh">LDS 读 / 写（<code>ds_read</code>、<code>ds_write</code>）以及标量访存（<code>s_load_dword</code>）</span></td><td><code>s_waitcnt lgkmcnt(N)</code></td><td><span lang="en">up to 15</span><span lang="zh">最高 15</span></td></tr>
   </tbody>
 </table>
 
-<p>The semantics is <em>"wait until at most N entries remain outstanding"</em> — so <code>vmcnt(0)</code> drains everything, <code>vmcnt(3)</code> means "let three operations stay in flight." This is the foundation under everything in M2.</p>
+<p lang="en">The semantics is <em>"wait until at most N entries remain outstanding"</em> — so <code>vmcnt(0)</code> drains everything, <code>vmcnt(3)</code> means "let three operations stay in flight." This is the foundation under everything in M2.</p>
+<p lang="zh">等待语义是<em>“一直等到队列中未完成条目不超过 N 条”</em>， 因此 <code>vmcnt(0)</code> 表示彻底排空， <code>vmcnt(3)</code> 表示“允许仍有 3 条操作在途”。 M2 中所有推导都建立在这一条规则之上。</p>
 
-<p>One trap worth flagging now: <code>buffer_load…lds</code> increments <code>vmcnt</code> (it's a memory op from the FIFO's perspective), but the <em>final write to LDS</em> can only be observed after the wait completes. So you need <code>vmcnt(0)</code> before the corresponding <code>ds_read</code>, even though <code>ds_read</code> reads LDS not global memory. <code>vector_add_asm</code> threads this needle by letting two loop iterations of latency hide between the load and the read.</p>
+<p lang="en">One trap worth flagging now: <code>buffer_load…lds</code> increments <code>vmcnt</code> (it's a memory op from the FIFO's perspective), but the <em>final write to LDS</em> can only be observed after the wait completes. So you need <code>vmcnt(0)</code> before the corresponding <code>ds_read</code>, even though <code>ds_read</code> reads LDS not global memory. <code>vector_add_asm</code> threads this needle by letting two loop iterations of latency hide between the load and the read.</p>
+<p lang="zh">这里必须提前标出一个深坑： <code>buffer_load…lds</code> 递增的是 <code>vmcnt</code>（从 FIFO 视角看它属于全局访存）， 但它<em>最终写入 LDS 的结果</em>要等对应的 <code>vmcnt</code> 完成后才可见。 因此在配对的 <code>ds_read</code> 之前必须等待 <code>vmcnt</code>， 尽管 <code>ds_read</code> 读的是 LDS 而非全局内存。 <code>vector_add_asm</code> 的穿针引线之处， 就在于在 load 和 read 之间隔开两轮循环延迟， 恰好把等待藏掉。</p>
 
-<h3>The buffer resource descriptor — <em>SRD</em></h3>
+<h3 lang="en">The buffer resource descriptor — <em>SRD</em></h3>
+<h3 lang="zh">缓冲区资源描述符： <em>SRD</em></h3>
 
-<p>Most memory instructions in CDNA come in two flavors: <em>flat</em> (one big virtual address space, like CUDA pointers) and <em>buffer</em> (addressed through a 128-bit resource descriptor — the "SRD"). Hand-written kernels overwhelmingly prefer buffer instructions because the SRD gives you out-of-bounds protection for free, which lets you eliminate the <code>exec</code> mask gymnastics that flat-pointer kernels need.</p>
+<p lang="en">Most memory instructions in CDNA come in two flavors: <em>flat</em> (one big virtual address space, like CUDA pointers) and <em>buffer</em> (addressed through a 128-bit resource descriptor — the "SRD"). Hand-written kernels overwhelmingly prefer buffer instructions because the SRD gives you out-of-bounds protection for free, which lets you eliminate the <code>exec</code> mask gymnastics that flat-pointer kernels need.</p>
+<p lang="zh">CDNA 上绝大多数访存指令都有两种形态： <em>flat</em>（一整块平坦虚拟地址空间， 类似 CUDA 指针）和 <em>buffer</em>（通过 128 位资源描述符即 SRD 寻址）。 手写 kernel 几乎清一色偏爱 buffer 指令， 因为 SRD 免费附带硬件越界保护， 让你省掉 flat 指针 kernel 必须反复折腾的 <code>exec</code> 掩码操作。</p>
 
 <table class="tbl">
-  <thead><tr><th>Word</th><th>Bits</th><th>Contents</th><th>What it controls</th></tr></thead>
+  <thead><tr><th><span lang="en">Word</span><span lang="zh">字</span></th><th><span lang="en">Bits</span><span lang="zh">位段</span></th><th><span lang="en">Contents</span><span lang="zh">内容</span></th><th><span lang="en">What it controls</span><span lang="zh">控制作用</span></th></tr></thead>
   <tbody>
-    <tr><td class="num">0</td><td>0..31</td><td><code>base_address[31:0]</code></td><td>Low 32 bits of the pointer</td></tr>
-    <tr><td class="num">1</td><td>0..15</td><td><code>base_address[47:32]</code></td><td>High 16 bits; upper bits 0 for stride=0</td></tr>
-    <tr><td class="num">2</td><td>0..31</td><td><code>num_records</code></td><td>Byte count — anything past this triggers OOB</td></tr>
-    <tr><td class="num">3</td><td>0..31</td><td>format / type</td><td><code>0x00020000</code> for raw buffer on gfx942</td></tr>
+    <tr><td class="num">0</td><td>0..31</td><td><code>base_address[31:0]</code></td><td><span lang="en">Low 32 bits of the pointer</span><span lang="zh">指针的低 32 位</span></td></tr>
+    <tr><td class="num">1</td><td>0..15</td><td><code>base_address[47:32]</code></td><td><span lang="en">High 16 bits; upper bits 0 for stride=0</span><span lang="zh">高 16 位； stride=0 时高位须清零</span></td></tr>
+    <tr><td class="num">2</td><td>0..31</td><td><code>num_records</code></td><td><span lang="en">Byte count — anything past this triggers OOB</span><span lang="zh">字节总数， 超过此偏移即触发 OOB</span></td></tr>
+    <tr><td class="num">3</td><td>0..31</td><td><span lang="en">format / type</span><span lang="zh">格式 / 类型</span></td><td><span lang="en"><code>0x00020000</code> for raw buffer on gfx942</span><span lang="zh">gfx942 上原始 buffer 填 <code>0x00020000</code></span></td></tr>
   </tbody>
 </table>
 
-<p>The OOB semantics is the lever: loads past <code>num_records</code> return zero, stores past it are dropped silently. Set <code>num_records = N * sizeof(float)</code> and your kernel is automatically safe at the array boundary — no <code>if (idx &lt; N)</code> needed, no <code>s_cbranch_execz</code> needed. This single feature reshapes how hand-written AMD kernels look compared to their CUDA equivalents.</p>
+<p lang="en">The OOB semantics is the lever: loads past <code>num_records</code> return zero, stores past it are dropped silently. Set <code>num_records = N * sizeof(float)</code> and your kernel is automatically safe at the array boundary — no <code>if (idx &lt; N)</code> needed, no <code>s_cbranch_execz</code> needed. This single feature reshapes how hand-written AMD kernels look compared to their CUDA equivalents.</p>
+<p lang="zh">OOB 语义就是支点： 超过 <code>num_records</code> 的读取直接返回 0， 超过它的写入被硬件静默丢弃。 只要把 <code>num_records</code> 设为 <code>N * sizeof(float)</code>， kernel 在数组边界处便天然安全， 既不需要 <code>if (idx &lt; N)</code>， 也不需要 <code>s_cbranch_execz</code>。 单这一项硬件特性， 就让手写 AMD kernel 的骨架与同类 CUDA kernel 截然不同。</p>
 
-<h3>What this section deliberately skips</h3>
+<h3 lang="en">What this section deliberately skips</h3>
+<h3 lang="zh">本节刻意略过的内容</h3>
 
-<p>This is not a complete ISA primer. Three substantial topics are deferred to their own sections: <strong>MFMA</strong> instruction families (M4), <strong>DPP</strong> cross-lane operations (M5), and <strong>M0 register</strong> handling for LDS addressing (M2, since <code>vector_add_asm</code> is where it first matters). The hardware basics above are enough to read the next section without panic.</p>
+<p lang="en">This is not a complete ISA primer. Three substantial topics are deferred to their own sections: <strong>MFMA</strong> instruction families (M4), <strong>DPP</strong> cross-lane operations (M5), and <strong>M0 register</strong> handling for LDS addressing (M2, since <code>vector_add_asm</code> is where it first matters). The hardware basics above are enough to read the next section without panic.</p>
+<p lang="zh">这不是一份面面俱到的 ISA 入门课。 三个重头主题被拆到了各自章节： <strong>MFMA</strong> 指令族（M4）、<strong>DPP</strong> 跨 lane 操作（M5）， 以及用于 LDS 寻址的 <strong>M0 寄存器</strong>（M2， 在 <code>vector_add_asm</code> 中首次成为关键）。 掌握以上硬件基础， 已经足够从容读通下一节。</p>
 </section>
 
 <!-- ====================================================== -->
 <!-- M2 — vector_add_asm -->
 <!-- ====================================================== -->
 <section id="m2-vector-add">
-<h2><span class="num">M2 · The five-pattern primer</span><em>vector_add_asm</em></h2>
+<h2 lang="en"><span class="num">M2 · The five-pattern primer</span><em>vector_add_asm</em></h2>
+<h2 lang="zh"><span class="num">M2 · 五大模式入门样板</span><em>vector_add_asm</em></h2>
 
-<p><code>vector_add_asm/</code> is the example to read first and read carefully. It does the simplest possible work — <code>C[i] = A[i] + B[i]</code> on float32 — but stacks five orthogonal optimization patterns on top of it. Read the patterns separately and the kernel becomes legible; try to read it bottom-up and you will spend an hour confused by what <code>vmcnt(3)</code> means.</p>
+<p lang="en"><code>vector_add_asm/</code> is the example to read first and read carefully. It does the simplest possible work — <code>C[i] = A[i] + B[i]</code> on float32 — but stacks five orthogonal optimization patterns on top of it. Read the patterns separately and the kernel becomes legible; try to read it bottom-up and you will spend an hour confused by what <code>vmcnt(3)</code> means.</p>
+<p lang="zh"><code>vector_add_asm/</code> 是最值得精读的第一站。 它做的计算简单到极点（float32 的 <code>C[i] = A[i] + B[i]</code>）， 却在上面叠了五种正交的优化模式。 把这五种模式拆开来看， 整段汇编一目了然； 如果从底向上硬读， 光是 <code>vmcnt(3)</code> 的含义就足够卡你一个小时。</p>
 
-<p>The files are tiny: <code>vector_add_kernel.s</code> is 319 lines (<a href="https://github.com/carlushuang/gcnasm/blob/master/vector_add_asm/vector_add_kernel.s">link</a>), <code>main.cpp</code> is 230, the README is 452. Total reading time, end to end, is about 90 minutes the first pass. The five patterns:</p>
+<p lang="en">The files are tiny: <code>vector_add_kernel.s</code> is 319 lines (<a href="https://github.com/carlushuang/gcnasm/blob/master/vector_add_asm/vector_add_kernel.s">link</a>), <code>main.cpp</code> is 230, the README is 452. Total reading time, end to end, is about 90 minutes the first pass. The five patterns:</p>
+<p lang="zh">目录体量极小： <code>vector_add_kernel.s</code> 只有 319 行（<a href="https://github.com/carlushuang/gcnasm/blob/master/vector_add_asm/vector_add_kernel.s">源码链接</a>）， <code>main.cpp</code> 有 230 行， README 有 452 行。 第一遍从头到尾精读约需 90 分钟。 五种模式分别是：</p>
 
 <ol class="tile-list">
   <li>
-    <div class="ttl">Pattern 1 — <em>Persistent kernel</em></div>
-    <div class="desc">Grid size equals the number of CUs (<code>main.cpp</code> queries <code>multiProcessorCount</code>). Each workgroup runs a grid-stride loop. One launch covers the whole array regardless of size; every CU stays occupied for the kernel's duration.</div>
+    <div class="ttl" lang="en">Pattern 1 — <em>Persistent kernel</em></div>
+    <div class="ttl" lang="zh">模式 1 —— <em>持久化 kernel</em></div>
+    <div class="desc" lang="en">Grid size equals the number of CUs (<code>main.cpp</code> queries <code>multiProcessorCount</code>). Each workgroup runs a grid-stride loop. One launch covers the whole array regardless of size; every CU stays occupied for the kernel's duration.</div>
+    <div class="desc" lang="zh">Grid 大小直接等于 CU 数量（<code>main.cpp</code> 查询 <code>multiProcessorCount</code>）。 每个 workgroup 执行 grid-stride 循环。 无论数组多大， 单次 launch 覆盖全量数据， 整个执行期间每颗 CU 始终满载。</div>
   </li>
   <li>
-    <div class="ttl">Pattern 2 — <em>Double LDS buffer</em></div>
-    <div class="desc">4 KB of LDS split into <code>buf0</code> and <code>buf1</code>, each holding 256 threads' worth of A and B values. The loop body reads one buffer while prefetching into the other. Hides global-memory latency behind compute.</div>
+    <div class="ttl" lang="en">Pattern 2 — <em>Double LDS buffer</em></div>
+    <div class="ttl" lang="zh">模式 2 —— <em>双缓冲 LDS</em></div>
+    <div class="desc" lang="en">4 KB of LDS split into <code>buf0</code> and <code>buf1</code>, each holding 256 threads' worth of A and B values. The loop body reads one buffer while prefetching into the other. Hides global-memory latency behind compute.</div>
+    <div class="desc" lang="zh">把 4 KB LDS 切分为 <code>buf0</code> 与 <code>buf1</code>， 每块容纳 256 个线程对应的 A 与 B。 循环体消费其中一块的同时， 向另一块发起预取， 用计算掩盖全局访存延迟。</div>
   </li>
   <li>
-    <div class="ttl">Pattern 3 — <em>buffer_load…lds direct path</em></div>
-    <div class="desc">Data flows from HBM straight into LDS, bypassing VGPRs entirely. Reduces register pressure (which raises occupancy) and eliminates a write-back step. The catch: the LLVM assembler does not accept this instruction encoding — you emit the MUBUF bits manually.</div>
+    <div class="ttl" lang="en">Pattern 3 — <em>buffer_load…lds direct path</em></div>
+    <div class="ttl" lang="zh">模式 3 —— <em>buffer_load…lds 直写通路</em></div>
+    <div class="desc" lang="en">Data flows from HBM straight into LDS, bypassing VGPRs entirely. Reduces register pressure (which raises occupancy) and eliminates a write-back step. The catch: the LLVM assembler does not accept this instruction encoding — you emit the MUBUF bits manually.</div>
+    <div class="desc" lang="zh">数据从 HBM 直接落入 LDS， 彻底绕过 VGPR。 这既降低寄存器压力（从而提高占用率）， 又省去一次写回步骤。 代价在于 LLVM 汇编器不接受该指令语法， 必须手工拼出 MUBUF 机器码比特位。</div>
   </li>
   <li>
-    <div class="ttl">Pattern 4 — <em>OOB-based control flow</em></div>
-    <div class="desc">SRDs set <code>num_records = N * 4</code>. Out-of-bounds loads return zero; out-of-bounds stores are dropped. The kernel never touches <code>exec</code> — all 64 lanes execute every instruction unconditionally.</div>
+    <div class="ttl" lang="en">Pattern 4 — <em>OOB-based control flow</em></div>
+    <div class="ttl" lang="zh">模式 4 —— <em>基于 OOB 的控制流</em></div>
+    <div class="desc" lang="en">SRDs set <code>num_records = N * 4</code>. Out-of-bounds loads return zero; out-of-bounds stores are dropped. The kernel never touches <code>exec</code> — all 64 lanes execute every instruction unconditionally.</div>
+    <div class="desc" lang="zh">SRD 将 <code>num_records</code> 设为 <code>N * 4</code>。 越界读取返回 0， 越界写入直接丢弃。 整个 kernel 从不修改 <code>exec</code>， 64 条 lane 无条件执行每一条指令。</div>
   </li>
   <li>
-    <div class="ttl">Pattern 5 — <em>vmcnt(3) precise pipelining</em></div>
-    <div class="desc">A careful arithmetic argument lets exactly 3 memory ops stay in flight at all times — two prefetches and one store from the previous half-iteration. Deeper than <code>vmcnt(0)</code> (no pipelining) and tighter than the conservative bound.</div>
+    <div class="ttl" lang="en">Pattern 5 — <em>vmcnt(3) precise pipelining</em></div>
+    <div class="ttl" lang="zh">模式 5 —— <em>vmcnt(3) 精确流水线</em></div>
+    <div class="desc" lang="en">A careful arithmetic argument lets exactly 3 memory ops stay in flight at all times — two prefetches and one store from the previous half-iteration. Deeper than <code>vmcnt(0)</code> (no pipelining) and tighter than the conservative bound.</div>
+    <div class="desc" lang="zh">通过严格的队列计数推导， 始终保持恰好 3 条访存操作在途（上一半轮循环留下的两条预取加一条 store）。 相比完全无流水的 <code>vmcnt(0)</code> 更深， 也比保守上界更紧。</div>
   </li>
 </ol>
 
-<h3>Pattern 3 in detail — the assembler's blind spot</h3>
+<h3 lang="en">Pattern 3 in detail — the assembler's blind spot</h3>
+<h3 lang="zh">模式 3 拆解： 汇编器的盲区</h3>
 
-<p>The flagship trick is <code>buffer_load_dword … offen lds</code>. On gfx942 this instruction reads data from global memory and writes it directly to LDS, never going through a VGPR. It exists in the hardware encoding and the disassembler will print it back to you, but the LLVM MC assembler (as of ROCm 7.1 / clang 20) rejects the <code>lds</code> text modifier on any GFX9/CDNA target. carlushuang's workaround, in <code>vector_add_kernel.s:147-158</code>:</p>
+<p lang="en">The flagship trick is <code>buffer_load_dword … offen lds</code>. On gfx942 this instruction reads data from global memory and writes it directly to LDS, never going through a VGPR. It exists in the hardware encoding and the disassembler will print it back to you, but the LLVM MC assembler (as of ROCm 7.1 / clang 20) rejects the <code>lds</code> text modifier on any GFX9/CDNA target. carlushuang's workaround, in <code>vector_add_kernel.s:147-158</code>:</p>
+<p lang="zh">最具代表性的招数是 <code>buffer_load_dword … offen lds</code>。 在 gfx942 上， 这条指令把数据从全局内存直接写进 LDS， 全程不经过 VGPR。 硬件编码里确有此指令， 反汇编器也能原样打印出来， 但 LLVM MC 汇编器（截至 ROCm 7.1 / clang 20）在所有 GFX9 / CDNA 目标上都拒绝解析文本修饰符 <code>lds</code>。 carlushuang 在 <code>vector_add_kernel.s:147-158</code> 给出的绕行方案如下：</p>
 
 <div class="code"><span class="c-fname">vector_add_kernel.s · line 147</span><span class="c-com">; ====================================================================
 ; Macro: buffer_load_dword ... offen lds  (manual MUBUF encoding)
@@ -1244,16 +1338,19 @@ section { scroll-margin-top: 32px; }
     <span class="c-key">.long</span> (<span class="c-num">0x80</span> &lt;&lt; <span class="c-num">24</span>) | ((\srsrc_base / <span class="c-num">4</span>) &lt;&lt; <span class="c-num">16</span>) | (\vdata &lt;&lt; <span class="c-num">8</span>) | \vaddr
 <span class="c-key">.endm</span></div>
 
-<p>The constant <code>0xE0511000</code> was derived by assembling a regular <code>buffer_load_dword … offen</code> (which yields <code>0xE0501000</code>) and flipping bit 16. A clean macro hides this from the calling code; the rest of the kernel calls <code>buffer_load_dword_offen_lds v_a, v_buf_off, s_res_a</code> as if it were a real instruction.</p>
+<p lang="en">The constant <code>0xE0511000</code> was derived by assembling a regular <code>buffer_load_dword … offen</code> (which yields <code>0xE0501000</code>) and flipping bit 16. A clean macro hides this from the calling code; the rest of the kernel calls <code>buffer_load_dword_offen_lds v_a, v_buf_off, s_res_a</code> as if it were a real instruction.</p>
+<p lang="zh">常量 <code>0xE0511000</code> 的来历很直接： 先汇编一条普通的 <code>buffer_load_dword … offen</code>（得到 <code>0xE0501000</code>）， 再把第 16 位置 1。 一个简洁的宏把位拼接隐藏在背后， kernel 其余部分只需像调用原生指令一样写 <code>buffer_load_dword_offen_lds v_a, v_buf_off, s_res_a</code>。</p>
 
 <div class="callout crimson">
-  <span class="ctag">Reef · agent ceiling</span>
-  <p>If you plan to have an agent emit <code>.s</code> source for clang to assemble, this kind of trick is <em>structurally invisible</em> — the agent's vocabulary is bounded by the assembler's grammar. The same is true for several other tricks in this repo: any optimization that requires hand-rolling MUBUF bits, manipulating <code>amdhsa_*</code> directives the assembler does not validate, or using internal-only encodings will be out of reach. For kernel-agent design, this argues for emitting at one level lower (raw object) or one level higher (intrinsics + post-processing).</p>
+  <span class="ctag"><span lang="en">Reef · agent ceiling</span><span lang="zh">暗礁 · Agent 能力天花板</span></span>
+  <p><span lang="en">If you plan to have an agent emit <code>.s</code> source for clang to assemble, this kind of trick is <em>structurally invisible</em> — the agent's vocabulary is bounded by the assembler's grammar. The same is true for several other tricks in this repo: any optimization that requires hand-rolling MUBUF bits, manipulating <code>amdhsa_*</code> directives the assembler does not validate, or using internal-only encodings will be out of reach. For kernel-agent design, this argues for emitting at one level lower (raw object) or one level higher (intrinsics + post-processing).</span><span lang="zh">如果你打算让 Agent 输出 <code>.s</code> 源码再交由 clang 汇编， 这类技巧在<em>结构上是不可见的</em>， 因为 Agent 的表达空间被汇编器文法卡死了。 仓库里还有多处同类情况： 凡是需要手工拼装 MUBUF 比特位、操纵汇编器不做校验的 <code>amdhsa_*</code> 伪指令， 或使用未公开编码的优化， 全都会落在能力圈之外。 对 kernel Agent 设计而言， 这意味着应当再往下一层输出（原始目标码）， 或往上一层输出（intrinsics 加后处理）。</span></p>
 </div>
 
-<h3>Pattern 4 in detail — OOB as control flow</h3>
+<h3 lang="en">Pattern 4 in detail — OOB as control flow</h3>
+<h3 lang="zh">模式 4 拆解： 用 OOB 充当控制流</h3>
 
-<p>Set <code>num_records = N * sizeof(element)</code> when building each SRD (<code>vector_add_kernel.s:124-132</code>):</p>
+<p lang="en">Set <code>num_records = N * sizeof(element)</code> when building each SRD (<code>vector_add_kernel.s:124-132</code>):</p>
+<p lang="zh">构造每个 SRD 时， 将 <code>num_records</code> 设为 <code>N * sizeof(element)</code>（<code>vector_add_kernel.s:124-132</code>）：</p>
 
 <div class="code"><span class="c-fname">vector_add_kernel.s · line 124</span><span class="c-com">; ===========================================================
 ; Step 4: Build SRDs with num_records = N * 4
@@ -1264,23 +1361,27 @@ section { scroll-margin-top: 32px; }
 <span class="c-key">s_and_b32</span> <span class="c-reg">s[s_res_a+1]</span>, <span class="c-reg">s[s_ptr_a+1]</span>, <span class="c-num">0xFFFF</span>
 <span class="c-key">s_mov_b32</span> <span class="c-reg">s[s_res_a+3]</span>, SRD_CONFIG_GFX942</div>
 
-<p>Now any lane whose byte offset exceeds <code>N * 4</code> gets safe hardware behavior on its load (zero return) and on its store (dropped). Loop termination is a single scalar comparison against the wave's current <code>idx</code> — no <code>s_and_saveexec_b64</code>, no per-lane masking, no execution-mask juggling:</p>
+<p lang="en">Now any lane whose byte offset exceeds <code>N * 4</code> gets safe hardware behavior on its load (zero return) and on its store (dropped). Loop termination is a single scalar comparison against the wave's current <code>idx</code> — no <code>s_and_saveexec_b64</code>, no per-lane masking, no execution-mask juggling:</p>
+<p lang="zh">此后， 任何字节偏移超过 <code>N * 4</code> 的 lane 在读取时都由硬件安全返回 0， 写入时则被静默丢弃。 循环终止简化为一次针对当前 wave 的 <code>idx</code> 的标量比较， 彻底省去了 <code>s_and_saveexec_b64</code>、逐 lane 掩码与执行掩码维护：</p>
 
 <div class="code"><span class="c-fname">vector_add_kernel.s · line 235</span><span class="c-key">v_cmp_gt_u32</span> <span class="c-reg">vcc</span>, <span class="c-reg">s[s_n]</span>, <span class="c-reg">v[v_idx]</span>
 <span class="c-key">s_cbranch_vccz</span> L_done</div>
 
-<p>This produces shorter, branchier code than a CUDA equivalent — and the absence of <code>exec</code> manipulation means the optimizer (mental or compiler) is freer to reorder things. The trade-off: the buffer-instruction path is slightly slower per access than flat loads on small buffers (because the SRD has to be constructed and is read on every issue). For loops, the amortized cost is invisible.</p>
+<p lang="en">This produces shorter, branchier code than a CUDA equivalent — and the absence of <code>exec</code> manipulation means the optimizer (mental or compiler) is freer to reorder things. The trade-off: the buffer-instruction path is slightly slower per access than flat loads on small buffers (because the SRD has to be constructed and is read on every issue). For loops, the amortized cost is invisible.</p>
+<p lang="zh">这会产出比等价 CUDA 更短、分支更直白的代码； 没有 <code>exec</code> 掩码牵绊， 无论是人脑调度还是编译器优化， 指令重排的自由度都更大。 权衡之处在于， 在小缓冲区上 buffer 指令路径的单次开销略高于 flat load（需要先拼装 SRD， 且每次发射都要读它）。 一旦放进循环， 这点摊销成本便几乎不可见。</p>
 
-<h3>Pattern 5 — the <em>vmcnt(3)</em> arithmetic</h3>
+<h3 lang="en">Pattern 5 — the <em>vmcnt(3)</em> arithmetic</h3>
+<h3 lang="zh">模式 5： <em>vmcnt(3)</em> 的队列算术</h3>
 
-<p>This is the part that takes the longest to internalize. The README spells out the accounting in section 14 (<code>README.md:410-452</code>); I will not reproduce it line by line. The key visual is this: at any point in the steady-state loop, the <code>vmcnt</code> FIFO contains exactly three operations from the half-iteration you <em>just finished</em>, while the half-iteration you are <em>currently in</em> issues three more operations (two prefetches plus one store). At the bottom of each half, <code>s_waitcnt vmcnt(3)</code> drains the older three and leaves the newer three in flight to overlap with the next half's compute.</p>
+<p lang="en">This is the part that takes the longest to internalize. The README spells out the accounting in section 14 (<code>README.md:410-452</code>); I will not reproduce it line by line. The key visual is this: at any point in the steady-state loop, the <code>vmcnt</code> FIFO contains exactly three operations from the half-iteration you <em>just finished</em>, while the half-iteration you are <em>currently in</em> issues three more operations (two prefetches plus one store). At the bottom of each half, <code>s_waitcnt vmcnt(3)</code> drains the older three and leaves the newer three in flight to overlap with the next half's compute.</p>
+<p lang="zh">这是最需要花时间吃透的一段。 README 第 14 节（<code>README.md:410-452</code>）逐行算过这笔账， 这里不重复抄写。 核心心智图景很清晰： 在稳态循环的任意时刻， <code>vmcnt</code> FIFO 里都留着<em>刚结束的那半轮</em>发出的恰好 3 条操作， 同时<em>正在执行的这半轮</em>又再推入 3 条新操作（两条预取加一条 store）。 每半轮末尾的 <code>s_waitcnt vmcnt(3)</code> 负责排空较早的那 3 条， 把较新的 3 条继续留在途， 与下一半轮计算重叠。</p>
 
 <!-- ============ PLATE III ============ -->
 <div class="plate wide">
   <div class="plate-meta">
-    <span class="pnum">Plate III</span>
-    <span class="pname">vmcnt FIFO timeline — what's outstanding at each program point</span>
-    <span class="pscale">vector_add_asm steady state</span>
+    <span class="pnum"><span lang="en">Plate III</span><span lang="zh">图版 III</span></span>
+    <span class="pname"><span lang="en">vmcnt FIFO timeline — what's outstanding at each program point</span><span lang="zh">vmcnt FIFO 时间线： 每个程序点上的在途操作数</span></span>
+    <span class="pscale"><span lang="en">vector_add_asm steady state</span><span lang="zh">vector_add_asm 稳态循环</span></span>
   </div>
   <div class="plate-body">
 <svg viewBox="0 0 980 360" xmlns="http://www.w3.org/2000/svg">
@@ -1418,25 +1519,32 @@ section { scroll-margin-top: 32px; }
 
 </svg>
   </div>
-  <div class="caption">Each bar height is the <code>vmcnt</code> FIFO depth (outstanding memory ops) at that instruction. Prologue climbs to 4 and drains to 2; the first half-iteration climbs to 5 then drains to 3 via the <code>vmcnt(3)</code> wait. From the second iteration on, the FIFO oscillates between 3 and 6 — three slots are always devoted to the previous half's traffic, three to the current half's. The magenta blocks are the only places the GPU actually stalls; everywhere else memory and compute overlap.</div>
+  <div class="caption" lang="en">Each bar height is the <code>vmcnt</code> FIFO depth (outstanding memory ops) at that instruction. Prologue climbs to 4 and drains to 2; the first half-iteration climbs to 5 then drains to 3 via the <code>vmcnt(3)</code> wait. From the second iteration on, the FIFO oscillates between 3 and 6 — three slots are always devoted to the previous half's traffic, three to the current half's. The magenta blocks are the only places the GPU actually stalls; everywhere else memory and compute overlap.</div>
+  <div class="caption" lang="zh">每根柱子的高度代表该指令处的 <code>vmcnt</code> FIFO 深度（在途访存条数）。 序幕段先爬升到 4 再排空至 2； 第一半轮爬升到 5， 随后由 <code>vmcnt(3)</code> 排空到 3。 从第二轮开始， FIFO 始终在 3 与 6 之间振荡： 3 个槽位恒定归属上一半轮的流量， 另外 3 个归属当前半轮。 品红色块是 GPU 唯一真正停顿的位置， 其余时刻访存与计算完全重叠。</div>
 </div>
 
-<h3>What it does not show you</h3>
+<h3 lang="en">What it does not show you</h3>
+<h3 lang="zh">这个样例没展示什么</h3>
 
-<p>The kernel is a vector add — pure stream, no compute density. Therefore <em>nothing in this example exercises the matrix core, the AGPRs, the DPP shuffles, or the LDS bank arbiter</em>. Those are the next four sections. The point of <code>vector_add_asm</code> is to put the <em>scaffold</em> in place so you can read more complex kernels without getting distracted by the boilerplate.</p>
+<p lang="en">The kernel is a vector add — pure stream, no compute density. Therefore <em>nothing in this example exercises the matrix core, the AGPRs, the DPP shuffles, or the LDS bank arbiter</em>. Those are the next four sections. The point of <code>vector_add_asm</code> is to put the <em>scaffold</em> in place so you can read more complex kernels without getting distracted by the boilerplate.</p>
+<p lang="zh">它终究只是一个向量加法， 纯流式访存， 毫无计算密度。 因此<em>这个样例完全没有触碰矩阵核心、AGPR、DPP 洗牌或 LDS bank 仲裁器</em>， 这些留给接下来四节。 <code>vector_add_asm</code> 的作用是先搭好<em>脚手架</em>， 让你在读更复杂的 kernel 时不再被样板代码分散注意力。</p>
 </section>
 
 <!-- ====================================================== -->
 <!-- M3 — ROOFLINE -->
 <!-- ====================================================== -->
 <section id="m3-roofline">
-<h2><span class="num">M3 · The number you measure everything against</span><em>bandwidth_memread</em></h2>
+<h2 lang="en"><span class="num">M3 · The number you measure everything against</span><em>bandwidth_memread</em></h2>
+<h2 lang="zh"><span class="num">M3 · 衡量一切的基准尺</span><em>bandwidth_memread</em></h2>
 
-<p>You cannot meaningfully say a kernel is "slow" until you know the ceiling it is supposed to hit. <code>bandwidth_memread/</code> is a portable, two-kernel microbenchmark — read-only and read+write — designed to push HBM as hard as physically possible. On an MI308X (80 CUs, gfx942) the README reports <strong>4.56 TB/s</strong> read-only and <strong>3.36 TB/s</strong> read+write (<code>README.md:57-83</code>). These are the numbers any memory-bound kernel on the same hardware should be benchmarked against.</p>
+<p lang="en">You cannot meaningfully say a kernel is "slow" until you know the ceiling it is supposed to hit. <code>bandwidth_memread/</code> is a portable, two-kernel microbenchmark — read-only and read+write — designed to push HBM as hard as physically possible. On an MI308X (80 CUs, gfx942) the README reports <strong>4.56 TB/s</strong> read-only and <strong>3.36 TB/s</strong> read+write (<code>README.md:57-83</code>). These are the numbers any memory-bound kernel on the same hardware should be benchmarked against.</p>
+<p lang="zh">在摸清硬件理论上能跑到多快之前， 说一个 kernel“慢”毫无意义。 <code>bandwidth_memread/</code> 是一套轻便的双 kernel 微基准（纯读与读+写）， 目标只有一个： 把 HBM 压榨到物理极限。 在 MI308X（80 CU， gfx942）上， README 实测纯读达到 <strong>4.56 TB/s</strong>， 读+写达到 <strong>3.36 TB/s</strong>（<code>README.md:57-83</code>）。 同款硬件上所有访存受限的 kernel， 都应当拿这组数字做标尺。</p>
 
-<h3>What the kernel does — six tricks compressed</h3>
+<h3 lang="en">What the kernel does — six tricks compressed</h3>
+<h3 lang="zh">kernel 做了什么： 浓缩的六招</h3>
 
-<p>The whole kernel is ~30 lines (<code>bandwidth_kernel.cu:68-92</code>). The tricks are stacked:</p>
+<p lang="en">The whole kernel is ~30 lines (<code>bandwidth_kernel.cu:68-92</code>). The tricks are stacked:</p>
+<p lang="zh">整个 kernel 不过 30 来行（<code>bandwidth_kernel.cu:68-92</code>）， 六个技巧层层叠加：</p>
 
 <div class="code"><span class="c-fname">bandwidth_kernel.cu · line 68</span><span class="c-key">template</span>&lt;<span class="c-key">typename</span> T, <span class="c-key">int</span> UNROLL = <span class="c-num">8</span>&gt;
 __global__
@@ -1458,23 +1566,23 @@ __global__
 }</div>
 
 <table class="tbl">
-  <thead><tr><th>Trick</th><th>What it gets you</th></tr></thead>
+  <thead><tr><th><span lang="en">Trick</span><span lang="zh">技巧</span></th><th><span lang="en">What it gets you</span><span lang="zh">带来的收益</span></th></tr></thead>
   <tbody>
-    <tr><td><strong>float4 vector loads</strong></td><td>128-bit transactions per load — saturates the L2-to-CU bus in one instruction</td></tr>
-    <tr><td><strong>UNROLL=8</strong></td><td>Eight independent loads in flight per iteration. ILP hides memory latency without needing more waves.</td></tr>
-    <tr><td><strong>nt_load — non-temporal</strong></td><td><code>__builtin_nontemporal_load</code> bypasses L2 on the way in. For streaming reads, L2 pollution costs more than it saves.</td></tr>
-    <tr><td><strong>BLOCK_SIZE = 1024</strong></td><td>Maximum threads per workgroup. With <code>occupancy = 1</code>, each CU runs one workgroup of 1024 threads — 16 waves per CU.</td></tr>
-    <tr><td><strong>Persistent launch</strong></td><td>Grid size = <code>num_CUs</code>; each workgroup loops over <code>issues_per_block</code> chunks. One launch per measurement.</td></tr>
-    <tr><td><strong>Dead-store trick</strong></td><td>The unreachable <code>if</code> branch prevents the compiler from concluding that <code>v</code> is unused and deleting all the loads. Subtle but essential.</td></tr>
+    <tr><td><span lang="en"><strong>float4 vector loads</strong></span><span lang="zh"><strong>float4 向量加载</strong></span></td><td><span lang="en">128-bit transactions per load — saturates the L2-to-CU bus in one instruction</span><span lang="zh">单条指令发出 128 位事务， 一次打满 L2 到 CU 的总线带宽</span></td></tr>
+    <tr><td><span lang="en"><strong>UNROLL=8</strong></span><span lang="zh"><strong>UNROLL=8 展开</strong></span></td><td><span lang="en">Eight independent loads in flight per iteration. ILP hides memory latency without needing more waves.</span><span lang="zh">每轮同时保持 8 条互不依赖的在途 load， 靠指令级并行（ILP）掩盖访存延迟， 无需堆叠更多 wave</span></td></tr>
+    <tr><td><span lang="en"><strong>nt_load — non-temporal</strong></span><span lang="zh"><strong>nt_load 非临时加载</strong></span></td><td><span lang="en"><code>__builtin_nontemporal_load</code> bypasses L2 on the way in. For streaming reads, L2 pollution costs more than it saves.</span><span lang="zh"><code>__builtin_nontemporal_load</code> 读取时绕过 L2。 对纯流式扫描而言， 污染 L2 的代价远大于收益</span></td></tr>
+    <tr><td><span lang="en"><strong>BLOCK_SIZE = 1024</strong></span><span lang="zh"><strong>BLOCK_SIZE = 1024</strong></span></td><td><span lang="en">Maximum threads per workgroup. With <code>occupancy = 1</code>, each CU runs one workgroup of 1024 threads — 16 waves per CU.</span><span lang="zh">单 workgroup 线程数拉满； <code>occupancy = 1</code> 时每颗 CU 跑 1 个 1024 线程的 workgroup， 即每 CU 16 个 wave</span></td></tr>
+    <tr><td><span lang="en"><strong>Persistent launch</strong></span><span lang="zh"><strong>持久化启动</strong></span></td><td><span lang="en">Grid size = <code>num_CUs</code>; each workgroup loops over <code>issues_per_block</code> chunks. One launch per measurement.</span><span lang="zh">Grid 大小等于 <code>num_CUs</code>， 每个 workgroup 循环处理 <code>issues_per_block</code> 块数据， 单次测量只发一次 launch</span></td></tr>
+    <tr><td><span lang="en"><strong>Dead-store trick</strong></span><span lang="zh"><strong>死写入（Dead-store）守卫</strong></span></td><td><span lang="en">The unreachable <code>if</code> branch prevents the compiler from concluding that <code>v</code> is unused and deleting all the loads. Subtle but essential.</span><span lang="zh">这个几乎永不命中的 <code>if</code> 分支阻止编译器判定 <code>v</code> 未使用而删光所有 load。 微妙但必不可少</span></td></tr>
   </tbody>
 </table>
 
 <!-- ============ PLATE IV ============ -->
 <div class="plate wide">
   <div class="plate-meta">
-    <span class="pnum">Plate IV</span>
-    <span class="pname">Roofline — MI300 ceilings and where the kata lives</span>
-    <span class="pscale">log–log, MI308X observed values</span>
+    <span class="pnum"><span lang="en">Plate IV</span><span lang="zh">图版 IV</span></span>
+    <span class="pname"><span lang="en">Roofline — MI300 ceilings and where the kata lives</span><span lang="zh">Roofline： MI300 性能天花板与各练习所在位置</span></span>
+    <span class="pscale"><span lang="en">log–log, MI308X observed values</span><span lang="zh">双对数坐标， MI308X 实测值</span></span>
   </div>
   <div class="plate-body">
 <svg viewBox="0 0 980 380" xmlns="http://www.w3.org/2000/svg">
@@ -1562,17 +1670,20 @@ __global__
 
 </svg>
   </div>
-  <div class="caption">The cyan line is the memory-bandwidth roof: <em>perf = AI × bandwidth</em>. The green line is the matrix-core fp16 ceiling. Below the ridge point, your kernel is memory-bound; above it, compute-bound. <code>bandwidth_memread</code> sits at the extreme left (AI = 0); <code>matrix_core</code>'s large-N GEMM sits at the extreme right. Most real workloads — attention at small batch, GEMM at moderate size, normalization — live on the steep cyan slope, which is why getting <code>bandwidth_memread</code>'s number right is the precondition for analyzing anything else.</div>
+  <div class="caption" lang="en">The cyan line is the memory-bandwidth roof: <em>perf = AI × bandwidth</em>. The green line is the matrix-core fp16 ceiling. Below the ridge point, your kernel is memory-bound; above it, compute-bound. <code>bandwidth_memread</code> sits at the extreme left (AI = 0); <code>matrix_core</code>'s large-N GEMM sits at the extreme right. Most real workloads — attention at small batch, GEMM at moderate size, normalization — live on the steep cyan slope, which is why getting <code>bandwidth_memread</code>'s number right is the precondition for analyzing anything else.</div>
+  <div class="caption" lang="zh">青色斜线代表内存带宽屋顶： <em>perf = AI × bandwidth</em>。 绿色横线代表矩阵核心 fp16 算力天花板。 拐点以左属于访存受限， 以右属于计算受限。 <code>bandwidth_memread</code> 位于最左侧（AI = 0）， <code>matrix_core</code> 的大尺寸 GEMM 位于最右侧。 绝大多数真实负载（小 batch attention、中等规模 GEMM、归一化）都落在陡峭的青色斜坡上， 因此先把 <code>bandwidth_memread</code> 测准， 是分析一切性能问题的前提。</div>
 </div>
 
 <div class="callout phosphor">
-  <span class="ctag">Practical move</span>
-  <p>Before running <em>any</em> performance experiment on a new node, run <code>bandwidth_memread</code> once. Record the read-only number. That is your ceiling for the day. If your "production" kernel's effective bandwidth is 30% of that number, you know you have a memory-access problem; if it is 90%, you know to look elsewhere (compute imbalance, sync overhead, launch cost).</p>
+  <span class="ctag"><span lang="en">Practical move</span><span lang="zh">实战习惯</span></span>
+  <p><span lang="en">Before running <em>any</em> performance experiment on a new node, run <code>bandwidth_memread</code> once. Record the read-only number. That is your ceiling for the day. If your "production" kernel's effective bandwidth is 30% of that number, you know you have a memory-access problem; if it is 90%, you know to look elsewhere (compute imbalance, sync overhead, launch cost).</span><span lang="zh">在新机器上做<em>任何</em>性能实验之前， 先跑一遍 <code>bandwidth_memread</code>， 记下纯读带宽。 这就是当天的实测上限。 如果你的“生产” kernel 有效带宽只占它的 30%， 问题就在访存路径； 如果已经到了 90%， 就该转向其他方向（计算不均衡、同步开销或 launch 成本）。</span></p>
 </div>
 
-<h3>The dead-store trick, explained</h3>
+<h3 lang="en">The dead-store trick, explained</h3>
+<h3 lang="zh">死写入（Dead-store）技巧拆解</h3>
 
-<p>Without the unreachable <code>if (v == magic) *p_dst = v</code> block, the compiler reasons: <em>"the function computes <code>v</code> but never writes it; therefore the loads can all be eliminated."</em> The whole kernel collapses to an empty loop, and the benchmark measures launch overhead instead of bandwidth. The magic-number comparison is opaque to the compiler — it cannot prove the condition is always false — so it must keep the loads in to compute <code>v</code> for the comparison. This trick generalizes: any time you write a microbenchmark whose result is not actually used downstream, you need a similar guard.</p>
+<p lang="en">Without the unreachable <code>if (v == magic) *p_dst = v</code> block, the compiler reasons: <em>"the function computes <code>v</code> but never writes it; therefore the loads can all be eliminated."</em> The whole kernel collapses to an empty loop, and the benchmark measures launch overhead instead of bandwidth. The magic-number comparison is opaque to the compiler — it cannot prove the condition is always false — so it must keep the loads in to compute <code>v</code> for the comparison. This trick generalizes: any time you write a microbenchmark whose result is not actually used downstream, you need a similar guard.</p>
+<p lang="zh">如果没有这段几乎不会触发的 <code>if (v == magic) *p_dst = v</code>， 编译器会直接推理： <em>“函数算出了 <code>v</code> 却从未写回内存， 因此所有 load 都可以整段消除。”</em> 整个 kernel 会坍缩成一个空循环， 基准测试量出来的就成了 launch 开销而非带宽。 魔数比较对编译器是不透明的， 它无法静态证明条件恒假， 只好保留全部 load 来计算 <code>v</code>。 这一招具有普适性： 只要微基准的计算结果没有下游消费者， 就必须加类似的守卫。</p>
 
 </section>
 
@@ -1580,33 +1691,42 @@ __global__
 <!-- M4 — MFMA -->
 <!-- ====================================================== -->
 <section id="m4-mfma">
-<h2><span class="num">M4 · The instruction that pays your rent</span>Matrix Core · <em>MFMA</em> layouts</h2>
+<h2 lang="en"><span class="num">M4 · The instruction that pays your rent</span>Matrix Core · <em>MFMA</em> layouts</h2>
+<h2 lang="zh"><span class="num">M4 · 撑起算力账单的核心指令</span>矩阵核心 · <em>MFMA</em> 布局</h2>
 
-<p>Everything in deep learning that is not memory-bound is paying for time on the matrix core. On CDNA3 these instructions are the <strong>MFMA</strong> family — <em>Matrix Fused Multiply-Add</em> — and they are not optional. A CDNA3 CU's peak fp16 throughput comes entirely from MFMA; the regular <code>v_fma_f16</code> instructions are roughly two orders of magnitude slower in aggregate. If you want to compete with NVIDIA tensor cores you must reason in MFMA terms.</p>
+<p lang="en">Everything in deep learning that is not memory-bound is paying for time on the matrix core. On CDNA3 these instructions are the <strong>MFMA</strong> family — <em>Matrix Fused Multiply-Add</em> — and they are not optional. A CDNA3 CU's peak fp16 throughput comes entirely from MFMA; the regular <code>v_fma_f16</code> instructions are roughly two orders of magnitude slower in aggregate. If you want to compete with NVIDIA tensor cores you must reason in MFMA terms.</p>
+<p lang="zh">深度学习里凡是不受访存限制的算子， 花的都是矩阵核心的时间。 在 CDNA3 上， 这类指令就是 <strong>MFMA</strong> 指令族（<em>Matrix Fused Multiply-Add</em>）， 而且无可替代。 一颗 CDNA3 CU 的 fp16 峰值吞吐全部来自 MFMA， 普通向量指令 <code>v_fma_f16</code> 的总吞吐大约低两个数量级。 要想与 NVIDIA Tensor Core 正面竞争， 就必须直接用 MFMA 的语言思考。</p>
 
-<p><code>matrix_core/matrix_core.cc</code> is the cleanest pedagogical example. One workgroup, one wavefront, one <code>__builtin_amdgcn_mfma_f32_32x32x8f16</code> instruction. M = N = 32, K = 8. Three layout variants demonstrate that <em>the C-matrix layout is determined by the A/B layout you feed in</em>:</p>
+<p lang="en"><code>matrix_core/matrix_core.cc</code> is the cleanest pedagogical example. One workgroup, one wavefront, one <code>__builtin_amdgcn_mfma_f32_32x32x8f16</code> instruction. M = N = 32, K = 8. Three layout variants demonstrate that <em>the C-matrix layout is determined by the A/B layout you feed in</em>:</p>
+<p lang="zh"><code>matrix_core/matrix_core.cc</code> 是最干净的教学样例： 一个 workgroup， 一个 wavefront， 一条 <code>__builtin_amdgcn_mfma_f32_32x32x8f16</code> 指令， 维度为 M = N = 32、K = 8。 它用三种布局变体证明了一个核心规律： <em>C 矩阵的写回布局由你喂进去的 A/B 布局决定</em>：</p>
 
 <ol class="tile-list">
   <li>
-    <div class="ttl">Standard — <em>columns of C</em></div>
-    <div class="desc">Each thread holds four fp16 values along a column of C. Store-back is element-wise. This is the layout the instruction "wants" by default.</div>
+    <div class="ttl" lang="en">Standard — <em>columns of C</em></div>
+    <div class="ttl" lang="zh">标准布局 —— <em>沿 C 的列排布</em></div>
+    <div class="desc" lang="en">Each thread holds four fp16 values along a column of C. Store-back is element-wise. This is the layout the instruction "wants" by default.</div>
+    <div class="desc" lang="zh">每个线程沿 C 矩阵的列方向持有 4 个 fp16 元素， 写回只能逐元素进行。 这是指令默认“想要”的布局。</div>
   </li>
   <li>
-    <div class="ttl">Swap A/B — <em>rows of C, vector store</em></div>
-    <div class="desc">Swap the A and B pointers when calling MFMA. C is transposed; now each thread holds four fp16 along a row. Store-back can use <code>buffer_store_dwordx2</code> (4 fp16 in one 64-bit transaction).</div>
+    <div class="ttl" lang="en">Swap A/B — <em>rows of C, vector store</em></div>
+    <div class="ttl" lang="zh">交换 A/B —— <em>沿 C 的行排布， 向量写回</em></div>
+    <div class="desc" lang="en">Swap the A and B pointers when calling MFMA. C is transposed; now each thread holds four fp16 along a row. Store-back can use <code>buffer_store_dwordx2</code> (4 fp16 in one 64-bit transaction).</div>
+    <div class="desc" lang="zh">调用 MFMA 时互换 A 与 B 指针， C 随之转置， 每个线程改为沿行方向持有 4 个连续 fp16。 写回即可改用 <code>buffer_store_dwordx2</code>（单条 64 位事务写出 4 个 fp16）。</div>
   </li>
   <li>
-    <div class="ttl">Swap + swizzle B — <em>wider vector store</em></div>
-    <div class="desc">Permute the B-side thread-to-row mapping so groups of 8 lanes hold contiguous fp16 values. Now store-back uses <code>buffer_store_dwordx4</code> (8 fp16 per transaction). The swizzle is computed in <code>matrix_core.cc:364-367</code>.</div>
+    <div class="ttl" lang="en">Swap + swizzle B — <em>wider vector store</em></div>
+    <div class="ttl" lang="zh">交换并 swizzle B —— <em>更宽的向量写回</em></div>
+    <div class="desc" lang="en">Permute the B-side thread-to-row mapping so groups of 8 lanes hold contiguous fp16 values. Now store-back uses <code>buffer_store_dwordx4</code> (8 fp16 per transaction). The swizzle is computed in <code>matrix_core.cc:364-367</code>.</div>
+    <div class="desc" lang="zh">重排 B 侧线程到行的映射， 使每组 8 条 lane 持有连续 fp16。 写回由此升级为 <code>buffer_store_dwordx4</code>（单条事务写出 8 个 fp16）。 swizzle 索引计算见 <code>matrix_core.cc:364-367</code>。</div>
   </li>
 </ol>
 
 <!-- ============ PLATE V ============ -->
 <div class="plate wide">
   <div class="plate-meta">
-    <span class="pnum">Plate V</span>
-    <span class="pname">MFMA 32×32×8 fp16 — the canonical tile shape</span>
-    <span class="pscale">v_mfma_f32_32x32x8f16 · one wave64</span>
+    <span class="pnum"><span lang="en">Plate V</span><span lang="zh">图版 V</span></span>
+    <span class="pname"><span lang="en">MFMA 32×32×8 fp16 — the canonical tile shape</span><span lang="zh">MFMA 32×32×8 fp16： 经典分块形态</span></span>
+    <span class="pscale"><span lang="en">v_mfma_f32_32x32x8f16 · one wave64</span><span lang="zh">v_mfma_f32_32x32x8f16 · 单个 wave64</span></span>
   </div>
   <div class="plate-body">
 <svg viewBox="0 0 980 380" xmlns="http://www.w3.org/2000/svg">
@@ -1726,12 +1846,15 @@ __global__
 
 </svg>
   </div>
-  <div class="caption">A single 64-lane wavefront issues one MFMA. The A and B tiles together hold all 256+256 = 512 fp16 values spread across the lanes' VGPRs; the resulting C tile occupies 16 fp32 AGPRs <em>per lane</em>. The thread-to-element mapping shown here is the "standard" layout (column-major in C). Swapping A and B at the call site transposes C; swizzling B further lets you store contiguous fp16x8 chunks.</div>
+  <div class="caption" lang="en">A single 64-lane wavefront issues one MFMA. The A and B tiles together hold all 256+256 = 512 fp16 values spread across the lanes' VGPRs; the resulting C tile occupies 16 fp32 AGPRs <em>per lane</em>. The thread-to-element mapping shown here is the "standard" layout (column-major in C). Swapping A and B at the call site transposes C; swizzling B further lets you store contiguous fp16x8 chunks.</div>
+  <div class="caption" lang="zh">单个 64-lane wavefront 发射一条 MFMA 指令。 A 与 B 分块共含 256 + 256 = 512 个 fp16， 分布在各条 lane 的 VGPR 中； 算出的 C 分块在<em>每条 lane</em> 上占据 16 个 fp32 AGPR。 图中给出的是“标准”线程到元素映射（C 按列分布）。 调用处互换 A 与 B 即可转置 C， 再对 B 做 swizzle 就能按连续 fp16x8 宽向量写回。</div>
 </div>
 
-<h3>AGPR scheduling — the cost the demo hides</h3>
+<h3 lang="en">AGPR scheduling — the cost the demo hides</h3>
+<h3 lang="zh">AGPR 调度： 极简演示藏起来的成本</h3>
 
-<p>The pedagogical kernel passes <code>v_a, v_b</code> as plain VGPRs and writes into <code>v_c</code> declared as a normal fp32 array. The compiler inserts <code>v_accvgpr_write/read</code> moves to shuffle values between VGPR and AGPR around each MFMA. <code>matrix_core/matrix_core.cc:139-212</code> shows the next step: declare the destination with the <code>"a"</code> ASM constraint so the compiler lets the value live in AGPR directly:</p>
+<p lang="en">The pedagogical kernel passes <code>v_a, v_b</code> as plain VGPRs and writes into <code>v_c</code> declared as a normal fp32 array. The compiler inserts <code>v_accvgpr_write/read</code> moves to shuffle values between VGPR and AGPR around each MFMA. <code>matrix_core/matrix_core.cc:139-212</code> shows the next step: declare the destination with the <code>"a"</code> ASM constraint so the compiler lets the value live in AGPR directly:</p>
+<p lang="zh">教学版 kernel 把 <code>v_a, v_b</code> 当普通 VGPR 传入， 把 <code>v_c</code> 声明为普通 fp32 数组。 编译器不得不在每条 MFMA 前后插入 <code>v_accvgpr_write/read</code>， 在 VGPR 与 AGPR 之间来回倒腾。 <code>matrix_core/matrix_core.cc:139-212</code> 展示了进阶做法： 用 <code>"a"</code> 内联汇编约束声明目的操作数， 让累加结果直接常驻 AGPR：</p>
 
 <div class="code"><span class="c-fname">matrix_core/matrix_core.cc · line 192</span>asm <span class="c-key">volatile</span>(<span class="c-str">"s_waitcnt vmcnt(0)"</span>  : : : <span class="c-str">"memory"</span>);
 asm <span class="c-key">volatile</span>(<span class="c-str">"v_mfma_f32_32x32x8f16 %0, %1, %2, %3\n"</span>
@@ -1739,15 +1862,18 @@ asm <span class="c-key">volatile</span>(<span class="c-str">"v_mfma_f32_32x32x8f
              : <span class="c-str">"+v"</span>(v_c)
              :  <span class="c-str">"a"</span>(v_a), <span class="c-str">"a"</span>(v_b),  <span class="c-str">"v"</span>(v_c) : );</div>
 
-<p>Two details worth noting. First, <code>s_nop 16</code> after the MFMA is the recommended dead-time before any subsequent instruction can read the accumulator — MFMA has a deep pipeline (16 cycles for 32×32 on gfx942). Skip the nop and you may get stale results. Second, the constraint <code>"a"</code> requests AGPR allocation; <code>"v"</code> requests VGPR. For the <em>destination</em> of MFMA, you must use <code>"a"</code>.</p>
+<p lang="en">Two details worth noting. First, <code>s_nop 16</code> after the MFMA is the recommended dead-time before any subsequent instruction can read the accumulator — MFMA has a deep pipeline (16 cycles for 32×32 on gfx942). Skip the nop and you may get stale results. Second, the constraint <code>"a"</code> requests AGPR allocation; <code>"v"</code> requests VGPR. For the <em>destination</em> of MFMA, you must use <code>"a"</code>.</p>
+<p lang="zh">有两个细节值得记牢。 第一， MFMA 后面的 <code>s_nop 16</code> 是读取累加器前的推荐空窗期， 因为 MFMA 流水线极深（gfx942 上 32×32 形态为 16 个周期）， 省掉 nop 可能读到旧值。 第二， 约束 <code>"a"</code> 申请分配 AGPR， <code>"v"</code> 申请 VGPR； 作为 MFMA 的<em>目的操作数</em>， 必须使用 <code>"a"</code>。</p>
 
-<h3>What <code>matrix_core_asm</code> adds</h3>
+<h3 lang="en">What <code>matrix_core_asm</code> adds</h3>
+<h3 lang="zh"><code>matrix_core_asm</code> 补充了什么</h3>
 
-<p>The <code>_asm</code> variant uses <code>v_mfma_f32_16x16x1f32</code> — a different shape (16×16 with K=1) chosen because it lets the kernel fit 128 MFMA instructions in a tight loop with single-VGPR A and B (<code>kernel.s:33-45</code>). The kernel is an IPS benchmark, not a real GEMM: it computes garbage into AGPRs for the sole purpose of measuring sustained MFMA throughput. The harness measures total instruction count divided by wall time. Use this when you want to know "how fast can this CU actually run MFMA back-to-back" — that number is the upper bound for any real kernel that uses the same shape.</p>
+<p lang="en">The <code>_asm</code> variant uses <code>v_mfma_f32_16x16x1f32</code> — a different shape (16×16 with K=1) chosen because it lets the kernel fit 128 MFMA instructions in a tight loop with single-VGPR A and B (<code>kernel.s:33-45</code>). The kernel is an IPS benchmark, not a real GEMM: it computes garbage into AGPRs for the sole purpose of measuring sustained MFMA throughput. The harness measures total instruction count divided by wall time. Use this when you want to know "how fast can this CU actually run MFMA back-to-back" — that number is the upper bound for any real kernel that uses the same shape.</p>
+<p lang="zh"><code>_asm</code> 变体选用的是 <code>v_mfma_f32_16x16x1f32</code>（16×16、K=1）， 选它只因为 A 和 B 各占单个 VGPR， 可以在紧凑循环里塞下 128 条 MFMA（<code>kernel.s:33-45</code>）。 这不是真正的 GEMM， 而是一个 IPS 微基准： 它往 AGPR 里算毫无意义的垃圾值， 唯一目的是测出持续 MFMA 吞吐。 外层框架拿总指令数除以墙钟时间。 当你想知道“这颗 CU 背靠背发射 MFMA 到底能跑多快”时就用它， 这个数字就是同形态所有真实 kernel 的算力上限。</p>
 
 <div class="callout magenta">
-  <span class="ctag">If you remember one thing</span>
-  <p>The MFMA tile shape <em>determines</em> how every other piece of the kernel must be structured. Pick the tile first (32x32x8 fp16 is the standard for large GEMM on CDNA3; 16x16x32 fp16 is better for FlashAttention-shaped work); then design A's load pattern to match the lane-to-fragment mapping; then design B's; then plan the C store-back. Trying to design the LDS layout first and bolt MFMA on after is how most novice AMD GEMMs end up at 30% of peak.</p>
+  <span class="ctag"><span lang="en">If you remember one thing</span><span lang="zh">如果只记住一件事</span></span>
+  <p><span lang="en">The MFMA tile shape <em>determines</em> how every other piece of the kernel must be structured. Pick the tile first (32x32x8 fp16 is the standard for large GEMM on CDNA3; 16x16x32 fp16 is better for FlashAttention-shaped work); then design A's load pattern to match the lane-to-fragment mapping; then design B's; then plan the C store-back. Trying to design the LDS layout first and bolt MFMA on after is how most novice AMD GEMMs end up at 30% of peak.</span><span lang="zh">MFMA 分块形态<em>决定</em>了整个 kernel 其余所有部分的结构。 先定分块（CDNA3 大矩阵 GEMM 常用 32x32x8 fp16， FlashAttention 类形状更适合 16x16x32 fp16）， 再按 lane 到 fragment 的映射去设计 A 的加载、B 的加载， 最后规划 C 的写回。 先画 LDS 布局再硬塞 MFMA， 正是大多数新手写的 AMD GEMM 卡在 30% 峰值的根源。</span></p>
 </div>
 
 </section>
@@ -1756,31 +1882,35 @@ asm <span class="c-key">volatile</span>(<span class="c-str">"v_mfma_f32_32x32x8f
 <!-- M5 — DPP / cross-lane -->
 <!-- ====================================================== -->
 <section id="m5-dpp">
-<h2><span class="num">M5 · Lanes talking to each other</em></span>Cross-lane · <em>DPP wavefront</em></h2>
+<h2 lang="en"><span class="num">M5 · Lanes talking to each other</span>Cross-lane · <em>DPP wavefront</em></h2>
+<h2 lang="zh"><span class="num">M5 · Lane 之间的直接对话</span>跨 lane 通信 · <em>DPP wavefront</em></h2>
 
-<p>If you want to compute a reduction across the 64 lanes of a wavefront — softmax denominator, layer-norm variance, attention max — the naive approach is to write to LDS, synchronize, and read back. <strong>DPP</strong> (Data Parallel Primitives) is a much cheaper alternative: lane-to-lane communication baked directly into the operand of an ALU instruction. A <code>v_add_f32 v[res], v[result], v[result] dpp_ctrl:0xb1</code> reads <code>v[result]</code> from a <em>different lane</em> in addition to the current one, and adds them in one cycle.</p>
+<p lang="en">If you want to compute a reduction across the 64 lanes of a wavefront — softmax denominator, layer-norm variance, attention max — the naive approach is to write to LDS, synchronize, and read back. <strong>DPP</strong> (Data Parallel Primitives) is a much cheaper alternative: lane-to-lane communication baked directly into the operand of an ALU instruction. A <code>v_add_f32 v[res], v[result], v[result] dpp_ctrl:0xb1</code> reads <code>v[result]</code> from a <em>different lane</em> in addition to the current one, and adds them in one cycle.</p>
+<p lang="zh">要在 wavefront 的 64 条 lane 上做归约（softmax 分母、LayerNorm 方差、Attention 最大值）， 最朴素的做法是写 LDS、同步再读回。 <strong>DPP</strong>（Data Parallel Primitives）便宜得多： 它把 lane 间通信直接揉进 ALU 指令的源操作数里。 一条 <code>v_add_f32 v[res], v[result], v[result] dpp_ctrl:0xb1</code> 在读取当前 lane 的同时， 直接抓取<em>另一条 lane</em> 的 <code>v[result]</code>， 单周期完成相加。</p>
 
-<p><code>wave_reduce_dpp/wave_reduce_dpp.hpp</code> is the canonical implementation. It builds a 6-stage tree reduction over wave64 using six DPP control codes (<code>wave_reduce_dpp.hpp:14-77</code>). Each stage halves the active lane count:</p>
+<p lang="en"><code>wave_reduce_dpp/wave_reduce_dpp.hpp</code> is the canonical implementation. It builds a 6-stage tree reduction over wave64 using six DPP control codes (<code>wave_reduce_dpp.hpp:14-77</code>). Each stage halves the active lane count:</p>
+<p lang="zh"><code>wave_reduce_dpp/wave_reduce_dpp.hpp</code> 是标准范本。 它用六个 DPP 控制码在 wave64 上搭出 6 级树形归约（<code>wave_reduce_dpp.hpp:14-77</code>）， 每一级把有效参与计算的 lane 减半：</p>
 
 <table class="tbl">
-  <thead><tr><th>Stage</th><th>DPP code</th><th>Operation</th><th>Active lanes after</th></tr></thead>
+  <thead><tr><th><span lang="en">Stage</span><span lang="zh">阶段</span></th><th><span lang="en">DPP code</span><span lang="zh">DPP 控制码</span></th><th><span lang="en">Operation</span><span lang="zh">操作</span></th><th><span lang="en">Active lanes after</span><span lang="zh">剩余活跃 lane</span></th></tr></thead>
   <tbody>
-    <tr><td class="num">1</td><td><code>0xb1</code></td><td><code>quad_perm:[1,0,3,2]</code> — swap pairs within quad</td><td>32</td></tr>
-    <tr><td class="num">2</td><td><code>0x4e</code></td><td><code>quad_perm:[2,3,0,1]</code> — swap halves within quad</td><td>16</td></tr>
-    <tr><td class="num">3</td><td><code>0x114</code></td><td><code>row_shr:4</code> — shift by 4 within 16-lane row</td><td>8</td></tr>
-    <tr><td class="num">4</td><td><code>0x118</code></td><td><code>row_shr:8</code> — shift by 8 within 16-lane row</td><td>4</td></tr>
-    <tr><td class="num">5</td><td><code>0x142</code></td><td><code>row_bcast:15</code> — broadcast lane 15 to lanes 16-31</td><td>2</td></tr>
-    <tr><td class="num">6</td><td><code>0x143</code></td><td><code>row_bcast:31</code> — broadcast lane 31 to lanes 32-63</td><td>1</td></tr>
+    <tr><td class="num">1</td><td><code>0xb1</code></td><td><span lang="en"><code>quad_perm:[1,0,3,2]</code> — swap pairs within quad</span><span lang="zh"><code>quad_perm:[1,0,3,2]</code> —— 4-lane 组内相邻两两交换</span></td><td>32</td></tr>
+    <tr><td class="num">2</td><td><code>0x4e</code></td><td><span lang="en"><code>quad_perm:[2,3,0,1]</code> — swap halves within quad</span><span lang="zh"><code>quad_perm:[2,3,0,1]</code> —— 4-lane 组内前后半区交换</span></td><td>16</td></tr>
+    <tr><td class="num">3</td><td><code>0x114</code></td><td><span lang="en"><code>row_shr:4</code> — shift by 4 within 16-lane row</span><span lang="zh"><code>row_shr:4</code> —— 16-lane 行内右移 4 位</span></td><td>8</td></tr>
+    <tr><td class="num">4</td><td><code>0x118</code></td><td><span lang="en"><code>row_shr:8</code> — shift by 8 within 16-lane row</span><span lang="zh"><code>row_shr:8</code> —— 16-lane 行内右移 8 位</span></td><td>4</td></tr>
+    <tr><td class="num">5</td><td><code>0x142</code></td><td><span lang="en"><code>row_bcast:15</code> — broadcast lane 15 to lanes 16-31</span><span lang="zh"><code>row_bcast:15</code> —— 将 lane 15 广播到 lane 16–31</span></td><td>2</td></tr>
+    <tr><td class="num">6</td><td><code>0x143</code></td><td><span lang="en"><code>row_bcast:31</code> — broadcast lane 31 to lanes 32-63</span><span lang="zh"><code>row_bcast:31</code> —— 将 lane 31 广播到 lane 32–63</span></td><td>1</td></tr>
   </tbody>
 </table>
 
-<p>After all six stages the reduced value lives in the highest lane (lane 63). One final <code>__builtin_amdgcn_readlane(result, 63)</code> broadcasts it to every lane. Total cost: 6 ALU instructions + 1 readlane. Compare to LDS: 1 write + 1 barrier + 6 reads + 6 ALU = roughly 4–5× slower in steady state.</p>
+<p lang="en">After all six stages the reduced value lives in the highest lane (lane 63). One final <code>__builtin_amdgcn_readlane(result, 63)</code> broadcasts it to every lane. Total cost: 6 ALU instructions + 1 readlane. Compare to LDS: 1 write + 1 barrier + 6 reads + 6 ALU = roughly 4–5× slower in steady state.</p>
+<p lang="zh">六级结束后， 归约结果落在最高位 lane（lane 63）。 最后一条 <code>__builtin_amdgcn_readlane(result, 63)</code> 把结果广播到全部 lane。 总开销仅为 6 条 ALU 加 1 条 readlane。 相比之下， 走 LDS 需要 1 次写 + 1 次 barrier + 6 次读 + 6 条 ALU， 稳态下大约慢 4–5 倍。</p>
 
 <!-- ============ PLATE VI ============ -->
 <div class="plate wide">
   <div class="plate-meta">
-    <span class="pnum">Plate VI</span>
-    <span class="pname">DPP butterfly — six stages over 64 lanes</span>
+    <span class="pnum"><span lang="en">Plate VI</span><span lang="zh">图版 VI</span></span>
+    <span class="pname"><span lang="en">DPP butterfly — six stages over 64 lanes</span><span lang="zh">DPP 蝶形归约： 覆盖 64 条 lane 的六级树</span></span>
     <span class="pscale">wave_reduce_dpp.hpp · wave_reduce&lt;float, 64&gt;</span>
   </div>
   <div class="plate-body">
@@ -1983,16 +2113,19 @@ asm <span class="c-key">volatile</span>(<span class="c-str">"v_mfma_f32_32x32x8f
 
 </svg>
   </div>
-  <div class="caption">Six stages, each halving the count of active lanes (green = pair-quad shuffles; amber = row shuffles; magenta = cross-row broadcast). The result accumulates into lane 63, then a single <code>readlane</code> publishes it back to every lane. Compare against NVIDIA's <code>__shfl_*</code> tree: same shape, one extra stage (because wave64 vs warp32). On AMD the DPP code is fused into the consumer instruction's operand, so the "shuffle" doesn't even cost a separate cycle.</div>
+  <div class="caption" lang="en">Six stages, each halving the count of active lanes (green = pair-quad shuffles; amber = row shuffles; magenta = cross-row broadcast). The result accumulates into lane 63, then a single <code>readlane</code> publishes it back to every lane. Compare against NVIDIA's <code>__shfl_*</code> tree: same shape, one extra stage (because wave64 vs warp32). On AMD the DPP code is fused into the consumer instruction's operand, so the "shuffle" doesn't even cost a separate cycle.</div>
+  <div class="caption" lang="zh">共六级归约， 每级将活跃 lane 减半（绿色为 4-lane 组内洗牌， 琥珀色为行内移位， 品红色为跨行广播）。 最终值汇入 lane 63， 再由一条 <code>readlane</code> 广播回全体 lane。 对比 NVIDIA 的 <code>__shfl_*</code> 归约树： 形态一致， 多出的一级源于 wave64 与 warp32 的宽度差。 在 AMD 上 DPP 直接融合进消费指令的操作数， “洗牌”本身甚至不单独占周期。</div>
 </div>
 
-<h3>The bpermute escape hatch</h3>
+<h3 lang="en">The bpermute escape hatch</h3>
+<h3 lang="zh">逃生通道： bpermute</h3>
 
-<p>DPP control codes are limited to a fixed set of patterns (quad swaps, row shifts, row broadcasts). For arbitrary cross-lane permutations — bitonic sort, bit-reversal, scan operations — <code>wave_reduce_dpp.hpp:135-145</code> falls back to <code>__builtin_amdgcn_ds_bpermute</code>. This uses LDS as a one-cycle shuffle network: each lane writes its value at its own lane-id index, then reads at <em>another</em> lane's id. The LDS is purely a routing fabric — no actual storage is consumed.</p>
+<p lang="en">DPP control codes are limited to a fixed set of patterns (quad swaps, row shifts, row broadcasts). For arbitrary cross-lane permutations — bitonic sort, bit-reversal, scan operations — <code>wave_reduce_dpp.hpp:135-145</code> falls back to <code>__builtin_amdgcn_ds_bpermute</code>. This uses LDS as a one-cycle shuffle network: each lane writes its value at its own lane-id index, then reads at <em>another</em> lane's id. The LDS is purely a routing fabric — no actual storage is consumed.</p>
+<p lang="zh">DPP 控制码只支持一组固定拓扑（四元组交换、行内移位、行广播）。 面对任意跨 lane 置换（双调排序、位反转、前缀扫描）， <code>wave_reduce_dpp.hpp:135-145</code> 回落到 <code>__builtin_amdgcn_ds_bpermute</code>。 它把 LDS 硬件借来充当单周期交叉开关： 每条 lane 以自己的 lane-id 写入， 再按<em>目标</em> lane 的 id 读出， LDS 只做路由互联， 不消耗任何实际共享内存容量。</p>
 
 <div class="callout">
-  <span class="ctag">Why this matters for attention</span>
-  <p>FlashAttention's online softmax needs three wave-reductions per tile (max, sum, normalize). On NVIDIA those are <code>__shfl_xor</code> trees. On AMD they are exactly the <code>wave_reduce</code> template you see here. If your attention kernel is using LDS reductions instead of DPP, you are paying a ~4× overhead on the inner loop's hottest path. <code>wave_reduce_dpp/</code> is the reference implementation to copy.</p>
+  <span class="ctag"><span lang="en">Why this matters for attention</span><span lang="zh">为什么这对 Attention 至关重要</span></span>
+  <p><span lang="en">FlashAttention's online softmax needs three wave-reductions per tile (max, sum, normalize). On NVIDIA those are <code>__shfl_xor</code> trees. On AMD they are exactly the <code>wave_reduce</code> template you see here. If your attention kernel is using LDS reductions instead of DPP, you are paying a ~4× overhead on the inner loop's hottest path. <code>wave_reduce_dpp/</code> is the reference implementation to copy.</span><span lang="zh">FlashAttention 的 online softmax 在每个分块上都要做三次 wave 归约（最大值、求和、归一化）。 在 NVIDIA 上那是 <code>__shfl_xor</code> 树； 在 AMD 上， 对应的正是这里的 <code>wave_reduce</code> 模板。 如果你的 attention kernel 还在用 LDS 做归约而不是 DPP， 内循环最热的路径上就白白交着约 4 倍的税。 <code>wave_reduce_dpp/</code> 就是可以直接照搬的参考实现。</span></p>
 </div>
 
 </section>
@@ -2001,13 +2134,17 @@ asm <span class="c-key">volatile</span>(<span class="c-str">"v_mfma_f32_32x32x8f
 <!-- M6 — iteration speed -->
 <!-- ====================================================== -->
 <section id="m6-iteration">
-<h2><span class="num">M6 · The compiler is not your friend</span>Iteration speed · <em>co-exec, measure_ips</em></h2>
+<h2 lang="en"><span class="num">M6 · The compiler is not your friend</span>Iteration speed · <em>co-exec, measure_ips</em></h2>
+<h2 lang="zh"><span class="num">M6 · 编译器并不总是朋友</span>迭代速度 · <em>co-exec 与 measure_ips</em></h2>
 
-<p>Two folders in this repo do not contain "real" kernels. They are infrastructure — tools for closing the feedback loop between writing an assembly snippet and seeing it run. They are the most under-appreciated examples in the repo for anyone designing a kernel-generation system.</p>
+<p lang="en">Two folders in this repo do not contain "real" kernels. They are infrastructure — tools for closing the feedback loop between writing an assembly snippet and seeing it run. They are the most under-appreciated examples in the repo for anyone designing a kernel-generation system.</p>
+<p lang="zh">仓库里有两个目录并不装着“业务” kernel。 它们是基础设施： 用来把“写一段汇编”到“看到运行结果”之间的反馈闭环压到最短。 对于任何在设计 kernel 自动生成系统的人来说， 这是全仓库最被低估的两个样例。</p>
 
-<h3><code>co-exec</code> — escape from hipcc</h3>
+<h3 lang="en"><code>co-exec</code> — escape from hipcc</h3>
+<h3 lang="zh"><code>co-exec</code>： 逃离 hipcc</h3>
 
-<p><code>co-exec/test_coexec.py</code> is a single 320-line Python script that, on every invocation, regenerates both the C++ host launcher and the <code>.s</code> assembly kernel as inline strings, compiles them with <code>clang++</code> directly (no <code>hipcc</code> wrapper), and runs the resulting executable (<code>test_coexec.py:300-306</code>). The point is that <em>everything</em> is rebuildable in one Python call:</p>
+<p lang="en"><code>co-exec/test_coexec.py</code> is a single 320-line Python script that, on every invocation, regenerates both the C++ host launcher and the <code>.s</code> assembly kernel as inline strings, compiles them with <code>clang++</code> directly (no <code>hipcc</code> wrapper), and runs the resulting executable (<code>test_coexec.py:300-306</code>). The point is that <em>everything</em> is rebuildable in one Python call:</p>
+<p lang="zh"><code>co-exec/test_coexec.py</code> 只有一个 320 行的 Python 脚本： 每次调用都会以内联字符串形式重新生成 C++ 宿主启动代码和 <code>.s</code> 汇编 kernel， 绕开 <code>hipcc</code> 封装直接调用 <code>clang++</code> 编译， 并立刻执行产物（<code>test_coexec.py:300-306</code>）。 关键在于<em>整条链路</em>在一次 Python 调用里就能重建并跑完：</p>
 
 <div class="code"><span class="c-fname">test_coexec.py · line 117</span><span class="c-key">class</span> asm_src_t:
     <span class="c-key">def</span> compile(self, src, target, working_dir):
@@ -2020,25 +2157,29 @@ asm <span class="c-key">volatile</span>(<span class="c-str">"v_mfma_f32_32x32x8f
               <span class="c-str">"--disassemble --mcpu={} "</span>.format(self.arch) + hsaco
         <span class="c-com"># ... pipe to output file</span></div>
 
-<p>For a kernel-generation agent, this template is the right shape. The agent's output is a string of <code>.s</code>; the executor's job is (1) write it to disk, (2) compile it (~200 ms), (3) load and run it (~10 ms), (4) read the profiling counters or output, (5) hand the result back to the agent. The whole loop closes in well under a second per variant.</p>
+<p lang="en">For a kernel-generation agent, this template is the right shape. The agent's output is a string of <code>.s</code>; the executor's job is (1) write it to disk, (2) compile it (~200 ms), (3) load and run it (~10 ms), (4) read the profiling counters or output, (5) hand the result back to the agent. The whole loop closes in well under a second per variant.</p>
+<p lang="zh">对 kernel 生成 Agent 而言， 这正是理想的执行器形态。 Agent 产出一串 <code>.s</code> 文本， 执行器负责： （1）落盘， （2）汇编（约 200 ms）， （3）加载运行（约 10 ms）， （4）读取性能计数器或输出， （5）把结果喂回给 Agent。 每个候选变体的完整闭环不到一秒。</p>
 
 <div class="callout phosphor">
-  <span class="ctag">Implication for kernel agents</span>
-  <p>If your agent invokes <code>hipcc</code> (which calls <code>clang</code> + <code>lld</code> + multiple ROCm linking passes), each variant compile is roughly 8-15 seconds. With <code>co-exec</code>'s direct <code>clang++ -x assembler</code> path, the same step is roughly 200 ms — a <strong>40×</strong> speedup. At 500 variants per day, that is the difference between a 70-minute job and a 28-hour job. Iteration speed compounds: faster loops let agents try more variants and stay in cached context.</p>
+  <span class="ctag"><span lang="en">Implication for kernel agents</span><span lang="zh">对 kernel Agent 的启示</span></span>
+  <p><span lang="en">If your agent invokes <code>hipcc</code> (which calls <code>clang</code> + <code>lld</code> + multiple ROCm linking passes), each variant compile is roughly 8-15 seconds. With <code>co-exec</code>'s direct <code>clang++ -x assembler</code> path, the same step is roughly 200 ms — a <strong>40×</strong> speedup. At 500 variants per day, that is the difference between a 70-minute job and a 28-hour job. Iteration speed compounds: faster loops let agents try more variants and stay in cached context.</span><span lang="zh">如果 Agent 走 <code>hipcc</code>（内部要串联 <code>clang</code>、<code>lld</code> 以及多轮 ROCm 链接）， 单个变体编译动辄 8–15 秒。 换成 <code>co-exec</code> 的直连 <code>clang++ -x assembler</code> 路径， 同一步骤只需约 200 ms， 提速 <strong>40 倍</strong>。 按每天评估 500 个变体算， 这就是 70 分钟与 28 小时的差距。 迭代速度会产生复利： 更快的闭环既能让 Agent 尝试更多变体， 也能让上下文留在缓存里不至于失效。</span></p>
 </div>
 
-<h3><code>measure_ips</code> — what does this instruction actually cost?</h3>
+<h3 lang="en"><code>measure_ips</code> — what does this instruction actually cost?</h3>
+<h3 lang="zh"><code>measure_ips</code>： 这条指令到底要花多少代价？</h3>
 
-<p><code>measure_ips</code> answers the basic empirical question: <em>if I write back-to-back instances of instruction X, what throughput can a CU sustain?</em> The technique is brute-force — a kernel that does nothing but issue 256 copies of the target instruction in a tight loop (<code>measure_ips/kernel.s</code>), wrapped in a host benchmark that times <code>num_loops × num_blocks × num_cu × bdx</code> total instructions divided by wall time (<code>main.cpp:71-75</code>).</p>
+<p lang="en"><code>measure_ips</code> answers the basic empirical question: <em>if I write back-to-back instances of instruction X, what throughput can a CU sustain?</em> The technique is brute-force — a kernel that does nothing but issue 256 copies of the target instruction in a tight loop (<code>measure_ips/kernel.s</code>), wrapped in a host benchmark that times <code>num_loops × num_blocks × num_cu × bdx</code> total instructions divided by wall time (<code>main.cpp:71-75</code>).</p>
+<p lang="zh"><code>measure_ips</code> 回答的是最朴素的实测问题： <em>把指令 X 背靠背连写， 一颗 CU 究竟能维持多大吞吐？</em> 方法简单粗暴： kernel 里什么都不干， 只在紧凑循环中连续展开 256 条目标指令（<code>measure_ips/kernel.s</code>）， 外层宿主程序计算总指令数 <code>num_loops × num_blocks × num_cu × bdx</code> 再除以墙钟时间（<code>main.cpp:71-75</code>）。</p>
 
-<p>The variants in <code>measure_ips_bench/</code> push this further with Python-generated assembly for many instruction kinds. The output is a table: for each (instruction, allocation_class) pair, sustained instructions-per-second per CU. This is the data you need to make informed scheduling decisions — should I rewrite that <code>v_mac_f32</code> as <code>v_fma_f32</code>? <code>measure_ips_bench</code> answers it empirically rather than asking the ISA manual.</p>
+<p lang="en">The variants in <code>measure_ips_bench/</code> push this further with Python-generated assembly for many instruction kinds. The output is a table: for each (instruction, allocation_class) pair, sustained instructions-per-second per CU. This is the data you need to make informed scheduling decisions — should I rewrite that <code>v_mac_f32</code> as <code>v_fma_f32</code>? <code>measure_ips_bench</code> answers it empirically rather than asking the ISA manual.</p>
+<p lang="zh"><code>measure_ips_bench/</code> 更进一步， 用 Python 批量生成多种指令的汇编并跑出对照表： 针对每一组（指令， 寄存器分配类别）， 给出单 CU 持续每秒指令数（IPS）。 做指令调度决策靠的就是这类实测数据： 该不该把 <code>v_mac_f32</code> 改写成 <code>v_fma_f32</code>？ 与其翻 ISA 手册猜， 不如直接看 <code>measure_ips_bench</code> 的实测数字。</p>
 
 <!-- ============ PLATE VII ============ -->
 <div class="plate wide">
   <div class="plate-meta">
-    <span class="pnum">Plate VII</span>
-    <span class="pname">Buffer SRD anatomy — the 128 bits that govern every buffer instruction</span>
-    <span class="pscale">gfx942 raw buffer · DATA_FORMAT = 32</span>
+    <span class="pnum"><span lang="en">Plate VII</span><span lang="zh">图版 VII</span></span>
+    <span class="pname"><span lang="en">Buffer SRD anatomy — the 128 bits that govern every buffer instruction</span><span lang="zh">Buffer SRD 解剖图： 主宰所有 buffer 指令的 128 位</span></span>
+    <span class="pscale"><span lang="en">gfx942 raw buffer · DATA_FORMAT = 32</span><span lang="zh">gfx942 原始 buffer · DATA_FORMAT = 32</span></span>
   </div>
   <div class="plate-body">
 <svg viewBox="0 0 980 240" xmlns="http://www.w3.org/2000/svg">
@@ -2105,7 +2246,8 @@ asm <span class="c-key">volatile</span>(<span class="c-str">"v_mfma_f32_32x32x8f
 
 </svg>
   </div>
-  <div class="caption">The 128-bit Buffer SRD sits in 4 consecutive SGPRs. Its <code>num_records</code> field is the lever — set it tight and your loads/stores get branchless OOB protection from the hardware. This is the mechanism behind Pattern 4 in <code>vector_add_asm</code> and behind every <code>opus_*</code> kernel that uses <code>make_buffer_resource</code>.</div>
+  <div class="caption" lang="en">The 128-bit Buffer SRD sits in 4 consecutive SGPRs. Its <code>num_records</code> field is the lever — set it tight and your loads/stores get branchless OOB protection from the hardware. This is the mechanism behind Pattern 4 in <code>vector_add_asm</code> and behind every <code>opus_*</code> kernel that uses <code>make_buffer_resource</code>.</div>
+  <div class="caption" lang="zh">128 位 Buffer SRD 存放在 4 个连续 SGPR 中。 它的 <code>num_records</code> 字段就是关键支点： 只要设准字节边界， 所有 load / store 就自动获得硬件无分支越界保护。 这正是 <code>vector_add_asm</code> 模式 4， 以及所有调用 <code>make_buffer_resource</code> 的 <code>opus_*</code> kernel 背后的同一套机制。</div>
 </div>
 </section>
 
@@ -2113,13 +2255,17 @@ asm <span class="c-key">volatile</span>(<span class="c-str">"v_mfma_f32_32x32x8f
 <!-- M7 — oddments -->
 <!-- ====================================================== -->
 <section id="m7-oddments">
-<h2><span class="num">M7 · The other forty katas</span>Oddments · <em>integer, atomics, type cvt</em></h2>
+<h2 lang="en"><span class="num">M7 · The other forty katas</span>Oddments · <em>integer, atomics, type cvt</em></h2>
+<h2 lang="zh"><span class="num">M7 · 其余四十个练习</span>其余杂项 · <em>整数、原子与类型转换</em></h2>
 
-<p>This section is a fast tour of the rest of the repo. None of these get a deep dive, but most are useful references when you reach for the corresponding pattern.</p>
+<p lang="en">This section is a fast tour of the rest of the repo. None of these get a deep dive, but most are useful references when you reach for the corresponding pattern.</p>
+<p lang="zh">本节快速扫过仓库余下的目录。 这里不逐一深挖， 但在你用到对应模式时， 它们大多是可直接照着写的速查样例。</p>
 
-<h3>Integer arithmetic — <em>magic_integer_division</em></h3>
+<h3 lang="en">Integer arithmetic — <em>magic_integer_division</em></h3>
+<h3 lang="zh">整数算术： <em>magic_integer_division</em></h3>
 
-<p>Division is expensive on every GPU; AMD is no exception. <code>magic_integer_division/magic_div.s</code> implements the classic Granlund-Montgomery substitution: replace <code>x / d</code> with <code>mul_hi(x, magic) + x &gt;&gt; shift</code>, where <code>magic</code> and <code>shift</code> are precomputed on the host. The macros are clean:</p>
+<p lang="en">Division is expensive on every GPU; AMD is no exception. <code>magic_integer_division/magic_div.s</code> implements the classic Granlund-Montgomery substitution: replace <code>x / d</code> with <code>mul_hi(x, magic) + x &gt;&gt; shift</code>, where <code>magic</code> and <code>shift</code> are precomputed on the host. The macros are clean:</p>
+<p lang="zh">整数除法在任何 GPU 上都很昂贵， AMD 也不例外。 <code>magic_integer_division/magic_div.s</code> 实现了经典的 Granlund-Montgomery 替换法： 把 <code>x / d</code> 改写为 <code>mul_hi(x, magic) + x &gt;&gt; shift</code>， 其中 <code>magic</code> 与 <code>shift</code> 在宿主端预先算好。 宏定义非常利落：</p>
 
 <div class="code"><span class="c-fname">magic_div.s · line 17</span><span class="c-com">; v_numer, s_denom only support uint32 within 31bit</span>
 <span class="c-key">.macro</span> .mdiv_u32_vs v_quot, v_numer, s_magic, s_shift, v_tmp
@@ -2128,23 +2274,32 @@ asm <span class="c-key">volatile</span>(<span class="c-str">"v_mfma_f32_32x32x8f
     <span class="c-key">v_lshrrev_b32</span> <span class="c-reg">v[\v_quot]</span>, <span class="c-reg">s[\s_shift]</span>, <span class="c-reg">v[\v_tmp]</span>
 <span class="c-key">.endm</span></div>
 
-<p>Use this any time you have a loop with <code>i / N</code> or <code>i % N</code> where <code>N</code> is loop-invariant (common in index calculations: <code>row = idx / cols</code>, <code>col = idx % cols</code>). Compute the magic/shift on host once, pass as kernarg, save 20+ cycles per access.</p>
+<p lang="en">Use this any time you have a loop with <code>i / N</code> or <code>i % N</code> where <code>N</code> is loop-invariant (common in index calculations: <code>row = idx / cols</code>, <code>col = idx % cols</code>). Compute the magic/shift on host once, pass as kernarg, save 20+ cycles per access.</p>
+<p lang="zh">只要循环中出现 <code>i / N</code> 或 <code>i % N</code> 且 <code>N</code> 为循环不变量（索引换算里随处可见： <code>row = idx / cols</code>， <code>col = idx % cols</code>）， 就该用它。 宿主端算好一次 magic / shift 作为 kernarg 传入， 每次寻址可省下 20 多个周期。</p>
 
-<h3>Type conversion — <em>cvt_fp8, pk_cvt, lqq</em></h3>
+<h3 lang="en">Type conversion — <em>cvt_fp8, pk_cvt, lqq</em></h3>
+<h3 lang="zh">类型转换： <em>cvt_fp8、pk_cvt、lqq</em></h3>
 
-<p>CDNA3 introduced first-class fp8 support (E4M3 and E5M2). The conversion intrinsics are <code>__builtin_amdgcn_cvt_pk_fp8_f32</code> and friends. <code>cvt_fp8/</code> shows the basic round-trip; <code>pk_cvt/</code> shows packed conversions (two fp8 values per 16-bit lane); <code>lqq/</code> shows int8 → int4 quantization with scale/zero subtraction. If you are doing W4A16 inference (Kimi-K2.5, Qwen3-Coder-Next), the patterns here are exactly the kernels you need.</p>
+<p lang="en">CDNA3 introduced first-class fp8 support (E4M3 and E5M2). The conversion intrinsics are <code>__builtin_amdgcn_cvt_pk_fp8_f32</code> and friends. <code>cvt_fp8/</code> shows the basic round-trip; <code>pk_cvt/</code> shows packed conversions (two fp8 values per 16-bit lane); <code>lqq/</code> shows int8 → int4 quantization with scale/zero subtraction. If you are doing W4A16 inference (Kimi-K2.5, Qwen3-Coder-Next), the patterns here are exactly the kernels you need.</p>
+<p lang="zh">CDNA3 原生引入了一等公民级别的 fp8 支持（E4M3 与 E5M2）， 转换内建函数包括 <code>__builtin_amdgcn_cvt_pk_fp8_f32</code> 一族。 <code>cvt_fp8/</code> 演示基础往返转换； <code>pk_cvt/</code> 演示打包转换（每 16 位装两个 fp8）； <code>lqq/</code> 演示带 scale 与 zero-point 的 int8 → int4 量化。 如果你在做 W4A16 推理（Kimi-K2.5、Qwen3-Coder-Next）， 这里正是你需要的 kernel 范式。</p>
 
-<h3>Atomics — <em>cmpswap_atomic</em></h3>
+<h3 lang="en">Atomics — <em>cmpswap_atomic</em></h3>
+<h3 lang="zh">原子操作： <em>cmpswap_atomic</em></h3>
 
-<p>bf16 does not have native atomic-add on most CDNA parts. <code>cmpswap_atomic/</code> implements it via the compare-and-swap loop: read current value, compute new value with the desired bf16 addition, attempt CAS, retry on failure. The bf16x2 variant packs two values per atomic to halve the contention. Useful for accumulation kernels — embedding gradient updates, histogram-style reductions across workgroups.</p>
+<p lang="en">bf16 does not have native atomic-add on most CDNA parts. <code>cmpswap_atomic/</code> implements it via the compare-and-swap loop: read current value, compute new value with the desired bf16 addition, attempt CAS, retry on failure. The bf16x2 variant packs two values per atomic to halve the contention. Useful for accumulation kernels — embedding gradient updates, histogram-style reductions across workgroups.</p>
+<p lang="zh">多数 CDNA 芯片并不具备原生的 bf16 原子加指令。 <code>cmpswap_atomic/</code> 用 compare-and-swap 循环补齐： 读取当前值， 算出加上目标 bf16 后的新值， 发起 CAS， 冲突则重试。 bf16x2 变体在单次原子操作中打包两个元素， 将争用减半， 适合词嵌入梯度累加与跨 workgroup 直方图归约等场景。</p>
 
-<h3>Hardware probing — <em>hwreg, smid</em></h3>
+<h3 lang="en">Hardware probing — <em>hwreg, smid</em></h3>
+<h3 lang="zh">硬件探测： <em>hwreg、smid</em></h3>
 
-<p><code>hwreg/</code> reads the <code>HW_ID</code> SGPR to figure out which physical CU and SIMD a wave is running on. This sounds esoteric but is invaluable for debugging: if you suspect bank conflicts, log <code>HW_ID</code> per workgroup and look for hotspots. The <code>smid/</code> example is similar but uses a simpler intrinsic. Both are read-only and have no performance impact.</p>
+<p lang="en"><code>hwreg/</code> reads the <code>HW_ID</code> SGPR to figure out which physical CU and SIMD a wave is running on. This sounds esoteric but is invaluable for debugging: if you suspect bank conflicts, log <code>HW_ID</code> per workgroup and look for hotspots. The <code>smid/</code> example is similar but uses a simpler intrinsic. Both are read-only and have no performance impact.</p>
+<p lang="zh"><code>hwreg/</code> 读取 <code>HW_ID</code> 硬件寄存器， 查明当前 wave 落在哪一颗物理 CU 和哪个 SIMD 上。 这听起来偏门， 调试时却极其管用： 怀疑存在热点或争用时， 按 workgroup 记录 <code>HW_ID</code> 就能定位落点。 <code>smid/</code> 思路相近但改用更简洁的内建函数。 两者均为只读， 不引入额外性能开销。</p>
 
-<h3>Production patterns — <em>opus_attn, opus_gemm</em></h3>
+<h3 lang="en">Production patterns — <em>opus_attn, opus_gemm</em></h3>
+<h3 lang="zh">生产级样板： <em>opus_attn、opus_gemm</em></h3>
 
-<p>The <code>opus_*</code> folders use the <a href="https://github.com/ROCm/aiter">aiter</a> library — a higher-level set of building blocks (buffer descriptors, MFMA dispatch, LDS allocation) that production AMD kernels actually use. <code>opus_attn/</code> is a flash-attention-shaped kernel; <code>opus_gemm/</code> is a more polished GEMM than <code>matrix_core/</code>. These are heavier reads (7 files each) and assume you have already internalized the patterns from M2–M5.</p>
+<p lang="en">The <code>opus_*</code> folders use the <a href="https://github.com/ROCm/aiter">aiter</a> library — a higher-level set of building blocks (buffer descriptors, MFMA dispatch, LDS allocation) that production AMD kernels actually use. <code>opus_attn/</code> is a flash-attention-shaped kernel; <code>opus_gemm/</code> is a more polished GEMM than <code>matrix_core/</code>. These are heavier reads (7 files each) and assume you have already internalized the patterns from M2–M5.</p>
+<p lang="zh"><code>opus_*</code> 目录建立在 <a href="https://github.com/ROCm/aiter">aiter</a> 库之上， 它封装了 AMD 生产级 kernel 真正使用的高层构件（buffer 描述符、MFMA 派发、LDS 分配）。 <code>opus_attn/</code> 是 FlashAttention 形态的 kernel， <code>opus_gemm/</code> 则是比 <code>matrix_core/</code> 更成熟的 GEMM 实现。 这两个目录体量较大（各有 7 个文件）， 默认你已经消化了 M2 至 M5 的全部模式。</p>
 
 </section>
 
@@ -2152,34 +2307,48 @@ asm <span class="c-key">volatile</span>(<span class="c-str">"v_mfma_f32_32x32x8f
 <!-- REEFS -->
 <!-- ====================================================== -->
 <section id="reefs">
-<h2><span class="num">§ R · Six places to crash</span>Reefs</h2>
+<h2 lang="en"><span class="num">§ R · Six places to crash</span>Reefs</h2>
+<h2 lang="zh"><span class="num">§ R · 六处踩坑高发区</span>暗礁</h2>
 
-<p>Things in this repo that will silently produce wrong output, or noisily refuse to compile, in ways that take a long time to diagnose. Calling them out here so you do not have to learn them the hard way.</p>
+<p lang="en">Things in this repo that will silently produce wrong output, or noisily refuse to compile, in ways that take a long time to diagnose. Calling them out here so you do not have to learn them the hard way.</p>
+<p lang="zh">仓库里潜伏着几处暗礁： 要么静默算出错误结果， 要么直接拒编译并抛出一堆让人排查半天的报错。 这里全部提前标明， 免得你再亲身踩一遍。</p>
 
 <ol class="tile-list">
   <li>
-    <div class="ttl">Reef 1 — <em>buffer_load…lds</em> rejected by the assembler</div>
-    <div class="desc">The LLVM MC assembler does not accept the <code>lds</code> modifier on <code>buffer_load_dword</code> for GFX9/CDNA. You must hand-encode the MUBUF bits via <code>.long</code>. The disassembler will print the instruction back to you correctly, which makes it easy to think you wrote it correctly. <code>vector_add_kernel.s:147-158</code> shows the workaround.</div>
+    <div class="ttl" lang="en">Reef 1 — <em>buffer_load…lds</em> rejected by the assembler</div>
+    <div class="ttl" lang="zh">暗礁 1 —— 汇编器拒收 <em>buffer_load…lds</em></div>
+    <div class="desc" lang="en">The LLVM MC assembler does not accept the <code>lds</code> modifier on <code>buffer_load_dword</code> for GFX9/CDNA. You must hand-encode the MUBUF bits via <code>.long</code>. The disassembler will print the instruction back to you correctly, which makes it easy to think you wrote it correctly. <code>vector_add_kernel.s:147-158</code> shows the workaround.</div>
+    <div class="desc" lang="zh">LLVM MC 汇编器在 GFX9 / CDNA 上不接受 <code>buffer_load_dword</code> 带 <code>lds</code> 修饰符， 必须通过 <code>.long</code> 手工编码 MUBUF 比特位。 反汇编器反而能把它正确打印出来， 极易让人误以为语法合法。 绕行写法见 <code>vector_add_kernel.s:147-158</code>。</div>
   </li>
   <li>
-    <div class="ttl">Reef 2 — missing <em>.amdhsa_accum_offset</em></div>
-    <div class="desc">On gfx90a/gfx940/gfx942, omitting this directive produces a cryptic assembler error. Even if you use zero AGPRs, set it equal to <code>.amdhsa_next_free_vgpr</code>. The directive declares where the AGPR range begins in the unified register file; without it, the allocator cannot lay out registers.</div>
+    <div class="ttl" lang="en">Reef 2 — missing <em>.amdhsa_accum_offset</em></div>
+    <div class="ttl" lang="zh">暗礁 2 —— 遗漏 <em>.amdhsa_accum_offset</em></div>
+    <div class="desc" lang="en">On gfx90a/gfx940/gfx942, omitting this directive produces a cryptic assembler error. Even if you use zero AGPRs, set it equal to <code>.amdhsa_next_free_vgpr</code>. The directive declares where the AGPR range begins in the unified register file; without it, the allocator cannot lay out registers.</div>
+    <div class="desc" lang="zh">在 gfx90a / gfx940 / gfx942 上漏写这条伪指令会触发晦涩的汇编报错。 哪怕一个 AGPR 也不用， 也必须把它设成等于 <code>.amdhsa_next_free_vgpr</code>。 它标明统一寄存器堆里 AGPR 区间的起点， 缺了它分配器无法完成寄存器布局。</div>
   </li>
   <li>
-    <div class="ttl">Reef 3 — <em>vmcnt FIFO includes stores</em></div>
-    <div class="desc">It is tempting to think <code>vmcnt</code> tracks "loads in flight." It does not — <code>buffer_store</code> pushes onto the same FIFO. If you reason about your prefetch pipeline ignoring stores, you will pick the wrong wait value. <code>vector_add_asm</code>'s <code>vmcnt(3)</code> works precisely because it accounts for store traffic; <code>vmcnt(2)</code> would be wrong by exactly one.</div>
+    <div class="ttl" lang="en">Reef 3 — <em>vmcnt FIFO includes stores</em></div>
+    <div class="ttl" lang="zh">暗礁 3 —— <em>vmcnt FIFO 也计入 store</em></div>
+    <div class="desc" lang="en">It is tempting to think <code>vmcnt</code> tracks "loads in flight." It does not — <code>buffer_store</code> pushes onto the same FIFO. If you reason about your prefetch pipeline ignoring stores, you will pick the wrong wait value. <code>vector_add_asm</code>'s <code>vmcnt(3)</code> works precisely because it accounts for store traffic; <code>vmcnt(2)</code> would be wrong by exactly one.</div>
+    <div class="desc" lang="zh">人很容易把 <code>vmcnt</code> 想成只数“在途的 load”， 其实不对： <code>buffer_store</code> 同样压入这条 FIFO。 推导预取流水时如果忘了算上 store， 等待阈值一定会算错。 <code>vector_add_asm</code> 的 <code>vmcnt(3)</code> 之所以精准， 正是因为计入了 store 流量； 写成 <code>vmcnt(2)</code> 就会恰好差 1。</div>
   </li>
   <li>
-    <div class="ttl">Reef 4 — <em>code object v3 vs v5 metadata</em></div>
-    <div class="desc">gfx942 with ROCm 6+ requires <code>amdhsa.version: [1, 2]</code> (CO v5). The older <code>[1, 0]</code> (v3) format causes <em>invalid HSA metadata</em> errors at assembly time. Several examples in this repo (e.g. <code>matrix_core_asm/kernel.s</code>) still use v3 metadata — they assemble on older ROCm but will need updating. Always check the version before copying a snippet.</div>
+    <div class="ttl" lang="en">Reef 4 — <em>code object v3 vs v5 metadata</em></div>
+    <div class="ttl" lang="zh">暗礁 4 —— <em>Code Object v3 与 v5 元数据差异</em></div>
+    <div class="desc" lang="en">gfx942 with ROCm 6+ requires <code>amdhsa.version: [1, 2]</code> (CO v5). The older <code>[1, 0]</code> (v3) format causes <em>invalid HSA metadata</em> errors at assembly time. Several examples in this repo (e.g. <code>matrix_core_asm/kernel.s</code>) still use v3 metadata — they assemble on older ROCm but will need updating. Always check the version before copying a snippet.</div>
+    <div class="desc" lang="zh">gfx942 配合 ROCm 6+ 要求 <code>amdhsa.version: [1, 2]</code>（CO v5）， 旧版 <code>[1, 0]</code>（v3）会在汇编阶段直接报 <em>invalid HSA metadata</em>。 仓库中仍有几个样例（如 <code>matrix_core_asm/kernel.s</code>）停留在 v3 元数据， 旧 ROCm 能过， 新环境需要升级。 拷贝片段前务必先核对版本号。</div>
   </li>
   <li>
-    <div class="ttl">Reef 5 — <em>MFMA dest must be AGPR ("a")</em></div>
-    <div class="desc">Declaring the C accumulator as a <code>"+v"</code> (VGPR) instead of <code>"+a"</code> (AGPR) does not cause a compile error, but the compiler inserts <code>v_accvgpr_write/read</code> moves around every MFMA call — destroying the back-to-back MFMA throughput you were trying to measure. Always use <code>"a"</code> for the MFMA destination and let it stay in AGPR across MFMA iterations.</div>
+    <div class="ttl" lang="en">Reef 5 — <em>MFMA dest must be AGPR ("a")</em></div>
+    <div class="ttl" lang="zh">暗礁 5 —— <em>MFMA 目的操作数必须是 AGPR（"a"）</em></div>
+    <div class="desc" lang="en">Declaring the C accumulator as a <code>"+v"</code> (VGPR) instead of <code>"+a"</code> (AGPR) does not cause a compile error, but the compiler inserts <code>v_accvgpr_write/read</code> moves around every MFMA call — destroying the back-to-back MFMA throughput you were trying to measure. Always use <code>"a"</code> for the MFMA destination and let it stay in AGPR across MFMA iterations.</div>
+    <div class="desc" lang="zh">把累加器 C 写成 <code>"+v"</code>（VGPR）而非 <code>"+a"</code>（AGPR）并不会报错， 但编译器会在每条 MFMA 前后塞满 <code>v_accvgpr_write/read</code> 搬运指令， 直接毁掉背靠背 MFMA 吞吐。 务必对 MFMA 目的操作数使用 <code>"a"</code>， 让累加值跨轮次留在 AGPR 中。</div>
   </li>
   <li>
-    <div class="ttl">Reef 6 — <em>s_nop after MFMA</em></div>
-    <div class="desc">MFMA has a deep pipeline. The recommended dead-time between an MFMA and the next instruction that reads its result is <code>s_nop 16</code> (for 32×32 shapes). Skip it and you get either stale data or pipeline stalls invisible to the profiler. <code>matrix_core/matrix_core.cc:194</code> shows the canonical pattern.</div>
+    <div class="ttl" lang="en">Reef 6 — <em>s_nop after MFMA</em></div>
+    <div class="ttl" lang="zh">暗礁 6 —— <em>MFMA 之后的 s_nop</em></div>
+    <div class="desc" lang="en">MFMA has a deep pipeline. The recommended dead-time between an MFMA and the next instruction that reads its result is <code>s_nop 16</code> (for 32×32 shapes). Skip it and you get either stale data or pipeline stalls invisible to the profiler. <code>matrix_core/matrix_core.cc:194</code> shows the canonical pattern.</div>
+    <div class="desc" lang="zh">MFMA 流水线很深。 在 MFMA 与下一条读取其结果的指令之间， 32×32 形态推荐留出 <code>s_nop 16</code> 的空窗期。 省略它要么读到脏数据， 要么引发 profiler 难以归因的隐蔽停顿。 标准写法见 <code>matrix_core/matrix_core.cc:194</code>。</div>
   </li>
 </ol>
 </section>
@@ -2188,31 +2357,42 @@ asm <span class="c-key">volatile</span>(<span class="c-str">"v_mfma_f32_32x32x8f
 <!-- RED LINES -->
 <!-- ====================================================== -->
 <section id="redlines">
-<h2><span class="num">§ RL · Questions that cut across all eight sections</span>Red lines for kernel agents</h2>
+<h2 lang="en"><span class="num">§ RL · Questions that cut across all eight sections</span>Red lines for kernel agents</h2>
+<h2 lang="zh"><span class="num">§ RL · 贯穿全篇八节的根本问题</span>Kernel Agent 的三条红线</h2>
 
-<p>Three structural questions surfaced during this read that bear directly on the design of an autonomous kernel-optimization system. They are stated as questions because each has multiple defensible answers; the choice is engineering judgment, not deduction.</p>
+<p lang="en">Three structural questions surfaced during this read that bear directly on the design of an autonomous kernel-optimization system. They are stated as questions because each has multiple defensible answers; the choice is engineering judgment, not deduction.</p>
+<p lang="zh">精读过程中浮现出三个结构性问题， 直接关乎自主 kernel 优化系统的设计。 它们以问题而非定论的形式提出， 因为每一题都有多种合理答案， 最终取舍靠工程判断而非纯逻辑推导。</p>
 
-<h3>Red line 1 — what level does the agent emit at?</h3>
+<h3 lang="en">Red line 1 — what level does the agent emit at?</h3>
+<h3 lang="zh">红线 1： Agent 应该在哪一层输出代码？</h3>
 
-<p>Choices: <strong>(a)</strong> raw <code>.s</code> assembly for clang to assemble, <strong>(b)</strong> HIP source with intrinsics (<code>__builtin_amdgcn_*</code>), <strong>(c)</strong> a higher-level DSL (aiter, opus, CK) where MFMA dispatch and SRD construction are abstracted. Each pushes the optimization frontier differently. Emitting <code>.s</code> gives maximum control but makes Reef 1 (the assembler's blind spot for <code>buffer_load…lds</code>) into a structural ceiling. Emitting HIP gives compiler optimizations for free but loses the ability to specify exact <code>vmcnt</code> values. Emitting DSL is the fastest iteration cycle but locks the agent into the DSL's expressive range.</p>
+<p lang="en">Choices: <strong>(a)</strong> raw <code>.s</code> assembly for clang to assemble, <strong>(b)</strong> HIP source with intrinsics (<code>__builtin_amdgcn_*</code>), <strong>(c)</strong> a higher-level DSL (aiter, opus, CK) where MFMA dispatch and SRD construction are abstracted. Each pushes the optimization frontier differently. Emitting <code>.s</code> gives maximum control but makes Reef 1 (the assembler's blind spot for <code>buffer_load…lds</code>) into a structural ceiling. Emitting HIP gives compiler optimizations for free but loses the ability to specify exact <code>vmcnt</code> values. Emitting DSL is the fastest iteration cycle but locks the agent into the DSL's expressive range.</p>
+<p lang="zh">候选方案有三： <strong>（a）</strong>直接输出 <code>.s</code> 原始汇编交由 clang 汇编； <strong>（b）</strong>输出带内建函数（<code>__builtin_amdgcn_*</code>）的 HIP 源码； <strong>（c）</strong>输出高层 DSL（aiter、opus、CK）， 把 MFMA 派发与 SRD 构造封装掉。 三者的优化边界各不相同： 输出 <code>.s</code> 控制力最强， 却会把暗礁 1（汇编器不认 <code>buffer_load…lds</code>）变成结构性天花板； 输出 HIP 能白拿编译器优化， 却失去精确指定 <code>vmcnt</code> 的能力； 输出 DSL 迭代最快， 却把 Agent 锁在 DSL 自身的表达力之内。</p>
 
-<p>The honest answer is probably <em>all three, layered</em>: agents that emit DSL for fast exploration, escalate to HIP+intrinsics for promising candidates, and to <code>.s</code> for the last 5% of squeezing. <code>gcnasm</code> itself is structured this way — it has <code>matrix_core/</code> (HIP+intrinsic), <code>matrix_core_asm/</code> (raw assembly), and <code>opus_gemm/</code> (DSL) as three views of the same problem.</p>
+<p lang="en">The honest answer is probably <em>all three, layered</em>: agents that emit DSL for fast exploration, escalate to HIP+intrinsics for promising candidates, and to <code>.s</code> for the last 5% of squeezing. <code>gcnasm</code> itself is structured this way — it has <code>matrix_core/</code> (HIP+intrinsic), <code>matrix_core_asm/</code> (raw assembly), and <code>opus_gemm/</code> (DSL) as three views of the same problem.</p>
+<p lang="zh">诚实的答案很可能是<em>三层并行、逐级下潜</em>： 先用 DSL 快速探索， 对有潜力的候选升级到 HIP + intrinsics， 最后再下探到 <code>.s</code> 压榨最后 5%。 <code>gcnasm</code> 自己就呈现着这三重视图： <code>matrix_core/</code>（HIP + intrinsic）、<code>matrix_core_asm/</code>（原始汇编）与 <code>opus_gemm/</code>（DSL）分别从三个层级切入同一个问题。</p>
 
-<h3>Red line 2 — how does the agent learn the <em>vmcnt(3)</em> heuristic?</h3>
+<h3 lang="en">Red line 2 — how does the agent learn the <em>vmcnt(3)</em> heuristic?</h3>
+<h3 lang="zh">红线 2： Agent 如何学会 <em>vmcnt(3)</em> 这样的经验法则？</h3>
 
-<p>The <code>vmcnt(3)</code> choice in <code>vector_add_asm</code> is not derivable from the ISA manual. It is a piece of engineering folklore — "count the number of operations from the previous half-iteration that are still useful to keep in flight." Three approaches: <strong>(a)</strong> hand-curate a knowledge base of such patterns and feed it to the agent as in-context examples, <strong>(b)</strong> let the agent search the integer space [0, FIFO_max] and measure performance, <strong>(c)</strong> teach the agent to read <code>rocprof</code> stall counters and infer the correct value from them.</p>
+<p lang="en">The <code>vmcnt(3)</code> choice in <code>vector_add_asm</code> is not derivable from the ISA manual. It is a piece of engineering folklore — "count the number of operations from the previous half-iteration that are still useful to keep in flight." Three approaches: <strong>(a)</strong> hand-curate a knowledge base of such patterns and feed it to the agent as in-context examples, <strong>(b)</strong> let the agent search the integer space [0, FIFO_max] and measure performance, <strong>(c)</strong> teach the agent to read <code>rocprof</code> stall counters and infer the correct value from them.</p>
+<p lang="zh"><code>vector_add_asm</code> 里的 <code>vmcnt(3)</code> 没法从 ISA 手册直接推出来。 它属于一线工程经验： “数清上一半轮留下、且此刻仍值得保留在途的操作条数”。 三条路径： <strong>（a）</strong>人工整理此类模式知识库， 作为上下文样例喂给 Agent； <strong>（b）</strong>让 Agent 在整数区间 [0, FIFO_max] 内搜索并实测； <strong>（c）</strong>教会 Agent 解读 <code>rocprof</code> 停顿计数器并反推出最优阈值。</p>
 
-<p>(b) is the cheapest to implement but wastes most variants. (c) is the most principled but requires that the agent already understands rocprof's output schema. (a) is the right starting point: a static curated set of "pattern templates" (persistent kernel + double buffer + vmcnt-tuned prefetch) the agent can recognize and instantiate, then refine with measurement.</p>
+<p lang="en">(b) is the cheapest to implement but wastes most variants. (c) is the most principled but requires that the agent already understands rocprof's output schema. (a) is the right starting point: a static curated set of "pattern templates" (persistent kernel + double buffer + vmcnt-tuned prefetch) the agent can recognize and instantiate, then refine with measurement.</p>
+<p lang="zh">（b）实现门槛最低， 但大量算力浪费在无效试错上； （c）最合乎第一性原理， 前提是 Agent 先读懂 rocprof 输出格式； （a）是最务实的起点： 先给出一组精挑细选的静态“模式模板”（持久化 kernel + 双缓冲 + 精调 vmcnt 预取）， 让 Agent 识别并实例化， 再借助实测做精细微调。</p>
 
-<h3>Red line 3 — what is the right unit of search granularity?</h3>
+<h3 lang="en">Red line 3 — what is the right unit of search granularity?</h3>
+<h3 lang="zh">红线 3： 搜索动作的合理粒度是什么？</h3>
 
-<p>"Generate a kernel variant" is too coarse — most random variants will be worse than the seed. "Change one instruction" is too fine — the search space is enormous and most single changes are uninteresting. The sweet spot, judging from gcnasm, is somewhere around <strong>"swap one optimization pattern for another"</strong>: replace flat loads with buffer loads (pattern swap), change <code>vmcnt(0)</code> to <code>vmcnt(3)</code> (parameter sweep within pattern), swap the standard MFMA layout for swap+swizzle (algorithmic restructure).</p>
+<p lang="en">"Generate a kernel variant" is too coarse — most random variants will be worse than the seed. "Change one instruction" is too fine — the search space is enormous and most single changes are uninteresting. The sweet spot, judging from gcnasm, is somewhere around <strong>"swap one optimization pattern for another"</strong>: replace flat loads with buffer loads (pattern swap), change <code>vmcnt(0)</code> to <code>vmcnt(3)</code> (parameter sweep within pattern), swap the standard MFMA layout for swap+swizzle (algorithmic restructure).</p>
+<p lang="zh">“生成一个新 kernel 变体”粒度太粗， 随机变体大多比种子更慢； “改动单条指令”粒度太细， 搜索空间爆炸， 绝大多数单点改动毫无意义。 从 gcnasm 的组织方式看， 甜点大致落在<strong>“用一种优化模式替换另一种模式”</strong>： 把 flat load 换成 buffer load（模式替换）， 把 <code>vmcnt(0)</code> 调成 <code>vmcnt(3)</code>（模式内参数扫描）， 把标准 MFMA 布局改成 swap + swizzle（结构重组）。</p>
 
-<p>Each pattern in <code>vector_add_asm</code>'s five-pattern list is the right granularity. If your agent's action space is "add or remove one pattern," you have a tractable search problem and a vocabulary that maps cleanly onto what experienced AMD engineers actually think about.</p>
+<p lang="en">Each pattern in <code>vector_add_asm</code>'s five-pattern list is the right granularity. If your agent's action space is "add or remove one pattern," you have a tractable search problem and a vocabulary that maps cleanly onto what experienced AMD engineers actually think about.</p>
+<p lang="zh"><code>vector_add_asm</code> 列出的五种模式正好就是这个尺度。 把 Agent 的动作空间定义成“增删或替换一个模式”， 搜索问题就会变得可解， 而且整套词汇与资深 AMD 工程师真实的心智模型严丝合缝。</p>
 
 <div class="callout cyan">
-  <span class="ctag">A concrete proposal</span>
-  <p>Build the agent's prompt template around <code>gcnasm</code>'s pattern vocabulary directly. Seed each task with two examples: <em>"here is a slow version (uses pattern X)"</em> and <em>"here is a fast version (uses pattern Y)"</em>. The agent's job is to propose which pattern swap applies to the target kernel, then the system measures. The five patterns from <code>vector_add_asm</code> are a good initial action set; the three MFMA layouts from <code>matrix_core/</code> are a good second.</p>
+  <span class="ctag"><span lang="en">A concrete proposal</span><span lang="zh">一条落地建议</span></span>
+  <p><span lang="en">Build the agent's prompt template around <code>gcnasm</code>'s pattern vocabulary directly. Seed each task with two examples: <em>"here is a slow version (uses pattern X)"</em> and <em>"here is a fast version (uses pattern Y)"</em>. The agent's job is to propose which pattern swap applies to the target kernel, then the system measures. The five patterns from <code>vector_add_asm</code> are a good initial action set; the three MFMA layouts from <code>matrix_core/</code> are a good second.</span><span lang="zh">直接围绕 <code>gcnasm</code> 的模式词汇表搭建 Agent 的提示词模板。 每次任务喂入成对对照样例： <em>“这是慢版本（采用模式 X）”</em>与<em>“这是快版本（采用模式 Y）”</em>。 Agent 负责判断目标 kernel 适用哪次模式切换， 系统负责编译实测。 <code>vector_add_asm</code> 的五种模式是理想的首批动作集， <code>matrix_core/</code> 的三种 MFMA 布局紧随其后。</span></p>
 </div>
 
 </section>
@@ -2221,22 +2401,27 @@ asm <span class="c-key">volatile</span>(<span class="c-str">"v_mfma_f32_32x32x8f
 <!-- EPILOGUE -->
 <!-- ====================================================== -->
 <section id="epilogue">
-<h2><span class="num">§ End · What to do with this</span>Epilogue</h2>
+<h2 lang="en"><span class="num">§ End · What to do with this</span>Epilogue</h2>
+<h2 lang="zh"><span class="num">§ 终 · 下一步怎么用</span>尾声</h2>
 
-<p>This repo will not make you a CDNA3 expert. The ISA manual will, painfully and slowly. What gcnasm does is provide <em>worked examples</em> — the equivalent of solved problems in a math textbook — that let you check your understanding of the manual against actual running code. The two should be read alongside each other; either alone is incomplete.</p>
+<p lang="en">This repo will not make you a CDNA3 expert. The ISA manual will, painfully and slowly. What gcnasm does is provide <em>worked examples</em> — the equivalent of solved problems in a math textbook — that let you check your understanding of the manual against actual running code. The two should be read alongside each other; either alone is incomplete.</p>
+<p lang="zh">单读这个仓库不会让你成为 CDNA3 专家， 真正做到这一点的是啃透 ISA 手册， 过程痛苦而缓慢。 gcnasm 提供的是一整本<em>带解例题集</em>（相当于数学教材里的标准习题详解）， 让你随时拿跑得通的真实代码去验证自己对文档的理解。 两者应当对照着读， 缺一不可。</p>
 
-<p>For kernel-agent work specifically, the most actionable artifacts in the repo are:</p>
+<p lang="en">For kernel-agent work specifically, the most actionable artifacts in the repo are:</p>
+<p lang="zh">具体到 kernel Agent 研发， 仓库里最能立刻落地的四个资产是：</p>
 
 <ul class="tile-list">
-  <li><div class="ttl">Run <code>bandwidth_memread</code> first, on every machine</div><div class="desc">Establishes the roofline ceiling. Every subsequent benchmark is meaningless without this number.</div></li>
-  <li><div class="ttl">Fork <code>co-exec</code> as the agent's executor template</div><div class="desc">200ms compile-and-run vs 8-15s for hipcc. This is the iteration-speed unlock.</div></li>
-  <li><div class="ttl">Use <code>wave_reduce_dpp</code>, <code>magic_integer_division</code>, <code>transpose-lds</code> as building-block library</div><div class="desc">These are the patterns your generated kernels will assemble out of. Treat them as the agent's "vocabulary" of optimization moves.</div></li>
-  <li><div class="ttl">Treat <code>vector_add_asm</code>'s five patterns as the canonical action space</div><div class="desc">Persistent, double-LDS, async-to-LDS, OOB control flow, vmcnt pipelining. Any kernel the agent generates should be classifiable along these five axes.</div></li>
+  <li><div class="ttl" lang="en">Run <code>bandwidth_memread</code> first, on every machine</div><div class="ttl" lang="zh">每换一台机器， 先跑一遍 <code>bandwidth_memread</code></div><div class="desc" lang="en">Establishes the roofline ceiling. Every subsequent benchmark is meaningless without this number.</div><div class="desc" lang="zh">先钉死实测 roofline 上限。 没有这个基准数字， 后续一切性能测试都失去参照系。</div></li>
+  <li><div class="ttl" lang="en">Fork <code>co-exec</code> as the agent's executor template</div><div class="ttl" lang="zh">直接复刻 <code>co-exec</code> 作为 Agent 执行器模板</div><div class="desc" lang="en">200ms compile-and-run vs 8-15s for hipcc. This is the iteration-speed unlock.</div><div class="desc" lang="zh">200 ms 编译运行对比 hipcc 的 8–15 秒， 这是把迭代闭环提速一个数量级的关键钥匙。</div></li>
+  <li><div class="ttl" lang="en">Use <code>wave_reduce_dpp</code>, <code>magic_integer_division</code>, <code>transpose-lds</code> as building-block library</div><div class="ttl" lang="zh">把 <code>wave_reduce_dpp</code>、<code>magic_integer_division</code>、<code>transpose-lds</code> 收入原语库</div><div class="desc" lang="en">These are the patterns your generated kernels will assemble out of. Treat them as the agent's "vocabulary" of optimization moves.</div><div class="desc" lang="zh">生成的 kernel 正是由这些基础模式拼装出来的， 把它们当作 Agent 优化动作的“基础词汇表”。</div></li>
+  <li><div class="ttl" lang="en">Treat <code>vector_add_asm</code>'s five patterns as the canonical action space</div><div class="ttl" lang="zh">把 <code>vector_add_asm</code> 的五种模式当作标准动作空间</div><div class="desc" lang="en">Persistent, double-LDS, async-to-LDS, OOB control flow, vmcnt pipelining. Any kernel the agent generates should be classifiable along these five axes.</div><div class="desc" lang="zh">持久化、双缓冲 LDS、全局直写 LDS、OOB 控制流与 vmcnt 流水线： Agent 生成的每个 kernel 都应能沿这五个维度清晰归类。</div></li>
 </ul>
 
-<p>The repo is small enough that re-reading every six months is feasible. New examples appear occasionally — <code>mla_agentic_v0</code>, <code>wmma_opus_rdna4</code>, <code>matrix_core_gfx950</code> are recent additions that hint at where AMD optimization is moving (MLA for inference, RDNA4 WMMA for client-side, gfx950 as the imminent successor to MI300). It is worth a bookmark.</p>
+<p lang="en">The repo is small enough that re-reading every six months is feasible. New examples appear occasionally — <code>mla_agentic_v0</code>, <code>wmma_opus_rdna4</code>, <code>matrix_core_gfx950</code> are recent additions that hint at where AMD optimization is moving (MLA for inference, RDNA4 WMMA for client-side, gfx950 as the imminent successor to MI300). It is worth a bookmark.</p>
+<p lang="zh">这个仓库体量不大， 每半年重读一遍也完全可行。 作者仍会不时添入新样例， 例如近期出现的 <code>mla_agentic_v0</code>、<code>wmma_opus_rdna4</code> 与 <code>matrix_core_gfx950</code>， 已经透出 AMD 优化的下一个风向（推理侧的 MLA、消费级的 RDNA4 WMMA， 以及接棒 MI300 的 gfx950）。 值得放进书签长期追踪。</p>
 
-<p>The next entry in this series will likely cover either <a href="https://github.com/ROCm/aiter">aiter</a> (the production kernel library that <code>opus_*</code> examples build on) or Triton-ROCm's code generation pipeline. Both extend the chain started here in different directions — aiter pushes toward production patterns, Triton-ROCm pushes toward automated codegen. Either way, gcnasm is the foundation that makes the next two readable.</p>
+<p lang="en">The next entry in this series will likely cover either <a href="https://github.com/ROCm/aiter">aiter</a> (the production kernel library that <code>opus_*</code> examples build on) or Triton-ROCm's code generation pipeline. Both extend the chain started here in different directions — aiter pushes toward production patterns, Triton-ROCm pushes toward automated codegen. Either way, gcnasm is the foundation that makes the next two readable.</p>
+<p lang="zh">本系列的下一篇很可能会切入 <a href="https://github.com/ROCm/aiter">aiter</a>（<code>opus_*</code> 样例所依托的生产级 kernel 库）， 或是 Triton-ROCm 的代码生成流水线。 两者从不同方向延展这里开启的脉络： aiter 走向生产级实战模式， Triton-ROCm 走向自动代码生成。 无论先读哪一个， gcnasm 都是让你读得懂它们的地基。</p>
 
 </section>
 
@@ -2244,40 +2429,54 @@ asm <span class="c-key">volatile</span>(<span class="c-str">"v_mfma_f32_32x32x8f
 <!-- REFERENCES -->
 <!-- ====================================================== -->
 <section id="references">
-<h2><span class="num">§ Refs · The six documents to keep open</span>Primary references</h2>
+<h2 lang="en"><span class="num">§ Refs · The six documents to keep open</span>Primary references</h2>
+<h2 lang="zh"><span class="num">§ 参考 · 案头常备的六份文档</span>一手参考</h2>
 
-<p>gcnasm makes sense only when read alongside the AMD specifications it implements against. The six documents below are the load-bearing references for every claim in this writeup — line numbers like <code>vector_add_kernel.s:147</code> are the <em>where</em>, and these PDFs are the <em>why</em>. Bookmark all of them; the gap between "the instruction exists in the ISA manual" and "the LLVM assembler accepts it" is exactly the territory gcnasm maps.</p>
+<p lang="en">gcnasm makes sense only when read alongside the AMD specifications it implements against. The six documents below are the load-bearing references for every claim in this writeup — line numbers like <code>vector_add_kernel.s:147</code> are the <em>where</em>, and these PDFs are the <em>why</em>. Bookmark all of them; the gap between "the instruction exists in the ISA manual" and "the LLVM assembler accepts it" is exactly the territory gcnasm maps.</p>
+<p lang="zh">只有对照着它所针对的 AMD 官方规范， gcnasm 才能真正读通。 下面六份文档支撑了本文全部论断： 像 <code>vector_add_kernel.s:147</code> 这样的行号指明<em>在哪里</em>， 这些 PDF 解释<em>为什么</em>。 建议全部收藏： “ISA 手册里定义了这条指令”与“LLVM 汇编器确实能编过”之间的落差， 正是 gcnasm 测绘的疆域。</p>
 
 <ol class="tile-list">
   <li>
-    <div class="ttl">№ 1 — <em>AMD Instinct MI300 CDNA3 ISA Reference Guide</em> · Aug 2025</div>
-    <div class="desc">The 1,200-page authority for gfx942. Sections to read first: <strong>§ 8 (Vector Memory · MUBUF/MTBUF/FLAT)</strong> for the buffer-load patterns in M2, <strong>§ 7 (Vector ALU)</strong> for DPP control codes in M5, <strong>§ 10 (MFMA)</strong> for the matrix-core instruction families in M4, and <strong>§ 6 (Scalar Memory · s_waitcnt encoding)</strong> for the <code>vmcnt</code> mechanics this repo lives on. → <a href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/instruction-set-architectures/amd-instinct-mi300-cdna3-instruction-set-architecture.pdf">amd.com · CDNA3 ISA PDF</a></div>
+    <div class="ttl" lang="en">№ 1 — <em>AMD Instinct MI300 CDNA3 ISA Reference Guide</em> · Aug 2025</div>
+    <div class="ttl" lang="zh">№ 1 —— <em>AMD Instinct MI300 CDNA3 ISA Reference Guide</em> · 2025 年 8 月</div>
+    <div class="desc" lang="en">The 1,200-page authority for gfx942. Sections to read first: <strong>§ 8 (Vector Memory · MUBUF/MTBUF/FLAT)</strong> for the buffer-load patterns in M2, <strong>§ 7 (Vector ALU)</strong> for DPP control codes in M5, <strong>§ 10 (MFMA)</strong> for the matrix-core instruction families in M4, and <strong>§ 6 (Scalar Memory · s_waitcnt encoding)</strong> for the <code>vmcnt</code> mechanics this repo lives on. → <a href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/instruction-set-architectures/amd-instinct-mi300-cdna3-instruction-set-architecture.pdf">amd.com · CDNA3 ISA PDF</a></div>
+    <div class="desc" lang="zh">gfx942 的 1,200 页权威参考手册。 优先精读章节： <strong>§ 8（Vector Memory · MUBUF / MTBUF / FLAT）</strong>对应 M2 的 buffer-load 模式， <strong>§ 7（Vector ALU）</strong>对应 M5 的 DPP 控制码， <strong>§ 10（MFMA）</strong>对应 M4 的矩阵核心指令族， <strong>§ 6（Scalar Memory · s_waitcnt 编码）</strong>对应全仓库赖以运转的 <code>vmcnt</code> 机制。 → <a href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/instruction-set-architectures/amd-instinct-mi300-cdna3-instruction-set-architecture.pdf">amd.com · CDNA3 ISA PDF</a></div>
   </li>
   <li>
-    <div class="ttl">№ 2 — <em>AMD CDNA3 Architecture White Paper</em></div>
-    <div class="desc">Architecture-level overview: XCD layout, AID/IOD chiplet topology, Infinity Fabric, HBM3 hierarchy, the unified VGPR+AGPR register file. Read this <em>before</em> the ISA reference so the instructions make sense in context — why MUBUF exists at all, why MFMA writes to AGPRs, what the 304-CU figure means physically. → <a href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf">amd.com · CDNA3 white paper</a></div>
+    <div class="ttl" lang="en">№ 2 — <em>AMD CDNA3 Architecture White Paper</em></div>
+    <div class="ttl" lang="zh">№ 2 —— <em>AMD CDNA3 Architecture White Paper</em></div>
+    <div class="desc" lang="en">Architecture-level overview: XCD layout, AID/IOD chiplet topology, Infinity Fabric, HBM3 hierarchy, the unified VGPR+AGPR register file. Read this <em>before</em> the ISA reference so the instructions make sense in context — why MUBUF exists at all, why MFMA writes to AGPRs, what the 304-CU figure means physically. → <a href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf">amd.com · CDNA3 white paper</a></div>
+    <div class="desc" lang="zh">架构级全景白皮书： XCD 排布、AID / IOD 芯粒拓扑、Infinity Fabric、HBM3 层次， 以及统一 VGPR + AGPR 寄存器堆。 务必在翻 ISA 参考手册<em>之前</em>先读它， 才能把指令放回硬件语境里理解： 为何需要 MUBUF， 为何 MFMA 写入 AGPR， 304 颗 CU 在物理上如何组织。 → <a href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/white-papers/amd-cdna-3-white-paper.pdf">amd.com · CDNA3 白皮书</a></div>
   </li>
   <li>
-    <div class="ttl">№ 3 — <em>AMD Instinct CDNA4 ISA Reference Guide</em> · Aug 2025</div>
-    <div class="desc">For MI355X (gfx950). CDNA4 is a strict superset of CDNA3 — every pattern in gcnasm transfers, with added MFMA shapes (fp8/fp6/fp4) and an expanded MTBUF. Diff this against № 1 to see what's new and what to retune. → <a href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/instruction-set-architectures/amd-instinct-cdna4-instruction-set-architecture.pdf">amd.com · CDNA4 ISA PDF</a></div>
+    <div class="ttl" lang="en">№ 3 — <em>AMD Instinct CDNA4 ISA Reference Guide</em> · Aug 2025</div>
+    <div class="ttl" lang="zh">№ 3 —— <em>AMD Instinct CDNA4 ISA Reference Guide</em> · 2025 年 8 月</div>
+    <div class="desc" lang="en">For MI355X (gfx950). CDNA4 is a strict superset of CDNA3 — every pattern in gcnasm transfers, with added MFMA shapes (fp8/fp6/fp4) and an expanded MTBUF. Diff this against № 1 to see what's new and what to retune. → <a href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/instruction-set-architectures/amd-instinct-cdna4-instruction-set-architecture.pdf">amd.com · CDNA4 ISA PDF</a></div>
+    <div class="desc" lang="zh">面向 MI355X（gfx950）。 CDNA4 是 CDNA3 的严格超集： gcnasm 里的全部模式都可直接迁移， 同时新增了更多 MFMA 形态（fp8 / fp6 / fp4）与扩展 MTBUF。 对照 № 1 看差异， 即可明确哪些能力是新增的、哪些参数需要重调。 → <a href="https://www.amd.com/content/dam/amd/en/documents/instinct-tech-docs/instruction-set-architectures/amd-instinct-cdna4-instruction-set-architecture.pdf">amd.com · CDNA4 ISA PDF</a></div>
   </li>
   <li>
-    <div class="ttl">№ 4 — <em>LLVM AMDGPU Backend documentation</em></div>
-    <div class="desc">The definitive source for what the assembler <em>actually</em> accepts — which is sometimes a strict subset of what the ISA defines (Reef 1). When the LLVM source contradicts the AMD ISA manual, your code compiles against LLVM, not against AMD. Also documents intrinsics (<code>__builtin_amdgcn_*</code>) used in M2 and M4. → <a href="https://llvm.org/docs/AMDGPUUsage.html">llvm.org · AMDGPUUsage</a></div>
+    <div class="ttl" lang="en">№ 4 — <em>LLVM AMDGPU Backend documentation</em></div>
+    <div class="ttl" lang="zh">№ 4 —— <em>LLVM AMDGPU Backend 文档</em></div>
+    <div class="desc" lang="en">The definitive source for what the assembler <em>actually</em> accepts — which is sometimes a strict subset of what the ISA defines (Reef 1). When the LLVM source contradicts the AMD ISA manual, your code compiles against LLVM, not against AMD. Also documents intrinsics (<code>__builtin_amdgcn_*</code>) used in M2 and M4. → <a href="https://llvm.org/docs/AMDGPUUsage.html">llvm.org · AMDGPUUsage</a></div>
+    <div class="desc" lang="zh">判定汇编器<em>实际</em>接受哪些语法的最终依据， 有时它是 ISA 定义的严格子集（见暗礁 1）。 当 LLVM 源码与 AMD ISA 手册冲突时， 你的代码编译所面对的是 LLVM， 而非手册文本。 文档同时收录了 M2 与 M4 用到的内建函数（<code>__builtin_amdgcn_*</code>）。 → <a href="https://llvm.org/docs/AMDGPUUsage.html">llvm.org · AMDGPUUsage</a></div>
   </li>
   <li>
-    <div class="ttl">№ 5 — <em>ROCm GPU architecture specifications</em></div>
-    <div class="desc">Quick reference: CU count, peak FP/INT throughput, HBM bandwidth, LDS size per SKU. Fills in the constants for the roofline numbers in M3 (the 4.56 TB/s measured on MI308X versus the ~5.3 TB/s peak comes from this table). → <a href="https://rocm.docs.amd.com/en/latest/reference/gpu-arch-specs.html">rocm.docs.amd.com · gpu-arch-specs</a></div>
+    <div class="ttl" lang="en">№ 5 — <em>ROCm GPU architecture specifications</em></div>
+    <div class="ttl" lang="zh">№ 5 —— <em>ROCm GPU 架构规格表</em></div>
+    <div class="desc" lang="en">Quick reference: CU count, peak FP/INT throughput, HBM bandwidth, LDS size per SKU. Fills in the constants for the roofline numbers in M3 (the 4.56 TB/s measured on MI308X versus the ~5.3 TB/s peak comes from this table). → <a href="https://rocm.docs.amd.com/en/latest/reference/gpu-arch-specs.html">rocm.docs.amd.com · gpu-arch-specs</a></div>
+    <div class="desc" lang="zh">速查表： 各型号 SKU 的 CU 数、峰值 FP / INT 吞吐、HBM 带宽与 LDS 容量， 用来补齐 M3 中 roofline 所需的硬件常数（MI308X 实测 4.56 TB/s 对比约 5.3 TB/s 理论峰值即出于此表）。 → <a href="https://rocm.docs.amd.com/en/latest/reference/gpu-arch-specs.html">rocm.docs.amd.com · gpu-arch-specs</a></div>
   </li>
   <li>
-    <div class="ttl">№ 6 — <em>AMD GPUOpen ISA documentation hub</em></div>
-    <div class="desc">Index of every public AMD GPU ISA reference: GCN3-5, CDNA1-4, RDNA1-4. Bookmark for cross-architecture work — porting a CDNA kernel to RDNA, or comparing how MFMA evolves across generations. The same team maintains it; the structure of each PDF is consistent. → <a href="https://gpuopen.com/amd-gpu-architecture-programming-documentation/">gpuopen.com · ISA hub</a></div>
+    <div class="ttl" lang="en">№ 6 — <em>AMD GPUOpen ISA documentation hub</em></div>
+    <div class="ttl" lang="zh">№ 6 —— <em>AMD GPUOpen ISA 文档总览</em></div>
+    <div class="desc" lang="en">Index of every public AMD GPU ISA reference: GCN3-5, CDNA1-4, RDNA1-4. Bookmark for cross-architecture work — porting a CDNA kernel to RDNA, or comparing how MFMA evolves across generations. The same team maintains it; the structure of each PDF is consistent. → <a href="https://gpuopen.com/amd-gpu-architecture-programming-documentation/">gpuopen.com · ISA hub</a></div>
+    <div class="desc" lang="zh">涵盖全部公开 AMD GPU ISA 文档的索引： GCN3–5、CDNA1–4、RDNA1–4。 做跨代移植（比如把 CDNA kernel 迁往 RDNA， 或追踪 MFMA 的代际演进）时务必收藏。 这套文档由同一团队维护， 每份 PDF 的章节结构保持一致。 → <a href="https://gpuopen.com/amd-gpu-architecture-programming-documentation/">gpuopen.com · ISA hub</a></div>
   </li>
 </ol>
 
 <div class="callout cyan">
-  <span class="ctag">A reading sequence</span>
-  <p>If you are coming to AMD GPU programming for the first time, the right order is <strong>№ 2 → § 2-3 of № 1 → this writeup → § 6-10 of № 1 → № 4 alongside as you start to assemble</strong>. The white paper builds intuition for the hardware shape; the early ISA chapters establish the register and memory model; this writeup gives you running examples to anchor everything against; the deep ISA chapters become readable once you have those anchors; the LLVM doc is your reference for what the toolchain actually accepts. № 3, № 5, № 6 are lookups, not sequential reads.</p>
+  <span class="ctag"><span lang="en">A reading sequence</span><span lang="zh">建议阅读次序</span></span>
+  <p><span lang="en">If you are coming to AMD GPU programming for the first time, the right order is <strong>№ 2 → § 2-3 of № 1 → this writeup → § 6-10 of № 1 → № 4 alongside as you start to assemble</strong>. The white paper builds intuition for the hardware shape; the early ISA chapters establish the register and memory model; this writeup gives you running examples to anchor everything against; the deep ISA chapters become readable once you have those anchors; the LLVM doc is your reference for what the toolchain actually accepts. № 3, № 5, № 6 are lookups, not sequential reads.</span><span lang="zh">如果是初次接触 AMD GPU 底层编程， 最佳顺序是： <strong>№ 2 → № 1 第 2–3 章 → 本文 → № 1 第 6–10 章 → 动手汇编时常备 № 4</strong>。 白皮书先建立硬件直觉； ISA 前几章立起寄存器与内存模型； 本文提供可运行样例作为锚点； 有了锚点之后， 深水区 ISA 章节才读得进去； LLVM 文档用来核对工具链真正放行的语法。 № 3、№ 5 与 № 6 按需速查即可， 不必通读。</span></p>
 </div>
 
 </section>
@@ -2291,17 +2490,17 @@ asm <span class="c-key">volatile</span>(<span class="c-str">"v_mfma_f32_32x32x8f
 <footer class="colophon">
   <div class="grid">
     <div class="field">
-      <div class="lbl">Source</div>
+      <div class="lbl"><span lang="en">Source</span><span lang="zh">源码仓库</span></div>
       <div class="val"><a href="https://github.com/carlushuang/gcnasm">github.com/carlushuang/gcnasm</a></div>
-      <div class="val">commit · master @ 2026.05</div>
+      <div class="val"><span lang="en">commit · master @ 2026.05</span><span lang="zh">提交 · master @ 2026.05</span></div>
     </div>
     <div class="field">
-      <div class="lbl">Typography</div>
+      <div class="lbl"><span lang="en">Typography</span><span lang="zh">字体排版</span></div>
       <div class="val">Newsreader · Manrope · Geist Mono</div>
-      <div class="val">font sizes 9.5–168 px · grid 36 px</div>
+      <div class="val"><span lang="en">font sizes 9.5–168 px · grid 36 px</span><span lang="zh">字号 9.5–168 px · 网格 36 px</span></div>
     </div>
     <div class="field">
-      <div class="lbl">Palette</div>
+      <div class="lbl"><span lang="en">Palette</span><span lang="zh">配色方案</span></div>
       <div class="val">
         <span class="swatch" style="background:#07090c"></span>void
         <span class="swatch" style="background:#e8e3d4"></span>vellum
@@ -2315,12 +2514,31 @@ asm <span class="c-key">volatile</span>(<span class="c-str">"v_mfma_f32_32x32x8f
       </div>
     </div>
     <div class="field">
-      <div class="lbl">Compiled for</div>
-      <div class="val">readers on gfx942 / gfx950 / gfx1030</div>
-      <div class="val">reading time ≈ 6 h · written 2026.05.17</div>
+      <div class="lbl"><span lang="en">Compiled for</span><span lang="zh">编纂对象</span></div>
+      <div class="val"><span lang="en">readers on gfx942 / gfx950 / gfx1030</span><span lang="zh">面向 gfx942 / gfx950 / gfx1030 读者</span></div>
+      <div class="val"><span lang="en">reading time ≈ 6 h · written 2026.05.17</span><span lang="zh">阅读耗时 ≈ 6 小时 · 写于 2026.05.17</span></div>
     </div>
   </div>
 </footer>
+
+<script>
+(function() {
+  var KEY = 'jinnpan-source-lang', LEGACY_KEY = 'gcnasm-source-lang', body = document.body, stored = null;
+  try {
+    var primary = localStorage.getItem(KEY);
+    stored = (primary === 'en' || primary === 'zh') ? primary : localStorage.getItem(LEGACY_KEY);
+  } catch (e) {}
+  if (stored === 'en' || stored === 'zh') { body.setAttribute('data-lang', stored); }
+  else { var nav = (navigator.language || 'en').toLowerCase(); body.setAttribute('data-lang', nav.indexOf('zh') === 0 ? 'zh' : 'en'); }
+  document.querySelectorAll('.lang-toggle button[data-set]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var v = btn.getAttribute('data-set');
+      body.setAttribute('data-lang', v);
+      try { localStorage.setItem(KEY, v); } catch (e) {}
+    });
+  });
+})();
+</script>
 
 </body>
 </html>

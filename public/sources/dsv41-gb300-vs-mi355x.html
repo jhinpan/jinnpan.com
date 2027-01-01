@@ -387,7 +387,7 @@ python3 analysis/analyze.py && python3 analysis/compare_attribution.py && python
 <p lang="zh">这次 GB300 实验本来是想拿到一个目标值， 结果得到的是一份拆解： MI355X 每个 verify 多出的 4.5 ms 里， 2.7 ms 是并发， CUDA graph 让 GB300 几乎白得， HIP graph 却要为它付出代价；1.3 ms 是 MoE 和 attention 的 kernel 耗时；其余分散在各处。 顺带还得到一个提醒， GPU 测试有时其实是在测 CPU；以及我们自己机器上的一个放置 bug， 任何 GPU 计数器都看不出来。</p>
 
 </section></main><footer class="colophon"><div><b><span lang="en">data</span><span lang="zh">数据</span></b><a href="https://github.com/jhinpan/jinnpan.com/tree/main/data/dsv41-gb300-vs-mi355x">data/dsv41-gb300-vs-mi355x/</a></div><div><b><span lang="en">protocol</span><span lang="zh">测试流程</span></b><span lang="en">BBuf random-dspark (b001f347)</span><span lang="zh">BBuf random-dspark（b001f347）</span></div><div><b><span lang="en">type</span><span lang="zh">字体</span></b>Vollkorn · Radio Canada · Sono · Noto Serif SC · Noto Sans SC</div><div><b><span lang="en">palette</span><span lang="zh">配色</span></b><span lang="en">linen and walnut ink; spruce for GB300, persimmon for MI355X, fern and ochre for local and remote placement</span><span lang="zh">亚麻白底、胡桃墨字；云杉绿代表 GB300， 柿子橙代表 MI355X， 蕨绿和赭黄代表本地与远端放置</span></div></footer></div></div><script>
-(function(){var KEY='dsv41-gb300-vs-mi355x-source-lang',body=document.body,stored=null;
+(function(){var KEY='jinnpan-source-lang',body=document.body,stored=null;
 try{stored=localStorage.getItem(KEY);}catch(e){}
 if(stored==='en'||stored==='zh'){body.setAttribute('data-lang',stored);}
 else{var nav=(navigator.language||'en').toLowerCase();body.setAttribute('data-lang',nav.indexOf('zh')===0?'zh':'en');}

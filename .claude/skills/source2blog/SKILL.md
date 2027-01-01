@@ -163,11 +163,11 @@ Four moving parts:
    </div>
    ```
    Style as a fixed top-right pill; borrow palette/typography from the entry's `:root` (sample in `flydsl.html`).
-3. **The JS** before `</body>` — first visit picks browser language, then persists in `localStorage` under `<slug>-source-lang`:
+3. **The JS** before `</body>` — first visit picks browser language, then persists across the entire Library in `localStorage` under `'jinnpan-source-lang'`:
    ```html
    <script>
    (function() {
-     var KEY = '<slug>-source-lang', body = document.body, stored = null;
+     var KEY = 'jinnpan-source-lang', body = document.body, stored = null;
      try { stored = localStorage.getItem(KEY); } catch (e) {}
      if (stored === 'en' || stored === 'zh') { body.setAttribute('data-lang', stored); }
      else { var nav = (navigator.language || 'en').toLowerCase(); body.setAttribute('data-lang', nav.indexOf('zh') === 0 ? 'zh' : 'en'); }

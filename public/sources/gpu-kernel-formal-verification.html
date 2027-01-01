@@ -2057,7 +2057,7 @@ table.bugs[data-filter="l3"] tbody tr:not([data-layer="l3"]) { display: none; }
 
 <script>
 (function() {
-  var KEY = 'gpu-kernel-formal-verification-source-lang', body = document.body, stored = null;
+  var KEY = 'jinnpan-source-lang', body = document.body, stored = null;
   try { stored = localStorage.getItem(KEY); } catch (e) {}
   if (stored === 'en' || stored === 'zh') { body.setAttribute('data-lang', stored); }
   else { var nav = (navigator.language || 'en').toLowerCase(); body.setAttribute('data-lang', nav.indexOf('zh') === 0 ? 'zh' : 'en'); }

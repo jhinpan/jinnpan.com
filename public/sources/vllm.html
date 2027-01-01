@@ -744,33 +744,81 @@ td code { font-size: 12px; padding: 0 4px; }
   .shell { padding: 0 24px; }
   .article h2 { margin: 80px 0 24px; }
 }
+
+/* ============ LANGUAGE TOGGLE ============ */
+.lang-toggle {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  z-index: 120;
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+  background: rgba(10,15,29,0.86);
+  border: 1px solid rgba(184,169,132,0.35);
+  border-radius: 999px;
+  padding: 3px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.45);
+}
+.lang-toggle button {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--vellum);
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  padding: 5px 13px;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+.lang-toggle button:hover { color: var(--gold); }
+body[data-lang="en"] .lang-toggle button[data-set="en"],
+body[data-lang="zh"] .lang-toggle button[data-set="zh"] {
+  color: var(--abyss);
+  background: var(--gold);
+}
+@media (max-width: 768px) {
+  .lang-toggle { top: 12px; right: 12px; }
+}
+
+body[data-lang="en"] [lang="zh"]:not(html) { display: none !important; }
+body[data-lang="zh"] [lang="en"]:not(html) { display: none !important; }
 </style>
 </head>
-<body>
+<body data-lang="en">
+
+<div class="lang-toggle" role="group" aria-label="Language">
+  <button type="button" data-set="en" aria-label="English">EN</button>
+  <button type="button" data-set="zh" aria-label="中文">中文</button>
+</div>
 
 <!-- ============ NAV RAIL ============ -->
 <nav class="rail">
-  <a class="rail-home" href="/sources/">← The Library</a>
+  <a class="rail-home" href="/sources/"><span lang="en">← The Library</span><span lang="zh">← 文库</span></a>
   <div class="brand"><span class="v">v</span>LLM</div>
-  <div class="ref">FILE № 003 · 2026.05.12</div>
+  <div class="ref"><span lang="en">FILE № 003 · 2026.05.12</span><span lang="zh">档案 № 003 · 2026.05.12</span></div>
 
   <ol>
-    <li><a href="#prologue">Prologue</a></li>
-    <li><a href="#m0">Repo Topology</a></li>
+    <li><a href="#prologue"><span lang="en">Prologue</span><span lang="zh">序言</span></a></li>
+    <li><a href="#m0"><span lang="en">Repo Topology</span><span lang="zh">仓库拓扑</span></a></li>
     <li><a href="#m1">v0 → v1 · EngineCore</a></li>
-    <li><a href="#m4">Scheduler</a></li>
+    <li><a href="#m4"><span lang="en">Scheduler</span><span lang="zh">调度器</span></a></li>
     <li><a href="#m5">PagedAttention</a></li>
     <li><a href="#m6">ModelRunner</a></li>
-    <li><a href="#m7">Attn · ROCm</a></li>
+    <li><a href="#m7"><span lang="en">Attn · ROCm</span><span lang="zh">注意力 · ROCm</span></a></li>
   </ol>
 
   <div class="divider"></div>
 
   <ol style="counter-reset: nav 11;">
-    <li><a href="#vs">vs SGLang</a></li>
-    <li><a href="#reefs">Five reefs</a></li>
-    <li><a href="#amd">AMD bearings</a></li>
-    <li><a href="#epilogue">Epilogue</a></li>
+    <li><a href="#vs"><span lang="en">vs SGLang</span><span lang="zh">对比 SGLang</span></a></li>
+    <li><a href="#reefs"><span lang="en">Five reefs</span><span lang="zh">五大暗礁</span></a></li>
+    <li><a href="#amd"><span lang="en">AMD bearings</span><span lang="zh">AMD 航向</span></a></li>
+    <li><a href="#epilogue"><span lang="en">Epilogue</span><span lang="zh">尾声</span></a></li>
   </ol>
 </nav>
 
@@ -805,41 +853,44 @@ td code { font-size: 12px; padding: 0 4px; }
   </svg>
 
   <div class="topline">
-    <span class="left">◆ Source Reading · File № 003</span>
-    <span>A chart of 633,079 lines</span>
+    <span class="left"><span lang="en">◆ Source Reading · File № 003</span><span lang="zh">◆ 源码精读 · 档案 № 003</span></span>
+    <span><span lang="en">A chart of 633,079 lines</span><span lang="zh">633,079 行代码海图</span></span>
     <span class="right">VLLM-001 / 2026 ◆</span>
   </div>
 
   <h1><span class="v">v</span><span class="llm">LLM.</span></h1>
 
-  <p class="blurb">
+  <p class="blurb" lang="en">
     PagedAttention turned KV cache into virtual memory. Then v1 turned the engine itself into a process. A reading of vLLM's reinvention of inference, in seven plates.
+  </p>
+  <p class="blurb" lang="zh">
+    PagedAttention 把 KV cache 变成了虚拟内存。 随后 v1 又把引擎本身变成了独立进程。 以七幅图版， 细读 vLLM 对推理架构的重塑。
   </p>
 
   <div class="meta">
     <div class="col">
-      <div class="lbl">Source</div>
+      <div class="lbl"><span lang="en">Source</span><span lang="zh">源码规模</span></div>
       <div class="val">633,079<span class="u">loc · py</span></div>
     </div>
     <div class="col">
-      <div class="lbl">v1 Reborn</div>
-      <div class="val">2024<span class="u">complete rewrite</span></div>
+      <div class="lbl"><span lang="en">v1 Reborn</span><span lang="zh">v1 重生</span></div>
+      <div class="val">2024<span class="u"><span lang="en">complete rewrite</span><span lang="zh">彻底重写</span></span></div>
     </div>
     <div class="col">
-      <div class="lbl">Attn backends</div>
-      <div class="val">20<span class="u">incl. AITER</span></div>
+      <div class="lbl"><span lang="en">Attn backends</span><span lang="zh">注意力后端</span></div>
+      <div class="val">20<span class="u"><span lang="en">incl. AITER</span><span lang="zh">含 AITER</span></span></div>
     </div>
     <div class="col">
-      <div class="lbl">CUDA / HIP src</div>
-      <div class="val">csrc/<span class="u">extensive</span></div>
+      <div class="lbl"><span lang="en">CUDA / HIP src</span><span lang="zh">CUDA / HIP 源码</span></div>
+      <div class="val">csrc/<span class="u"><span lang="en">extensive</span><span lang="zh">体量庞大</span></span></div>
     </div>
     <div class="col">
       <div class="lbl">gpu_model_runner</div>
-      <div class="val">7,185<span class="u">lines · 1 file</span></div>
+      <div class="val">7,185<span class="u"><span lang="en">lines · 1 file</span><span lang="zh">行 · 单文件</span></span></div>
     </div>
     <div class="col">
-      <div class="lbl">Reading time</div>
-      <div class="val">~6h<span class="u">three sessions</span></div>
+      <div class="lbl"><span lang="en">Reading time</span><span lang="zh">精读耗时</span></div>
+      <div class="val">~6h<span class="u"><span lang="en">three sessions</span><span lang="zh">分三次完成</span></span></div>
     </div>
   </div>
 </header>
@@ -850,38 +901,45 @@ td code { font-size: 12px; padding: 0 4px; }
 
 <!-- Prologue -->
 <section id="prologue">
-  <h2><span class="num">§ 00 · Prologue</span>The territory <em>charted.</em></h2>
+  <h2 lang="en"><span class="num">§ 00 · Prologue</span>The territory <em>charted.</em></h2>
+  <h2 lang="zh"><span class="num">§ 00 · 序言</span>疆域<em>初绘。</em></h2>
 
-  <p class="lede">
-    vLLM 不是单纯的 inference engine — 它发明了"<i>PagedAttention</i>"这个抽象。把 KV cache 像虚拟内存一样分页管理，让吞吐量和拼批策略<strong>解耦于物理 GPU 内存碎片</strong>。这是它从 2023 年发布到 2026 年仍然是事实标准的根本原因。这次精读关注它 2024 年完成的 <code>v1</code> 重构 — 把原本的单体引擎拆成可插拔的 EngineCore + Worker，并提供进程内 / 独立进程 / Ray actor 三种部署模式。
+  <p class="lede" lang="en">
+    vLLM is not just an inference engine — it invented the <i>PagedAttention</i> abstraction. Managing the KV cache like paged virtual memory <strong>decouples throughput and batching policy from physical GPU memory fragmentation</strong>. That is the fundamental reason it has remained the de facto standard from its 2023 release through 2026. This reading focuses on the <code>v1</code> rewrite completed in 2024 — splitting the original monolithic engine into a pluggable EngineCore + Worker architecture with three deployment modes: in-process, standalone subprocess, and Ray actor.
+  </p>
+  <p class="lede" lang="zh">
+    vLLM 不是单纯的推理引擎 — 它发明了“<i>PagedAttention</i>”这个抽象。 把 KV cache 像虚拟内存一样分页管理， 让吞吐量和拼批策略<strong>解耦于物理 GPU 内存碎片</strong>。 这是它从 2023 年发布到 2026 年仍然是事实标准的根本原因。 这次精读关注它 2024 年完成的 <code>v1</code> 重构 — 把原本的单体引擎拆成可插拔的 EngineCore + Worker， 并提供进程内 / 独立进程 / Ray actor 三种部署模式。
   </p>
 
-  <p>
-    跟 SGLang 的对比是这份文档的潜流。<strong>SGLang 用 RadixCache 在请求间共享 prefix；vLLM 用 BlockPool 在物理内存里共享 block。</strong>两条路径走到了相似的终点（prefix caching），但底层的抽象层级不同 — 这造就了两个系统在多轮对话、结构化生成、多模态扩展上的不同表现。
+  <p lang="en">
+    Comparison with SGLang runs as an undercurrent throughout this reading. <strong>SGLang uses RadixCache to share prefixes across requests; vLLM uses BlockPool to share blocks in physical memory.</strong> Both paths reach a similar destination (prefix caching), but they operate at different levels of abstraction — which explains why the two systems behave differently on multi-turn chat, structured generation, and multimodal extensions.
+  </p>
+  <p lang="zh">
+    跟 SGLang 的对比是这份文档的潜流。 <strong>SGLang 用 RadixCache 在请求间共享 prefix；vLLM 用 BlockPool 在物理内存里共享 block。</strong> 两条路径走到了相似的终点（prefix caching）， 但底层的抽象层级不同 — 这造就了两个系统在多轮对话、结构化生成、多模态扩展上的不同表现。
   </p>
 
   <div class="soundings">
     <div class="pt"><div class="num">7,185</div><div class="lbl">gpu_model_runner</div></div>
     <div class="pt"><div class="num">2,234</div><div class="lbl">v1/scheduler</div></div>
     <div class="pt"><div class="num">2,161</div><div class="lbl">v1/engine/core</div></div>
-    <div class="pt"><div class="num">1,969</div><div class="lbl">flashinfer backend</div></div>
+    <div class="pt"><div class="num">1,969</div><div class="lbl"><span lang="en">flashinfer backend</span><span lang="zh">flashinfer 后端</span></div></div>
     <div class="pt"><div class="num">1,471</div><div class="lbl">rocm_aiter_fa</div></div>
     <div class="pt"><div class="num">1,236</div><div class="lbl">flash_attn</div></div>
     <div class="pt"><div class="num">1,107</div><div class="lbl">async_llm</div></div>
     <div class="pt"><div class="num">541</div><div class="lbl">kv_cache_manager</div></div>
     <div class="pt"><div class="num">509</div><div class="lbl">block_pool</div></div>
-    <div class="pt"><div class="num"><span class="acc">20</span></div><div class="lbl">attn backends</div></div>
-    <div class="pt"><div class="num"><span class="acc">3</span></div><div class="lbl">deploy modes</div></div>
-    <div class="pt"><div class="num">v1</div><div class="lbl">architecture</div></div>
+    <div class="pt"><div class="num"><span class="acc">20</span></div><div class="lbl"><span lang="en">attn backends</span><span lang="zh">注意力后端</span></div></div>
+    <div class="pt"><div class="num"><span class="acc">3</span></div><div class="lbl"><span lang="en">deploy modes</span><span lang="zh">部署模式</span></div></div>
+    <div class="pt"><div class="num">v1</div><div class="lbl"><span lang="en">architecture</span><span lang="zh">架构版本</span></div></div>
   </div>
 </section>
 
 <!-- ============ PLATE I: v0 vs v1 ============ -->
 <section class="plate wide">
   <div class="plate-meta">
-    <span class="num">Plate I — Two eras of vLLM</span>
-    <span class="name">v0 monolith versus v1 dispatched</span>
-    <span class="scale">architectural</span>
+    <span class="num"><span lang="en">Plate I — Two eras of vLLM</span><span lang="zh">图版 I — vLLM 的两个时代</span></span>
+    <span class="name"><span lang="en">v0 monolith versus v1 dispatched</span><span lang="zh">v0 单体架构 vs v1 解耦分发</span></span>
+    <span class="scale"><span lang="en">architectural</span><span lang="zh">架构对照</span></span>
   </div>
   <svg viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid meet" role="img">
     <defs>
@@ -982,69 +1040,120 @@ td code { font-size: 12px; padding: 0 4px; }
     <!-- bottom -->
     <text x="600" y="530" text-anchor="middle" class="diag-text tiny dim" style="font-style:italic;">Both still exist in the codebase. <tspan fill="#d4a542">v1 is default since v0.6;</tspan> v0 marked legacy.</text>
   </svg>
-  <div class="caption">
-    v0 把所有事在一个 Python 进程里串行做。v1 把<strong>调度</strong>和<strong>模型执行</strong>拆成 EngineCore + Worker — 它们之间用 ZMQ / IPC 通信，CPU 调度天然 overlap 在 GPU forward 之上。这是 vLLM 2024 年最大的工程转向，也是它现在能跟 SGLang 在吞吐量上拉近差距的关键。
+  <div class="caption" lang="en">
+    v0 ran everything serially inside one Python process. v1 splits <strong>scheduling</strong> and <strong>model execution</strong> into EngineCore + Worker — communicating over ZMQ / IPC so CPU scheduling naturally overlaps with GPU forward passes. This was vLLM's biggest engineering pivot of 2024, and the key reason it closed the throughput gap with SGLang.
+  </div>
+  <div class="caption" lang="zh">
+    v0 把所有事在一个 Python 进程里串行做。 v1 把<strong>调度</strong>和<strong>模型执行</strong>拆成 EngineCore + Worker — 它们之间用 ZMQ / IPC 通信， CPU 调度天然 overlap 在 GPU forward 之上。 这是 vLLM 2024 年最大的工程转向， 也是它现在能跟 SGLang 在吞吐量上拉近差距的关键。
   </div>
 </section>
 
 <!-- M0 -->
 <section id="m0">
-  <h2><span class="num">§ M0 · 25 min</span>The repo, <i>at first sight.</i></h2>
+  <h2 lang="en"><span class="num">§ M0 · 25 min</span>The repo, <i>at first sight.</i></h2>
+  <h2 lang="zh"><span class="num">§ M0 · 25 分钟</span>仓库， <i>初见全貌。</i></h2>
 
-  <p>
-    vLLM 是个 monorepo — 顶层就有 <code>vllm/</code>（Python 包）+ <code>csrc/</code>（C++/CUDA/HIP 源码）+ <code>cmake/</code>（构建系统）+ <code>tests/</code> + <code>benchmarks/</code> + <code>docs/</code>。没有像 SGLang 那样把 kernel 拆成独立 wheel — vLLM 的策略是"一个 wheel 内置所有 platform 的 CUDA/HIP 二进制"。
+  <p lang="en">
+    vLLM is a monorepo — the top level holds <code>vllm/</code> (the Python package) + <code>csrc/</code> (C++ / CUDA / HIP sources) + <code>cmake/</code> (build system) + <code>tests/</code> + <code>benchmarks/</code> + <code>docs/</code>. Unlike SGLang, which splits kernels into a separate wheel, vLLM's strategy is "one wheel bundling CUDA / HIP binaries for every platform."
+  </p>
+  <p lang="zh">
+    vLLM 是个 monorepo — 顶层就有 <code>vllm/</code>（Python 包）+ <code>csrc/</code>（C++ / CUDA / HIP 源码）+ <code>cmake/</code>（构建系统）+ <code>tests/</code> + <code>benchmarks/</code> + <code>docs/</code>。 没有像 SGLang 那样把 kernel 拆成独立 wheel — vLLM 的策略是“一个 wheel 内置所有平台的 CUDA / HIP 二进制”。
   </p>
 
-  <p><code>vllm/</code> 主包里有几个值得立刻定位的 file：</p>
+  <p lang="en">Key files and directories inside the main <code>vllm/</code> package to locate right away:</p>
+  <p lang="zh"><code>vllm/</code> 主包里有几个值得立刻定位的文件和目录：</p>
 
-  <table>
+  <table lang="en">
     <thead><tr><th>File / Dir</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><code>vllm/v1/</code></td><td><strong>★ New architecture after the 2024 rewrite</strong> — the entire core lives here</td></tr>
+      <tr><td><code>vllm/engine/</code></td><td>Legacy v0 entrypoints (llm_engine.py · async_llm_engine.py · arg_utils.py)</td></tr>
+      <tr><td><code>vllm/_aiter_ops.py</code></td><td><strong>AMD AITER custom operator wrappers</strong></td></tr>
+      <tr><td><code>vllm/_custom_ops.py</code></td><td>General C++ extension operator wrappers (quantization, norm, rotary, etc.)</td></tr>
+      <tr><td><code>vllm/_xpu_ops.py</code></td><td>Intel XPU operators</td></tr>
+      <tr><td><code>vllm/attention/</code></td><td>Legacy v0 attention framework (v1 lives under v1/attention/)</td></tr>
+      <tr><td><code>vllm/model_executor/</code></td><td>Model definitions + loading (Llama / DeepSeek / Kimi / ...)</td></tr>
+      <tr><td><code>vllm/distributed/</code></td><td>TP / PP / DP communication + KV connectors (NIXL · offloading)</td></tr>
+      <tr><td><code>vllm/compilation/</code></td><td>torch.compile integration + custom passes</td></tr>
+      <tr><td><code>vllm/platforms/</code></td><td>CUDA / ROCm / TPU / XPU / CPU platform abstractions</td></tr>
+      <tr><td><code>vllm/kernels/</code></td><td>Pure-Python kernel wrappers</td></tr>
+      <tr><td><code>vllm/entrypoints/</code></td><td>OpenAI-compatible API server + offline LLM class</td></tr>
+      <tr><td><code>csrc/</code></td><td><strong>Extensive C++ / CUDA / HIP sources</strong></td></tr>
+    </tbody>
+  </table>
+  <table lang="zh">
+    <thead><tr><th>文件 / 目录</th><th>职责</th></tr></thead>
     <tbody>
       <tr><td><code>vllm/v1/</code></td><td><strong>★ 2024 重构后的新架构</strong> — 整个内核都在这</td></tr>
       <tr><td><code>vllm/engine/</code></td><td>老 v0 入口（llm_engine.py · async_llm_engine.py · arg_utils.py）</td></tr>
       <tr><td><code>vllm/_aiter_ops.py</code></td><td><strong>AMD AITER 自定义算子包装</strong></td></tr>
-      <tr><td><code>vllm/_custom_ops.py</code></td><td>通用 C++ ext 算子包装（量化、norm、rotary etc.）</td></tr>
+      <tr><td><code>vllm/_custom_ops.py</code></td><td>通用 C++ 扩展算子包装（量化、norm、rotary 等）</td></tr>
       <tr><td><code>vllm/_xpu_ops.py</code></td><td>Intel XPU 算子</td></tr>
       <tr><td><code>vllm/attention/</code></td><td>老 v0 attention 框架（v1 在 v1/attention/）</td></tr>
-      <tr><td><code>vllm/model_executor/</code></td><td>model 定义 + 加载（Llama / DeepSeek / Kimi / ...）</td></tr>
-      <tr><td><code>vllm/distributed/</code></td><td>TP/PP/DP 通信 + KV connector（NIXL · offloading）</td></tr>
-      <tr><td><code>vllm/compilation/</code></td><td>torch.compile 集成 + custom passes</td></tr>
+      <tr><td><code>vllm/model_executor/</code></td><td>模型定义 + 加载（Llama / DeepSeek / Kimi / ...）</td></tr>
+      <tr><td><code>vllm/distributed/</code></td><td>TP / PP / DP 通信 + KV connector（NIXL · offloading）</td></tr>
+      <tr><td><code>vllm/compilation/</code></td><td>torch.compile 集成 + 自定义 passes</td></tr>
       <tr><td><code>vllm/platforms/</code></td><td>CUDA / ROCm / TPU / XPU / CPU 平台抽象</td></tr>
       <tr><td><code>vllm/kernels/</code></td><td>纯 Python kernel 封装</td></tr>
-      <tr><td><code>vllm/entrypoints/</code></td><td>OpenAI 兼容 API server + offline LLM 类</td></tr>
-      <tr><td><code>csrc/</code></td><td><strong>extensive C++/CUDA/HIP 源码</strong></td></tr>
+      <tr><td><code>vllm/entrypoints/</code></td><td>OpenAI 兼容 API server + 离线 LLM 类</td></tr>
+      <tr><td><code>csrc/</code></td><td><strong>体量庞大的 C++ / CUDA / HIP 源码</strong></td></tr>
     </tbody>
   </table>
 
-  <p><code>vllm/v1/</code> 进一步切分：</p>
+  <p lang="en"><code>vllm/v1/</code> breaks down further:</p>
+  <p lang="zh"><code>vllm/v1/</code> 进一步切分：</p>
 
-  <table>
+  <table lang="en">
     <thead><tr><th>v1 subdir</th><th>What</th></tr></thead>
+    <tbody>
+      <tr><td><code>v1/engine/</code></td><td><strong>EngineCore</strong> (core.py, 2161 lines) · AsyncLLM · LLMEngine</td></tr>
+      <tr><td><code>v1/core/</code></td><td><strong>KVCacheManager · BlockPool · sched/Scheduler</strong></td></tr>
+      <tr><td><code>v1/worker/</code></td><td><strong>GpuModelRunner</strong> (7185 lines!) · CPU / TPU / XPU runners</td></tr>
+      <tr><td><code>v1/attention/</code></td><td>20 attention backends (including 3 for ROCm)</td></tr>
+      <tr><td><code>v1/kv_offload/</code></td><td>★ KV cache offloading to CPU / disk / NIXL (disaggregated serving)</td></tr>
+      <tr><td><code>v1/spec_decode/</code></td><td>Speculative decoding</td></tr>
+      <tr><td><code>v1/structured_output/</code></td><td>JSON / regex constrained decoding</td></tr>
+      <tr><td><code>v1/sample/</code></td><td>Sampling (top_k / top_p / typical)</td></tr>
+    </tbody>
+  </table>
+  <table lang="zh">
+    <thead><tr><th>v1 子目录</th><th>内容</th></tr></thead>
     <tbody>
       <tr><td><code>v1/engine/</code></td><td><strong>EngineCore</strong>（core.py 2161 行）· AsyncLLM · LLMEngine</td></tr>
       <tr><td><code>v1/core/</code></td><td><strong>KVCacheManager · BlockPool · sched/Scheduler</strong></td></tr>
-      <tr><td><code>v1/worker/</code></td><td><strong>GpuModelRunner</strong>（7185 行！）· CPU/TPU/XPU runner</td></tr>
-      <tr><td><code>v1/attention/</code></td><td>20 个 attention backend（含 3 个 ROCm）</td></tr>
-      <tr><td><code>v1/kv_offload/</code></td><td>★ KV cache offload 到 CPU / disk / NIXL（disagg serving）</td></tr>
+      <tr><td><code>v1/worker/</code></td><td><strong>GpuModelRunner</strong>（7185 行！）· CPU / TPU / XPU runner</td></tr>
+      <tr><td><code>v1/attention/</code></td><td>20 个 attention 后端（含 3 个 ROCm）</td></tr>
+      <tr><td><code>v1/kv_offload/</code></td><td>★ KV cache offload 到 CPU / 磁盘 / NIXL（分离式推理）</td></tr>
       <tr><td><code>v1/spec_decode/</code></td><td>投机解码</td></tr>
-      <tr><td><code>v1/structured_output/</code></td><td>JSON / regex 约束</td></tr>
+      <tr><td><code>v1/structured_output/</code></td><td>JSON / 正则约束生成</td></tr>
       <tr><td><code>v1/sample/</code></td><td>采样（top_k / top_p / typical）</td></tr>
     </tbody>
   </table>
 
   <div class="note">
-    <div class="label">观察 · ARCHITECTURE INVARIANT</div>
-    <p>vLLM 把"<strong>什么</strong>调度（Scheduler · KVCacheManager · 在 EngineCore 里）"和"<strong>怎么</strong>执行（Worker · ModelRunner · 在独立进程或 Ray actor 里）"完全分开。这是它跟 SGLang 最显眼的设计差异 — SGLang 是<em>每个 TP rank 都是一个完整 scheduler</em>（N 个 scheduler 进程），vLLM 是<em>一个 scheduler 协调 N 个 worker</em>。</p>
-    <p>vLLM 路径的好处：scheduler 状态单点权威，KVCacheManager 不用同步；代价：scheduler 是单点瓶颈，必须做得很快（这也是为什么有 7185 行的 gpu_model_runner，把工作尽量推到 worker 端做）。</p>
+    <div class="label" lang="en">Observation · ARCHITECTURE INVARIANT</div>
+    <div class="label" lang="zh">观察 · 架构不变量</div>
+    <div lang="en">
+      <p>vLLM cleanly separates <strong>what</strong> to schedule (Scheduler · KVCacheManager · inside EngineCore) from <strong>how</strong> to execute it (Worker · ModelRunner · in separate processes or Ray actors). This is its most visible design difference from SGLang — in SGLang, <em>each TP rank runs a full scheduler</em> (N scheduler processes), whereas vLLM uses <em>one scheduler coordinating N workers</em>.</p>
+      <p>The upside of vLLM's approach: a single source of truth for scheduler state, with no cross-rank sync needed for KVCacheManager. The cost: the scheduler is a single-point bottleneck and must stay fast (which is why <code>gpu_model_runner</code> is 7185 lines — pushing as much work as possible onto the worker side).</p>
+    </div>
+    <div lang="zh">
+      <p>vLLM 把“<strong>什么</strong>调度（Scheduler · KVCacheManager · 在 EngineCore 里）”和“<strong>怎么</strong>执行（Worker · ModelRunner · 在独立进程或 Ray actor 里）”完全分开。 这是它跟 SGLang 最显眼的设计差异 — SGLang 是<em>每个 TP rank 都是一个完整 scheduler</em>（N 个 scheduler 进程）， vLLM 是<em>一个 scheduler 协调 N 个 worker</em>。</p>
+      <p>vLLM 路径的好处： scheduler 状态单点权威， KVCacheManager 不用同步；代价： scheduler 是单点瓶颈， 必须做得很快（这也是为什么有 7185 行的 <code>gpu_model_runner</code>， 把工作尽量推到 worker 端做）。</p>
+    </div>
   </div>
 </section>
 
 <!-- M1+M2 EngineCore -->
 <section id="m1">
-  <h2><span class="num">§ M1 / M2 · 50 min</span>EngineCore — <em>three lives.</em></h2>
+  <h2 lang="en"><span class="num">§ M1 / M2 · 50 min</span>EngineCore — <em>three lives.</em></h2>
+  <h2 lang="zh"><span class="num">§ M1 / M2 · 50 分钟</span>EngineCore — <em>三重形态。</em></h2>
 
-  <p>
-    <code>vllm/v1/engine/core.py</code>（2161 行）是 vLLM v1 的心脏。它定义了一个清晰的继承体系，让<strong>同一个 EngineCore 可以以三种部署形态运行</strong>：
+  <p lang="en">
+    <code>vllm/v1/engine/core.py</code> (2161 lines) is the heart of vLLM v1. It defines a clean inheritance hierarchy that lets <strong>the same EngineCore run in three deployment shapes</strong>:
+  </p>
+  <p lang="zh">
+    <code>vllm/v1/engine/core.py</code>（2161 行）是 vLLM v1 的心脏。 它定义了一个清晰的继承体系， 让<strong>同一个 EngineCore 可以以三种部署形态运行</strong>：
   </p>
 
   <pre data-lang="python · v1/engine/core.py"><code>class EngineCore:                            # line 91  · 基类，纯逻辑
@@ -1060,39 +1169,58 @@ class EngineCoreActorMixin:                  # line 1985 · Ray actor 行为
 class EngineCoreActor(EngineCoreActorMixin, EngineCoreProc):  # line 2133
 class DPMoEEngineCoreActor(EngineCoreActorMixin, DPEngineCoreProc):  # line 2110</code></pre>
 
-  <p>这意味着用户可以选 3 种部署：</p>
+  <p lang="en">This lets users pick among 3 deployment modes:</p>
+  <p lang="zh">这意味着用户可以选 3 种部署：</p>
 
-  <table>
+  <table lang="en">
     <thead><tr><th>Deployment</th><th>Class</th><th>When</th></tr></thead>
     <tbody>
-      <tr><td>In-process (sync)</td><td><code>EngineCore</code></td><td>Python 脚本里 <code>LLM(...)</code> 离线推理</td></tr>
-      <tr><td>Subprocess (async)</td><td><code>EngineCoreProc</code></td><td>OpenAI API server 默认</td></tr>
+      <tr><td>In-process (sync)</td><td><code>EngineCore</code></td><td>Offline inference via <code>LLM(...)</code> in a Python script</td></tr>
+      <tr><td>Subprocess (async)</td><td><code>EngineCoreProc</code></td><td>Default for the OpenAI API server</td></tr>
+      <tr><td>Ray Actor</td><td><code>EngineCoreActor</code></td><td>Multi-node, multi-GPU deployment</td></tr>
+    </tbody>
+  </table>
+  <table lang="zh">
+    <thead><tr><th>部署形态</th><th>核心类</th><th>适用场景</th></tr></thead>
+    <tbody>
+      <tr><td>进程内（同步）</td><td><code>EngineCore</code></td><td>Python 脚本里 <code>LLM(...)</code> 离线推理</td></tr>
+      <tr><td>独立子进程（异步）</td><td><code>EngineCoreProc</code></td><td>OpenAI API server 默认</td></tr>
       <tr><td>Ray Actor</td><td><code>EngineCoreActor</code></td><td>多机多 GPU 部署</td></tr>
     </tbody>
   </table>
 
-  <p>三种部署共享同一份核心逻辑 — 这是 OO 多态在系统工程里的漂亮应用。</p>
+  <p lang="en">All three modes share the exact same core logic — a clean application of object-oriented polymorphism in systems engineering.</p>
+  <p lang="zh">三种部署共享同一份核心逻辑 — 这是面向对象多态在系统工程里的漂亮应用。</p>
 
-  <h3>AsyncLLM — 异步客户端</h3>
+  <h3 lang="en">AsyncLLM — the async client</h3>
+  <h3 lang="zh">AsyncLLM — 异步客户端</h3>
 
-  <p><code>vllm/v1/engine/async_llm.py</code>（1107 行）是 OpenAI-compatible server 用的高级入口。它做的事：</p>
+  <p lang="en"><code>vllm/v1/engine/async_llm.py</code> (1107 lines) is the high-level entry point used by the OpenAI-compatible server. Its responsibilities:</p>
+  <p lang="zh"><code>vllm/v1/engine/async_llm.py</code>（1107 行）是 OpenAI 兼容 server 用的高级入口。 它做的事：</p>
 
-  <ol>
+  <ol lang="en">
+    <li>Fork an <code>EngineCoreProc</code> child process</li>
+    <li>Set up ZMQ sockets (mixing PUSH / PULL and PUB / SUB)</li>
+    <li>Expose the <code>async def generate(prompt)</code> async generator interface</li>
+    <li>Receive each batch of outputs from EngineCore and demux them back to awaiting async requests</li>
+  </ol>
+  <ol lang="zh">
     <li>fork 一个 <code>EngineCoreProc</code> 子进程</li>
-    <li>建立 ZMQ socket（PUSH/PULL + PUB/SUB 混用）</li>
-    <li>提供 <code>async def generate(prompt)</code> async 生成器接口</li>
-    <li>每次拿到 EngineCore 的一批 outputs，把它们 demux 给等待的 async 请求</li>
+    <li>建立 ZMQ socket（PUSH / PULL 与 PUB / SUB 混用）</li>
+    <li>提供 <code>async def generate(prompt)</code> 异步生成器接口</li>
+    <li>每次拿到 EngineCore 的一批 outputs， 把它们 demux 给等待中的异步请求</li>
   </ol>
 
-  <p>跟 SGLang 的 TokenizerManager 类似，但 vLLM 把 tokenizer / detokenizer 都<strong>合在 EngineCore 进程里</strong>（不是单独进程）— 这是 vLLM 整体进程数少的原因。</p>
+  <p lang="en">This mirrors SGLang's TokenizerManager, except vLLM keeps tokenization and detokenization <strong>folded inside the EngineCore process</strong> rather than in a separate process — which is why vLLM spawns fewer total processes.</p>
+  <p lang="zh">跟 SGLang 的 TokenizerManager 类似， 但 vLLM 把 tokenizer / detokenizer 都<strong>合在 EngineCore 进程里</strong>（不是单独进程）— 这是 vLLM 整体进程数少的原因。</p>
 </section>
 
 <!-- =============== PLATE II: EngineCore × Worker =============== -->
 <section class="plate wide">
   <div class="plate-meta">
-    <span class="num">Plate II — One scheduler, N workers</span>
-    <span class="name">EngineCore / Worker IPC topology</span>
-    <span class="scale">deployment</span>
+    <span class="num"><span lang="en">Plate II — One scheduler, N workers</span><span lang="zh">图版 II — 单调度器， N 个 Worker</span></span>
+    <span class="name"><span lang="en">EngineCore / Worker IPC topology</span><span lang="zh">EngineCore / Worker IPC 拓扑</span></span>
+    <span class="scale"><span lang="en">deployment</span><span lang="zh">部署拓扑</span></span>
   </div>
   <svg viewBox="0 0 1200 480" preserveAspectRatio="xMidYMid meet" role="img">
     <defs>
@@ -1225,36 +1353,58 @@ class DPMoEEngineCoreActor(EngineCoreActorMixin, DPEngineCoreProc):  # line 2110
       <text x="150" y="280" text-anchor="middle" class="diag-text tiny muted" style="font-style:italic;">CUDA Graph captured per shape bucket</text>
     </g>
   </svg>
-  <div class="caption">
-    一个 EngineCore + N 个 Worker。<strong>Scheduler 在 EngineCore 这边</strong> — 它知道全局所有请求的状态、KV cache 占用、block 分配。Worker 只负责"接收一批 schedule，跑 forward，输出 token"。这种"单 scheduler 多 worker"是 vLLM 路径；SGLang 是"N 个 scheduler，各管自己的 rank"。两种都能 work，但调试体验和扩展方向不同。
+  <div class="caption" lang="en">
+    One EngineCore + N Workers. <strong>The Scheduler lives on the EngineCore side</strong> — it holds the global view of every request's state, KV cache usage, and block allocations. Workers only receive a scheduled batch, run forward, and emit tokens. This "single scheduler, multi-worker" model is vLLM's path; SGLang takes "N schedulers, each owning its rank." Both work, but they lead to different debugging ergonomics and scaling axes.
+  </div>
+  <div class="caption" lang="zh">
+    一个 EngineCore + N 个 Worker。 <strong>Scheduler 在 EngineCore 这边</strong> — 它知道全局所有请求的状态、KV cache 占用、block 分配。 Worker 只负责“接收一批 schedule， 跑 forward， 输出 token”。 这种“单 scheduler 多 worker”是 vLLM 路径；SGLang 是“N 个 scheduler， 各管自己的 rank”。 两种都能跑通， 但调试体验和扩展方向不同。
   </div>
 </section>
 
 <!-- M5 PagedAttention -->
 <section id="m5">
-  <h2><span class="num">§ M5 · 50 min</span>Paged<i>Attention</i> — <em>virtual memory for KV.</em></h2>
+  <h2 lang="en"><span class="num">§ M5 · 50 min</span>Paged<i>Attention</i> — <em>virtual memory for KV.</em></h2>
+  <h2 lang="zh"><span class="num">§ M5 · 50 分钟</span>Paged<i>Attention</i> — <em>KV 的虚拟内存。</em></h2>
 
-  <p>
-    这是 vLLM 的<strong>原创贡献</strong>。把整个 KV cache 物理内存切成定长 block（默认 16 token 一个 block），用一个"虚拟 → 物理"映射表（block table）让每个 sequence 看到的是逻辑连续的 KV，但物理上可以散布在内存任何位置。
+  <p lang="en">
+    This is vLLM's <strong>signature contribution</strong>. Physical KV cache memory is sliced into fixed-length blocks (16 tokens per block by default), and a virtual-to-physical mapping table (the block table) lets each sequence see logically contiguous KV memory while physical blocks scatter anywhere across memory.
+  </p>
+  <p lang="zh">
+    这是 vLLM 的<strong>原创贡献</strong>。 把整个 KV cache 物理内存切成定长 block（默认 16 token 一个 block）， 用一个“虚拟 → 物理”映射表（block table）让每个 sequence 看到的是逻辑连续的 KV， 但物理上可以散布在内存任何位置。
   </p>
 
-  <p>v1 里的实现拆成三个类：</p>
+  <p lang="en">In v1, the implementation spans three core files (five classes):</p>
+  <p lang="zh">v1 里的实现拆成三个核心文件（五个类）：</p>
 
-  <table>
+  <table lang="en">
     <thead><tr><th>Class</th><th>File / Line</th><th>Role</th></tr></thead>
     <tbody>
-      <tr><td><code>BlockPool</code></td><td><code>v1/core/block_pool.py:130</code></td><td>物理 block 池 — 哪些 block 空闲 / 被引用</td></tr>
-      <tr><td><code>BlockHashToBlockMap</code></td><td><code>v1/core/block_pool.py:34</code></td><td>★ block hash → block id — 这是 prefix caching 的核心</td></tr>
+      <tr><td><code>BlockPool</code></td><td><code>v1/core/block_pool.py:130</code></td><td>Physical block pool — tracks which blocks are free or referenced</td></tr>
+      <tr><td><code>BlockHashToBlockMap</code></td><td><code>v1/core/block_pool.py:34</code></td><td>★ Block hash → block id — the core of prefix caching</td></tr>
+      <tr><td><code>KVCacheBlocks</code></td><td><code>v1/core/kv_cache_manager.py:22</code></td><td>The set of blocks owned by a single request</td></tr>
+      <tr><td><code>KVCacheManager</code></td><td><code>v1/core/kv_cache_manager.py:106</code></td><td>High-level API used by the scheduler</td></tr>
+      <tr><td><code>KVCacheCoordinator</code></td><td><code>v1/core/kv_cache_coordinator.py</code></td><td>Coordinates heterogeneous caches (attention / Mamba)</td></tr>
+    </tbody>
+  </table>
+  <table lang="zh">
+    <thead><tr><th>类</th><th>文件 / 行号</th><th>职责</th></tr></thead>
+    <tbody>
+      <tr><td><code>BlockPool</code></td><td><code>v1/core/block_pool.py:130</code></td><td>物理 block 池 — 哪些 block 空闲或被引用</td></tr>
+      <tr><td><code>BlockHashToBlockMap</code></td><td><code>v1/core/block_pool.py:34</code></td><td>★ block hash → block id — prefix caching 的核心</td></tr>
       <tr><td><code>KVCacheBlocks</code></td><td><code>v1/core/kv_cache_manager.py:22</code></td><td>一个请求拥有的 block 集合</td></tr>
-      <tr><td><code>KVCacheManager</code></td><td><code>v1/core/kv_cache_manager.py:106</code></td><td>scheduler 用的 high-level API</td></tr>
-      <tr><td><code>KVCacheCoordinator</code></td><td><code>v1/core/kv_cache_coordinator.py</code></td><td>多种 cache（attn / mamba）的协调</td></tr>
+      <tr><td><code>KVCacheManager</code></td><td><code>v1/core/kv_cache_manager.py:106</code></td><td>scheduler 用的高层 API</td></tr>
+      <tr><td><code>KVCacheCoordinator</code></td><td><code>v1/core/kv_cache_coordinator.py</code></td><td>多种 cache（attn / Mamba）的协调器</td></tr>
     </tbody>
   </table>
 
-  <h3>Prefix caching — vLLM 的方式</h3>
+  <h3 lang="en">Prefix caching — the vLLM way</h3>
+  <h3 lang="zh">Prefix caching — vLLM 的方式</h3>
 
-  <p>
-    跟 SGLang 的 RadixCache（树形）不同，vLLM 用<strong>哈希 + 不可变 block</strong>实现 prefix caching：
+  <p lang="en">
+    Unlike SGLang's tree-based RadixCache, vLLM implements prefix caching with <strong>chained hashes + immutable blocks</strong>:
+  </p>
+  <p lang="zh">
+    跟 SGLang 的 RadixCache（树形）不同， vLLM 用<strong>哈希 + 不可变 block</strong> 实现 prefix caching：
   </p>
 
   <pre data-lang="python · 概念伪代码"><code>def compute_block_hash(tokens):
@@ -1273,22 +1423,31 @@ for i, block_tokens in enumerate(tokenize(prompt).blocks):
         new_block.hash = h
         block_hash_to_block_map[h] = new_block</code></pre>
 
-  <p>关键差异：<strong>block 的 hash 包含父 block 的 hash</strong> — 这让 hash 隐含了"我前面所有 token 的精确历史"。两个请求只有当 prefix 完全一致时，它们的 block hash 才会一样。</p>
+  <p lang="en">The crucial detail: <strong>each block's hash folds in its parent block's hash</strong> — so the hash implicitly encodes the exact history of every preceding token. Two requests share a block hash if and only if their entire prefix up to that block is identical.</p>
+  <p lang="zh">关键差异： <strong>block 的 hash 包含父 block 的 hash</strong> — 这让 hash 隐含了“前面所有 token 的精确历史”。 两个请求只有当 prefix 完全一致时， 它们的 block hash 才会一样。</p>
 
   <div class="note">
-    <div class="label">★ 设计对比 · TREE vs HASH</div>
-    <p><strong>SGLang RadixCache（树）</strong>：节点显式持有 token 序列，match_prefix 沿树查最长匹配。优点：能匹配任意长度的部分 prefix，分裂粒度细。缺点：树维护成本高，需要 ref_count + LRU。</p>
-    <p><strong>vLLM BlockPool（hash）</strong>：固定 16-token block，每个 block 一个 hash。优点：实现极简，lookup O(1)，整 block 复用对 attention kernel 友好。缺点：粒度粗 — prefix 必须是 16 的倍数才能 cache hit。</p>
-    <p>实际效果：在长 prompt + 多轮对话场景，两者差距很小（因为 prefix 一致性通常是 hundreds-of-tokens 级别）；但 SGLang 在<strong>短 prompt 部分共享</strong>场景下更灵活。</p>
+    <div class="label" lang="en">★ Design Comparison · TREE vs HASH</div>
+    <div class="label" lang="zh">★ 设计对比 · 树结构 vs 哈希链</div>
+    <div lang="en">
+      <p><strong>SGLang RadixCache (tree)</strong>: nodes explicitly store token sequences, and <code>match_prefix</code> walks the tree for the longest match. Upside: matches partial prefixes of arbitrary length with fine-grained splitting. Downside: higher tree maintenance cost, requiring reference counts + LRU eviction.</p>
+      <p><strong>vLLM BlockPool (hash)</strong>: fixed 16-token blocks, one hash per block. Upside: minimal implementation, O(1) lookup, and whole-block reuse is friendly to attention kernels. Downside: coarser granularity — prefixes must align to multiples of 16 tokens to hit the cache.</p>
+      <p>In practice: for long prompts and multi-turn chat, the gap is small (shared prefixes typically span hundreds of tokens); SGLang is more flexible on <strong>short prompts with partial prefix sharing</strong>.</p>
+    </div>
+    <div lang="zh">
+      <p><strong>SGLang RadixCache（树）</strong>： 节点显式持有 token 序列， <code>match_prefix</code> 沿树查最长匹配。 优点： 能匹配任意长度的部分 prefix， 分裂粒度细。 缺点： 树维护成本高， 需要 ref_count + LRU。</p>
+      <p><strong>vLLM BlockPool（哈希）</strong>： 固定 16-token block， 每个 block 一个 hash。 优点： 实现极简， lookup 为 O(1)， 整 block 复用对 attention kernel 友好。 缺点： 粒度粗 — prefix 必须是 16 的倍数才能 cache hit。</p>
+      <p>实际效果： 在长 prompt + 多轮对话场景， 两者差距很小（因为 prefix 一致性通常是数百 token 级别）；但 SGLang 在<strong>短 prompt 部分共享</strong>场景下更灵活。</p>
+    </div>
   </div>
 </section>
 
 <!-- =============== PLATE III: PagedAttention =============== -->
 <section class="plate wide">
   <div class="plate-meta">
-    <span class="num">Plate III — PagedAttention, dissected</span>
-    <span class="name">virtual layout vs. physical pool</span>
-    <span class="scale">memory</span>
+    <span class="num"><span lang="en">Plate III — PagedAttention, dissected</span><span lang="zh">图版 III — PagedAttention 剖解</span></span>
+    <span class="name"><span lang="en">virtual layout vs. physical pool</span><span lang="zh">逻辑视图 vs 物理内存池</span></span>
+    <span class="scale"><span lang="en">memory</span><span lang="zh">内存布局</span></span>
   </div>
   <svg viewBox="0 0 1200 540" preserveAspectRatio="xMidYMid meet" role="img">
     <defs>
@@ -1352,17 +1511,24 @@ for i, block_tokens in enumerate(tokenize(prompt).blocks):
       <text class="diag-text tiny dim" style="font-style:italic;">Hash chain ensures sharing is safe even with mid-prompt divergence.</text>
     </g>
   </svg>
-  <div class="caption">
-    Request A 和 B 各看到 4 个逻辑 block。<code>block_table</code> 把它们映射到物理 <code>BlockPool</code> 里的 block id。Block 7 和 12 被两个请求共享（ref_count=2）— 这就是 prefix caching 在 vLLM 里的实现。当 ref_count 归零，block 回到 free pool 可被新请求用。整个机制类似操作系统页表 + 写时复制（COW），所以叫"PagedAttention"。
+  <div class="caption" lang="en">
+    Request A and Request B each see four logical blocks. Their <code>block_table</code> maps those logical blocks to physical block IDs in <code>BlockPool</code>. Blocks 7 and 12 are shared by both requests (<code>ref_count=2</code>) — that is prefix caching in vLLM. Once <code>ref_count</code> drops to zero, a block returns to the free pool for reuse. The whole mechanism mirrors OS page tables + copy-on-write (COW), hence the name "PagedAttention."
+  </div>
+  <div class="caption" lang="zh">
+    Request A 和 B 各看到 4 个逻辑 block。 <code>block_table</code> 把它们映射到物理 <code>BlockPool</code> 里的 block id。 Block 7 和 12 被两个请求共享（<code>ref_count=2</code>）— 这就是 prefix caching 在 vLLM 里的实现。 当 <code>ref_count</code> 归零， block 回到 free pool 可被新请求复用。 整个机制类似操作系统页表 + 写时复制（COW）， 所以叫“PagedAttention”。
   </div>
 </section>
 
 <!-- M4 Scheduler -->
 <section id="m4">
-  <h2><span class="num">§ M4 · 40 min</span>The Scheduler — <em>budget keeper.</em></h2>
+  <h2 lang="en"><span class="num">§ M4 · 40 min</span>The Scheduler — <em>budget keeper.</em></h2>
+  <h2 lang="zh"><span class="num">§ M4 · 40 分钟</span>调度器 — <em>预算守护者。</em></h2>
 
-  <p>
-    <code>vllm/v1/core/sched/scheduler.py</code> 是 2234 行的单类。<code>Scheduler(SchedulerInterface)</code> 在 line 62。它的核心数据结构出乎意料地简单：
+  <p lang="en">
+    <code>vllm/v1/core/sched/scheduler.py</code> is a single 2234-line class. <code>Scheduler(SchedulerInterface)</code> starts at line 62. Its core data structures are surprisingly simple:
+  </p>
+  <p lang="zh">
+    <code>vllm/v1/core/sched/scheduler.py</code> 是 2234 行的单类。 <code>Scheduler(SchedulerInterface)</code> 在 line 62。 它的核心数据结构出乎意料地简单：
   </p>
 
   <pre data-lang="python · v1/core/sched/scheduler.py:162"><code>class Scheduler(SchedulerInterface):
@@ -1371,18 +1537,26 @@ for i, block_tokens in enumerate(tokenize(prompt).blocks):
         self.running: list[Request] = []                  # 正在 generation 的请求
         # + KVCacheManager, max_num_running_reqs, token_budget, etc.</code></pre>
 
-  <p><code>schedule()</code> 方法（line 310）是每个 step 调用一次的核心。它做<strong>两轮调度决策</strong>：</p>
+  <p lang="en"><code>schedule()</code> (line 310) is the core routine invoked on every step. It makes <strong>two scheduling passes</strong>:</p>
+  <p lang="zh"><code>schedule()</code> 方法（line 310）是每个 step 调用一次的核心。 它做<strong>两轮调度决策</strong>：</p>
 
-  <ol>
-    <li><strong>Phase A — running 请求继续 decode</strong>（line 347-462）<br>遍历 <code>self.running</code>，给每个请求 1 个 decode token 的预算。如果总 token budget 用完 / KV cache 不够，<strong>preempt</strong> 最低优先级的请求（line 442：<code>self.running.remove(preempted_req)</code>）。</li>
-    <li><strong>Phase B — waiting 请求 admit + prefill</strong>（line 529-765）<br>从 <code>self.waiting</code> 拉新请求，尝试 chunked prefill — 一次 step 不跑完整个 prompt，分多个 chunk 边 prefill 边和 decode 混跑。</li>
+  <ol lang="en">
+    <li><strong>Phase A — keep running requests decoding</strong> (line 347-462)<br>Walk <code>self.running</code> and allocate a 1-token decode budget to each request. If the total token budget runs out or KV cache is insufficient, <strong>preempt</strong> the lowest-priority request (line 442: <code>self.running.remove(preempted_req)</code>).</li>
+    <li><strong>Phase B — admit and prefill waiting requests</strong> (line 529-765)<br>Pull new requests from <code>self.waiting</code> and apply chunked prefill — rather than running an entire prompt in one step, split it across chunks so prefill runs alongside ongoing decode.</li>
+  </ol>
+  <ol lang="zh">
+    <li><strong>Phase A — running 请求继续 decode</strong>（line 347-462）<br>遍历 <code>self.running</code>， 给每个请求 1 个 decode token 的预算。 如果总 token budget 用完 / KV cache 不够， <strong>preempt</strong> 最低优先级的请求（line 442： <code>self.running.remove(preempted_req)</code>）。</li>
+    <li><strong>Phase B — waiting 请求准入 + prefill</strong>（line 529-765）<br>从 <code>self.waiting</code> 拉新请求， 尝试 chunked prefill — 一次 step 不跑完整个 prompt， 分多个 chunk 边 prefill 边和 decode 混跑。</li>
   </ol>
 
-  <p>这种"Phase A + Phase B 在同一 step 里混跑"是 vLLM <strong>continuous batching</strong> 的精髓。"continuous" 不是"不停跑"，而是"prefill 和 decode 在 batch 维度共存"。</p>
+  <p lang="en">Mixing Phase A and Phase B in the same step is the essence of vLLM's <strong>continuous batching</strong>. "Continuous" does not mean "running non-stop" — it means prefill and decode coexist along the batch dimension.</p>
+  <p lang="zh">这种“Phase A + Phase B 在同一 step 里混跑”是 vLLM <strong>continuous batching</strong> 的精髓。 “continuous”不是“不停跑”， 而是“prefill 和 decode 在 batch 维度共存”。</p>
 
-  <h3>Preemption — 当资源不够</h3>
+  <h3 lang="en">Preemption — when resources run tight</h3>
+  <h3 lang="zh">Preemption — 当资源不够</h3>
 
-  <p>line 910 的 <code>_preempt_request</code>：</p>
+  <p lang="en"><code>_preempt_request</code> at line 910:</p>
+  <p lang="zh">line 910 的 <code>_preempt_request</code>：</p>
 
   <pre data-lang="python"><code>def _preempt_request(self, request, timestamp):
     # 把所有 KV blocks 还回 BlockPool (但保留 hash → 后续可能复用)
@@ -1391,51 +1565,80 @@ for i, block_tokens in enumerate(tokenize(prompt).blocks):
     request.status = RequestStatus.WAITING
     self.waiting.prepend_request(request)</code></pre>
 
-  <p><strong>Preempted 请求会丢失它的 KV cache</strong>（虽然 prefix block 因为有 hash 可能在 BlockPool 里被新请求复用，从而部分恢复）。下次被 schedule 时要重新跑 prefill — 这是 vLLM 在内存受限场景下的 graceful degradation。</p>
+  <p lang="en"><strong>A preempted request loses its KV cache</strong> (although prefix blocks keep their hashes and may still be reused from BlockPool, recovering part of the prefix). When scheduled again, it must recompute prefill — vLLM's graceful degradation under memory pressure.</p>
+  <p lang="zh"><strong>被抢占的请求会丢失它的 KV cache</strong>（虽然 prefix block 因为有 hash 可能在 BlockPool 里被后续复用， 从而部分恢复）。 下次被 schedule 时要重新跑 prefill — 这是 vLLM 在内存受限场景下的优雅降级。</p>
 </section>
 
 <!-- M6 ModelRunner -->
 <section id="m6">
-  <h2><span class="num">§ M6 · 40 min</span>GpuModelRunner — <em>seven thousand lines.</em></h2>
+  <h2 lang="en"><span class="num">§ M6 · 40 min</span>GpuModelRunner — <em>seven thousand lines.</em></h2>
+  <h2 lang="zh"><span class="num">§ M6 · 40 分钟</span>GpuModelRunner — <em>七千行巨兽。</em></h2>
 
-  <p>
-    <code>vllm/v1/worker/gpu_model_runner.py</code> 是<strong>整个 vLLM codebase 里最大的单一文件 — 7185 行</strong>。它干的事：
+  <p lang="en">
+    <code>vllm/v1/worker/gpu_model_runner.py</code> is <strong>the largest single file in the entire vLLM codebase — 7185 lines</strong>. What it executes on every step:
+  </p>
+  <p lang="zh">
+    <code>vllm/v1/worker/gpu_model_runner.py</code> 是<strong>整个 vLLM 代码库里最大的单一文件 — 7185 行</strong>。 它干的事：
   </p>
 
-  <ol>
-    <li>从 EngineCore 收 <code>SchedulerOutput</code>（含每个请求的 block_table、要跑的 token 数、采样参数）</li>
-    <li>构造 <code>ForwardContext</code>（含 attention metadata、cuda graph bucket key 等）</li>
-    <li>把 token 张量准备好（concat 所有请求的 input_ids、build position_ids、mask、block table padding）</li>
-    <li>选择 attention backend（FlashAttention / FlashInfer / Triton / ROCm AITER / ...）调它的 <code>init_forward_metadata()</code></li>
+  <ol lang="en">
+    <li>Receive <code>SchedulerOutput</code> from EngineCore (each request's <code>block_table</code>, scheduled token count, and sampling parameters)</li>
+    <li>Construct <code>ForwardContext</code> (attention metadata, CUDA Graph bucket key, etc.)</li>
+    <li>Prepare token tensors (concatenate all requests' <code>input_ids</code>, build <code>position_ids</code>, masks, and block-table padding)</li>
+    <li>Select the attention backend (FlashAttention / FlashInfer / Triton / ROCm AITER / ...) and call its <code>init_forward_metadata()</code></li>
+    <li>Call <code>model.forward(input_ids, positions, attn_metadata, kv_caches)</code></li>
+    <li>Run sampling (<code>top_k</code> / <code>top_p</code> / temperature / structured-output mask)</li>
+    <li>Write new states into the KV cache (kernel-level) and append to blocks</li>
+    <li>Construct <code>ModelRunnerOutput</code> and return it to EngineCore</li>
+  </ol>
+  <ol lang="zh">
+    <li>从 EngineCore 收 <code>SchedulerOutput</code>（含每个请求的 <code>block_table</code>、要跑的 token 数、采样参数）</li>
+    <li>构造 <code>ForwardContext</code>（含 attention metadata、CUDA Graph bucket key 等）</li>
+    <li>把 token 张量准备好（concat 所有请求的 <code>input_ids</code>， 构造 <code>position_ids</code>、mask、block table padding）</li>
+    <li>选择 attention 后端（FlashAttention / FlashInfer / Triton / ROCm AITER / ...）调它的 <code>init_forward_metadata()</code></li>
     <li>调 <code>model.forward(input_ids, positions, attn_metadata, kv_caches)</code></li>
-    <li>跑 sampling（top_k / top_p / temperature / 结构化生成 mask）</li>
-    <li>把 token 写回 KV cache（kernel-level）+ append 到 block</li>
+    <li>跑 sampling（<code>top_k</code> / <code>top_p</code> / temperature / 结构化生成 mask）</li>
+    <li>把 token 写回 KV cache（kernel 级别）+ append 到 block</li>
     <li>构造 <code>ModelRunnerOutput</code> 还给 EngineCore</li>
   </ol>
 
-  <p>它为什么这么大？因为它要支持：</p>
+  <p lang="en">Why is it so huge? Because it has to support:</p>
+  <p lang="zh">它为什么这么大？ 因为它要支持：</p>
 
-  <ul>
-    <li>CUDA Graph capture（多个 batch size bucket）+ 不 capture 的 fallback</li>
+  <ul lang="en">
+    <li>CUDA Graph capture (across multiple batch-size buckets) + eager fallback</li>
+    <li>Forward-pass differences across model architectures (dense / MoE / Mamba / multimodal)</li>
+    <li>LoRA / multi-adapter switching</li>
+    <li>Speculative decoding (two-step draft + verify)</li>
+    <li>All-to-all communication for EP (Expert Parallel) MoE</li>
+    <li>Mixed-precision (FP16 / BF16 / FP8 / INT4) paths</li>
+  </ul>
+  <ul lang="zh">
+    <li>CUDA Graph capture（多个 batch size bucket）+ 非 capture 的 fallback</li>
     <li>不同模型架构（dense / MoE / Mamba / 多模态）的 forward 差异</li>
     <li>LoRA / 多 adapter 切换</li>
-    <li>Speculative decoding（draft + verify 两步走）</li>
-    <li>EP (Expert Parallel) MoE 的 all-to-all 通信</li>
-    <li>Mixed-precision (FP16 / BF16 / FP8 / INT4) 路径</li>
+    <li>投机解码（draft + verify 两步走）</li>
+    <li>EP（Expert Parallel）MoE 的 all-to-all 通信</li>
+    <li>混合精度（FP16 / BF16 / FP8 / INT4）路径</li>
   </ul>
 
-  <p>每多一种"feature"都给这个类加几百行。这是大部分 inference engine 都会遇到的"巨型类陷阱"。vLLM 走的路是用 Mixin 拆（<code>ec_connector_model_runner_mixin</code> / <code>kv_connector_model_runner_mixin</code> / <code>lora_model_runner_mixin</code>）— 跟 SGLang Scheduler 是同一种应对策略。</p>
+  <p lang="en">Every new feature adds another few hundred lines to this class — the "god-class trap" that almost every inference engine hits. vLLM responds by splitting out mixins (<code>ec_connector_model_runner_mixin</code> / <code>kv_connector_model_runner_mixin</code> / <code>lora_model_runner_mixin</code>) — the same strategy SGLang uses for its Scheduler.</p>
+  <p lang="zh">每多一种功能特性都会给这个类加几百行。 这是大部分推理引擎都会遇到的“巨型类陷阱”。 vLLM 走的路是用 Mixin 拆（<code>ec_connector_model_runner_mixin</code> / <code>kv_connector_model_runner_mixin</code> / <code>lora_model_runner_mixin</code>）— 跟 SGLang 的 Scheduler 是同一种应对策略。</p>
 </section>
 
 <!-- M7 M8 Attention Backends + ROCm -->
 <section id="m7">
-  <h2><span class="num">§ M7 / M8 · 45 min</span>Backends, <i>twenty of them.</i></h2>
+  <h2 lang="en"><span class="num">§ M7 / M8 · 45 min</span>Backends, <i>twenty of them.</i></h2>
+  <h2 lang="zh"><span class="num">§ M7 / M8 · 45 分钟</span>注意力后端， <i>足足二十个。</i></h2>
 
-  <p>
-    <code>vllm/v1/attention/backends/</code> 有 20 个 attention 实现，全部实现同一个 <code>AttentionBackend</code> 抽象（<code>backend.py</code>）。<code>registry.py</code> 维护名字 → class 映射，<code>selector.py</code> 自动选择（根据模型架构和硬件）。
+  <p lang="en">
+    <code>vllm/v1/attention/backends/</code> holds 20 attention implementations, all implementing the same <code>AttentionBackend</code> abstraction (<code>backend.py</code>). <code>registry.py</code> maintains the name-to-class mapping, and <code>selector.py</code> picks one automatically from the model architecture and hardware.
+  </p>
+  <p lang="zh">
+    <code>vllm/v1/attention/backends/</code> 有 20 个 attention 实现， 全部实现同一个 <code>AttentionBackend</code> 抽象（<code>backend.py</code>）。 <code>registry.py</code> 维护名字 → class 映射， <code>selector.py</code> 根据模型架构和硬件自动选择。
   </p>
 
-  <table>
+  <table lang="en">
     <thead><tr><th>Family</th><th>Files</th><th>Lines</th></tr></thead>
     <tbody>
       <tr><td>Flash family</td><td><code>flash_attn</code>, <code>flash_attn_diffkv</code>, <code>flashinfer</code></td><td>1236 + 321 + 1969</td></tr>
@@ -1445,38 +1648,69 @@ for i, block_tokens in enumerate(tokenize(prompt).blocks):
       <tr><td>CPU</td><td><code>cpu_attn</code></td><td>545</td></tr>
       <tr><td>State space</td><td><code>mamba_attn</code>, <code>mamba1_attn</code>, <code>mamba2_attn</code>, <code>gdn_attn</code>, <code>linear_attn</code>, <code>short_conv_attn</code></td><td>588 + 64 + 171 + 475 + 93 + 34</td></tr>
       <tr><td>Quantized</td><td><code>turboquant_attn</code></td><td>906</td></tr>
+      <tr><td>MLA</td><td><code>mla/</code> (subdirectory)</td><td>Multiple files</td></tr>
+    </tbody>
+  </table>
+  <table lang="zh">
+    <thead><tr><th>后端家族</th><th>文件</th><th>行数</th></tr></thead>
+    <tbody>
+      <tr><td>Flash 系列</td><td><code>flash_attn</code>, <code>flash_attn_diffkv</code>, <code>flashinfer</code></td><td>1236 + 321 + 1969</td></tr>
+      <tr><td>Triton</td><td><code>triton_attn</code></td><td>774</td></tr>
+      <tr><td>Flex</td><td><code>flex_attention</code></td><td>1217</td></tr>
+      <tr><td><strong>ROCm</strong></td><td><strong><code>rocm_aiter_fa</code> · <code>rocm_aiter_unified_attn</code> · <code>rocm_attn</code></strong></td><td><strong>1471 + 304 + 545</strong></td></tr>
+      <tr><td>CPU</td><td><code>cpu_attn</code></td><td>545</td></tr>
+      <tr><td>状态空间</td><td><code>mamba_attn</code>, <code>mamba1_attn</code>, <code>mamba2_attn</code>, <code>gdn_attn</code>, <code>linear_attn</code>, <code>short_conv_attn</code></td><td>588 + 64 + 171 + 475 + 93 + 34</td></tr>
+      <tr><td>量化</td><td><code>turboquant_attn</code></td><td>906</td></tr>
       <tr><td>MLA</td><td><code>mla/</code>（子目录）</td><td>多文件</td></tr>
     </tbody>
   </table>
 
-  <h3>ROCm 三件套</h3>
+  <h3 lang="en">The ROCm trio</h3>
+  <h3 lang="zh">ROCm 三件套</h3>
 
-  <p>vLLM 在 AMD 上有<strong>三个</strong> attention backend，对应三种策略：</p>
+  <p lang="en">On AMD GPUs, vLLM ships <strong>three</strong> attention backends, corresponding to three strategies:</p>
+  <p lang="zh">vLLM 在 AMD 上有<strong>三个</strong> attention 后端， 对应三种策略：</p>
 
-  <table>
+  <table lang="en">
     <thead><tr><th>Backend</th><th>What</th><th>When</th></tr></thead>
     <tbody>
-      <tr><td><code>rocm_aiter_fa.py</code> (1471 行)</td><td>★ 调 AITER 的 FlashAttention kernel（CK 实现）</td><td>MI300X+ · 默认主力</td></tr>
-      <tr><td><code>rocm_aiter_unified_attn.py</code> (304)</td><td>AITER unified attention（统一 prefill+decode 入口）</td><td>较新模型</td></tr>
-      <tr><td><code>rocm_attn.py</code> (545)</td><td>ROCm 通用 fallback（不依赖 AITER）</td><td>老硬件 / AITER 不支持的形状</td></tr>
+      <tr><td><code>rocm_aiter_fa.py</code> (1471 lines)</td><td>★ Calls AITER's FlashAttention kernel (CK implementation)</td><td>MI300X+ · default workhorse</td></tr>
+      <tr><td><code>rocm_aiter_unified_attn.py</code> (304)</td><td>AITER unified attention (single prefill + decode entry point)</td><td>Newer models</td></tr>
+      <tr><td><code>rocm_attn.py</code> (545)</td><td>Generic ROCm fallback (no AITER dependency)</td><td>Older hardware / shapes unsupported by AITER</td></tr>
+    </tbody>
+  </table>
+  <table lang="zh">
+    <thead><tr><th>后端</th><th>机制</th><th>适用场景</th></tr></thead>
+    <tbody>
+      <tr><td><code>rocm_aiter_fa.py</code>（1471 行）</td><td>★ 调 AITER 的 FlashAttention kernel（CK 实现）</td><td>MI300X+ · 默认主力</td></tr>
+      <tr><td><code>rocm_aiter_unified_attn.py</code>（304）</td><td>AITER unified attention（统一 prefill + decode 入口）</td><td>较新模型</td></tr>
+      <tr><td><code>rocm_attn.py</code>（545）</td><td>ROCm 通用 fallback（不依赖 AITER）</td><td>老硬件 / AITER 不支持的形状</td></tr>
     </tbody>
   </table>
 
-  <p>跟 SGLang 的<strong>单一 <code>aiter_backend.py</code>（3284 行）</strong>对比 — vLLM 把 AITER 调用拆得更细，可读性更好，但加新 ROCm-specific 优化时要看清楚改哪一个。</p>
+  <p lang="en">Compared with SGLang's <strong>single <code>aiter_backend.py</code> (3284 lines)</strong>, vLLM splits AITER calls more finely for better readability — though when adding a new ROCm-specific optimization, you need to check carefully which backend to modify.</p>
+  <p lang="zh">跟 SGLang 的<strong>单一 <code>aiter_backend.py</code>（3284 行）</strong>对比 — vLLM 把 AITER 调用拆得更细， 可读性更好， 但加新 ROCm 专属优化时要看清楚改哪一个。</p>
 
   <div class="note">
-    <div class="label">关键对比 · ROCm SUPPORT MATURITY</div>
-    <p>vLLM 的 ROCm 支持比 SGLang 更<strong>结构化</strong> — 它把 AITER 包装在 <code>vllm/_aiter_ops.py</code>（顶层 module）里，attention 层只是消费者。改 AITER 集成时改 <code>_aiter_ops.py</code> 一处即可，attention backend 自动跟着走。SGLang 是<strong>把 AITER 调用直接写在 attention backend 里</strong>，更扁但耦合更深。</p>
-    <p>对你的工作：在 vLLM 上加 AITER 新 kernel 时，先改 <code>vllm/_aiter_ops.py</code> 暴露 API，再在 3 个 ROCm backend 里选择消费方式。</p>
+    <div class="label" lang="en">Key Comparison · ROCm SUPPORT MATURITY</div>
+    <div class="label" lang="zh">关键对比 · ROCm 支持成熟度</div>
+    <div lang="en">
+      <p>vLLM's ROCm support is more <strong>structured</strong> than SGLang's — it wraps AITER in a top-level module (<code>vllm/_aiter_ops.py</code>), leaving the attention layer as a consumer. Updating AITER integration only requires editing <code>_aiter_ops.py</code> in one place and the attention backends follow automatically. SGLang writes AITER calls <strong>directly inside the attention backend</strong> — flatter, but more tightly coupled.</p>
+      <p>For your work: when adding a new AITER kernel to vLLM, expose the API in <code>vllm/_aiter_ops.py</code> first, then choose how the 3 ROCm backends consume it.</p>
+    </div>
+    <div lang="zh">
+      <p>vLLM 的 ROCm 支持比 SGLang 更<strong>结构化</strong> — 它把 AITER 包装在 <code>vllm/_aiter_ops.py</code>（顶层模块）里， attention 层只是消费者。 改 AITER 集成时改 <code>_aiter_ops.py</code> 一处即可， attention 后端自动跟着走。 SGLang 是<strong>把 AITER 调用直接写在 attention backend 里</strong>， 更扁但耦合更深。</p>
+      <p>对你的工作： 在 vLLM 上加 AITER 新 kernel 时， 先改 <code>vllm/_aiter_ops.py</code> 暴露 API， 再在 3 个 ROCm 后端里选择消费方式。</p>
+    </div>
   </div>
 </section>
 
 <!-- =============== PLATE IV: SGLang vs vLLM =============== -->
 <section id="vs" class="plate wide">
   <div class="plate-meta">
-    <span class="num">Plate IV — Two engines, side by side</span>
-    <span class="name">vLLM and SGLang, where they converge and diverge</span>
-    <span class="scale">comparative</span>
+    <span class="num"><span lang="en">Plate IV — Two engines, side by side</span><span lang="zh">图版 IV — 双引擎并置对照</span></span>
+    <span class="name"><span lang="en">vLLM and SGLang, where they converge and diverge</span><span lang="zh">vLLM 与 SGLang 的同归与分流</span></span>
+    <span class="scale"><span lang="en">comparative</span><span lang="zh">横向对比</span></span>
   </div>
   <svg viewBox="0 0 1200 580" preserveAspectRatio="xMidYMid meet" role="img">
     <defs>
@@ -1578,52 +1812,71 @@ for i, block_tokens in enumerate(tokenize(prompt).blocks):
       <text x="110" y="22" text-anchor="middle" class="diag-text tiny gold" style="font-style:italic;">Same problem · two abstractions</text>
     </g>
   </svg>
-  <div class="caption">
-    两个系统解决同一个问题（高吞吐 LLM 推理），但底层抽象选了不同路径：vLLM 走"物理 block + hash"，SGLang 走"逻辑 prefix + 树"。两条路最终都会做 prefix caching、chunked prefill、speculative decoding — 但<strong>底层抽象的选择决定了哪种 workload 更舒服</strong>。短回复的 OpenAI compat API：vLLM 略好；多轮 + 结构化生成：SGLang 略好。在 AMD MI300X 上：两者都能跑，AITER 集成 vLLM 更结构化，SGLang 更直接。
+  <div class="caption" lang="en">
+    Both systems solve the same problem (high-throughput LLM serving), yet chose different foundational abstractions: vLLM picks "physical blocks + hash chain," while SGLang picks "logical prefixes + radix tree." Both paths eventually deliver prefix caching, chunked prefill, and speculative decoding — but <strong>the underlying abstraction dictates which workloads feel most natural</strong>. Short-response OpenAI-compatible serving favors vLLM slightly; multi-turn and structured generation favor SGLang slightly. On AMD MI300X, both run well: vLLM's AITER integration is more structured, while SGLang's is more direct.
+  </div>
+  <div class="caption" lang="zh">
+    两个系统解决同一个问题（高吞吐 LLM 推理）， 但底层抽象选了不同路径： vLLM 走“物理 block + 哈希”， SGLang 走“逻辑 prefix + 树”。 两条路最终都会做 prefix caching、chunked prefill、speculative decoding — 但<strong>底层抽象的选择决定了哪种负载更舒服</strong>。 短回复的 OpenAI 兼容 API： vLLM 略好；多轮 + 结构化生成： SGLang 略好。 在 AMD MI300X 上： 两者都能跑， AITER 集成 vLLM 更结构化， SGLang 更直接。
   </div>
 </section>
 
 <!-- Reefs -->
 <section id="reefs">
-  <h2><span class="num">§ Reefs · five</span>What to <i>avoid running aground.</i></h2>
+  <h2 lang="en"><span class="num">§ Reefs · five</span>What to <i>avoid running aground.</i></h2>
+  <h2 lang="zh"><span class="num">§ 暗礁 · 五处</span>行船务必<i>避开的险滩。</i></h2>
 
-  <p class="lede">读 vLLM 时最容易触礁的几处。</p>
+  <p class="lede" lang="en">The five spots where reading or hacking on vLLM is easiest to run aground.</p>
+  <p class="lede" lang="zh">读 vLLM 时最容易触礁的几处。</p>
 
   <div class="reef">
-    <div class="label">Reef N° 1 · v0 vs v1 — two universes</div>
-    <p><code>vllm/engine/</code>（老 v0）和 <code>vllm/v1/engine/</code>（新 v1）<strong>都还在 codebase 里</strong>。看老 issue / 老 blog post 时引用的 <code>LLMEngine</code> 可能是 v0 那个，跟你实际在跑的 v1 EngineCore 完全不同对象。改代码前先 <code>grep "VLLM_USE_V1"</code> 确认 codepath。</p>
+    <div class="label" lang="en">Reef N° 1 · v0 vs v1 — two universes</div>
+    <div class="label" lang="zh">暗礁 № 1 · v0 与 v1 — 两个平行宇宙</div>
+    <p lang="en">Both <code>vllm/engine/</code> (legacy v0) and <code>vllm/v1/engine/</code> (new v1) <strong>still live in the codebase</strong>. An <code>LLMEngine</code> referenced in an older issue or blog post may be the v0 class — a completely different object from the v1 EngineCore you are actually running. Always run <code>grep "VLLM_USE_V1"</code> to confirm your codepath before editing.</p>
+    <p lang="zh"><code>vllm/engine/</code>（老 v0）和 <code>vllm/v1/engine/</code>（新 v1）<strong>都还在代码库里</strong>。 看老 issue / 老博客时引用的 <code>LLMEngine</code> 可能是 v0 那个， 跟你实际在跑的 v1 EngineCore 完全不是同一个对象。 改代码前先 <code>grep "VLLM_USE_V1"</code> 确认执行路径。</p>
   </div>
 
   <div class="reef">
-    <div class="label">Reef N° 2 · Block size 是 hash 函数的隐式参数</div>
-    <p>BlockPool 的 prefix caching 依赖每个 block 的 hash 包含父 block 的 hash。如果你<strong>改 block_size</strong>（默认 16），所有现存的 cache 都失效，因为 hash 计算变了。重启 vLLM 服务后必然 cold start。改 block_size 是个有副作用的运维操作。</p>
+    <div class="label" lang="en">Reef N° 2 · Block size is an implicit parameter of the hash function</div>
+    <div class="label" lang="zh">暗礁 № 2 · Block size 是哈希函数的隐式参数</div>
+    <p lang="en">BlockPool's prefix caching relies on each block hash incorporating its parent block's hash. If you <strong>change <code>block_size</code></strong> (default 16), every existing cached entry is invalidated because the hash calculation shifts, forcing a cold start after restart. Changing <code>block_size</code> is an operational change with side effects.</p>
+    <p lang="zh">BlockPool 的 prefix caching 依赖每个 block 的 hash 包含父 block 的 hash。 如果你<strong>改 <code>block_size</code></strong>（默认 16）， 所有现存的 cache 都会失效， 因为 hash 计算变了。 重启 vLLM 服务后必然 cold start。 改 <code>block_size</code> 是个有副作用的运维操作。</p>
   </div>
 
   <div class="reef">
-    <div class="label">Reef N° 3 · Preempted 请求不一定能复用 cache</div>
-    <p><code>_preempt_request</code> 释放 KV blocks 回 pool，但<strong>BlockPool 可能在下次 schedule 时已经把这些 block 分配给别的请求</strong>了。所谓"hash 仍在 map 里"只在 block 还没被复用前才有效。preemption + 高 KV 压力的场景下，"复用率"是个统计平均，不是保证。</p>
+    <div class="label" lang="en">Reef N° 3 · Preempted requests are not guaranteed cache reuse</div>
+    <div class="label" lang="zh">暗礁 № 3 · 被抢占的请求不一定能复用缓存</div>
+    <p lang="en"><code>_preempt_request</code> returns KV blocks to the pool, but <strong>BlockPool may already have reassigned those blocks to other requests</strong> before the next scheduling step. "The hash stays in the map" only holds until the block is reused elsewhere. Under preemption and heavy KV pressure, cache reuse is a statistical average, not a guarantee.</p>
+    <p lang="zh"><code>_preempt_request</code> 释放 KV blocks 回 pool， 但 <strong>BlockPool 可能在下次 schedule 时已经把这些 block 分配给别的请求</strong>了。 所谓“hash 仍在 map 里”只在 block 还没被复用前才有效。 在 preemption + 高 KV 压力的场景下， “复用率”是个统计平均， 不是保证。</p>
   </div>
 
   <div class="reef">
-    <div class="label">Reef N° 4 · GpuModelRunner 的 mixin 拆分易看漏</div>
-    <p>7185 行的 <code>GpuModelRunner</code> 用了 5+ 个 mixin（<code>kv_connector_model_runner_mixin</code> / <code>lora_*</code> / <code>ec_connector_*</code>）。grep 某个方法时可能找不到 — 它在 mixin 里。读 forward path 时一定要先看 <code>class GpuModelRunner(...)</code> 的所有父类。</p>
+    <div class="label" lang="en">Reef N° 4 · GpuModelRunner's mixin split is easy to miss</div>
+    <div class="label" lang="zh">暗礁 № 4 · GpuModelRunner 的 Mixin 拆分易看漏</div>
+    <p lang="en">The 7185-line <code>GpuModelRunner</code> inherits from 5+ mixins (<code>kv_connector_model_runner_mixin</code> / <code>lora_*</code> / <code>ec_connector_*</code>). Grepping <code>gpu_model_runner.py</code> for a method can come up empty — it lives in a mixin. When reading the forward path, always check every base class of <code>class GpuModelRunner(...)</code> first.</p>
+    <p lang="zh">7185 行的 <code>GpuModelRunner</code> 用了 5+ 个 mixin（<code>kv_connector_model_runner_mixin</code> / <code>lora_*</code> / <code>ec_connector_*</code>）。 grep 某个方法时可能找不到 — 它在 mixin 里。 读 forward 路径时一定要先看 <code>class GpuModelRunner(...)</code> 的所有父类。</p>
   </div>
 
   <div class="reef">
-    <div class="label">Reef N° 5 · Attention backend selector 是隐式自动的</div>
-    <p>用户不指定时 <code>v1/attention/selector.py</code> 会根据模型架构 + 硬件自动选 backend。在 MI300X 上跑 Llama-3 默认会选 <code>rocm_aiter_fa</code>，但跑 DeepSeek-V3（MLA）可能选 <code>triton_attn</code> 或 fallback。<strong>跑 benchmark 时务必打印实际选中的 backend</strong>，不要假设。</p>
+    <div class="label" lang="en">Reef N° 5 · Attention backend selection is implicit and automatic</div>
+    <div class="label" lang="zh">暗礁 № 5 · Attention 后端选择是隐式自动的</div>
+    <p lang="en">When unspecified, <code>v1/attention/selector.py</code> chooses a backend automatically based on model architecture and hardware. On MI300X, Llama-3 defaults to <code>rocm_aiter_fa</code>, while DeepSeek-V3 (MLA) may pick <code>triton_attn</code> or a fallback. <strong>Always print the actual selected backend when benchmarking</strong> — never assume.</p>
+    <p lang="zh">用户不指定时 <code>v1/attention/selector.py</code> 会根据模型架构 + 硬件自动选后端。 在 MI300X 上跑 Llama-3 默认会选 <code>rocm_aiter_fa</code>， 但跑 DeepSeek-V3（MLA）可能选 <code>triton_attn</code> 或 fallback。 <strong>跑 benchmark 时务必打印实际选中的后端</strong>， 不要假设。</p>
   </div>
 </section>
 
 <!-- AMD playbook -->
 <section id="amd">
-  <h2><span class="num">§ AMD bearings · for Jhin</span>Where to <i>start touching.</i></h2>
+  <h2 lang="en"><span class="num">§ AMD bearings · for Jhin</span>Where to <i>start touching.</i></h2>
+  <h2 lang="zh"><span class="num">§ AMD 航向 · 予 Jhin</span>从哪里<i>切入动手。</i></h2>
 
-  <p>三个具体起手点，对应你 multi-agent kernel optimization 的两个 ultimate goal。</p>
+  <p lang="en">Three concrete starting points mapped to the two ultimate goals of your multi-agent kernel optimization work.</p>
+  <p lang="zh">三个具体起手点， 对应你 multi-agent kernel optimization 的两个终极目标。</p>
 
-  <h3>1 · 在 vLLM 上跑 MI300X 性能 baseline</h3>
+  <h3 lang="en">1 · Run an MI300X performance baseline on vLLM</h3>
+  <h3 lang="zh">1 · 在 vLLM 上跑 MI300X 性能基线</h3>
 
-  <p>vLLM 的 ROCm 路径比 SGLang 更结构化 — 适合做<strong>横向对比基准</strong>：</p>
+  <p lang="en">vLLM's ROCm path is more structured than SGLang's — ideal for a <strong>cross-engine reference baseline</strong>:</p>
+  <p lang="zh">vLLM 的 ROCm 路径比 SGLang 更结构化 — 适合做<strong>横向对比基准</strong>：</p>
 
   <pre data-lang="bash"><code># 用 vLLM 跑同一个 model 做参照
 VLLM_USE_V1=1 vllm serve meta-llama/Llama-3-70B \
@@ -1638,11 +1891,14 @@ python -m sglang.launch_server \
   --tp 8 \
   --attention-backend aiter</code></pre>
 
-  <p>用两边自带的 <code>benchmarks/</code> 跑同一组 trace，对比 throughput / TTFT / ITL。这是你 AMD performance database 的第一行数据。</p>
+  <p lang="en">Run the same trace through both repos' built-in <code>benchmarks/</code> to compare throughput / TTFT / ITL. That becomes row one of your AMD performance database.</p>
+  <p lang="zh">用两边自带的 <code>benchmarks/</code> 跑同一组 trace， 对比 throughput / TTFT / ITL。 这是你 AMD 性能数据库的第一行数据。</p>
 
-  <h3>2 · 改 _aiter_ops.py 加你的新 kernel</h3>
+  <h3 lang="en">2 · Edit <code>_aiter_ops.py</code> to plug in a new kernel</h3>
+  <h3 lang="zh">2 · 改 <code>_aiter_ops.py</code> 接入新 kernel</h3>
 
-  <p>当你 multi-agent 系统跑出一个比当前 AITER kernel 更快的 attention variant，<strong>vLLM 集成路径只需改一个文件</strong>：</p>
+  <p lang="en">When your multi-agent system discovers an attention variant faster than the current AITER kernel, <strong>integrating it into vLLM touches just one file</strong>:</p>
+  <p lang="zh">当你 multi-agent 系统跑出一个比当前 AITER kernel 更快的 attention 变体， <strong>vLLM 集成路径只需改一个文件</strong>：</p>
 
   <pre data-lang="python · vllm/_aiter_ops.py"><code># 添加一个新的 wrapper
 def my_faster_attn(q, k, v, ...):
@@ -1650,18 +1906,26 @@ def my_faster_attn(q, k, v, ...):
     from my_kernels import fast_attn_v2
     return fast_attn_v2(q, k, v, ...)</code></pre>
 
-  <p>然后在 <code>rocm_aiter_fa.py</code> 的 <code>forward_extend</code> / <code>forward_decode</code> 里替换调用。这种"先暴露 API，再选择消费方"的两层结构让 kernel 实验非常快。</p>
+  <p lang="en">Then swap the call site inside <code>forward_extend</code> / <code>forward_decode</code> in <code>rocm_aiter_fa.py</code>. This two-layer split ("expose API first, pick consumer second") keeps kernel experimentation fast.</p>
+  <p lang="zh">然后在 <code>rocm_aiter_fa.py</code> 的 <code>forward_extend</code> / <code>forward_decode</code> 里替换调用。 这种“先暴露 API， 再选择消费方”的两层结构让 kernel 实验非常快。</p>
 
-  <h3>3 · 抄 vLLM 的 _aiter_ops.py 模式做你自己的 kernel package</h3>
+  <h3 lang="en">3 · Copy vLLM's <code>_aiter_ops.py</code> pattern for your own kernel package</h3>
+  <h3 lang="zh">3 · 借鉴 vLLM 的 <code>_aiter_ops.py</code> 模式封装自有 kernel 包</h3>
 
-  <p>SGLang 的 <code>sgl-kernel</code> 是独立 wheel 包；vLLM 的 <code>_aiter_ops.py</code> 是<strong>顶层 module 层级的 wrapper</strong>。两种都是把"kernel"和"使用 kernel 的代码"解耦的有效手段。对你的 multi-agent kernel optimization 系统：</p>
+  <p lang="en">SGLang's <code>sgl-kernel</code> is a standalone wheel; vLLM's <code>_aiter_ops.py</code> is a <strong>top-level module wrapper</strong>. Both effectively decouple kernels from the code that calls them. For your multi-agent kernel optimization system:</p>
+  <p lang="zh">SGLang 的 <code>sgl-kernel</code> 是独立 wheel 包；vLLM 的 <code>_aiter_ops.py</code> 是<strong>顶层模块层级的 wrapper</strong>。 两种都是把“kernel”和“使用 kernel 的代码”解耦的有效手段。 对你的 multi-agent kernel optimization 系统：</p>
 
-  <ul>
-    <li>短期：用 <code>_aiter_ops.py</code> 这种<strong>顶层 wrapper</strong> 模式 — kernel 改进无需碰各个 backend 文件</li>
-    <li>长期：做成<strong>独立 wheel 包</strong>（学 sgl-kernel），让 vLLM / SGLang / 其他 inference engine 都能直接 import</li>
+  <ul lang="en">
+    <li>Short term: use the <code>_aiter_ops.py</code> <strong>top-level wrapper</strong> pattern — kernel improvements land without touching individual backend files</li>
+    <li>Long term: ship a <strong>standalone wheel package</strong> (following <code>sgl-kernel</code>) so vLLM / SGLang / other inference engines can import it directly</li>
+  </ul>
+  <ul lang="zh">
+    <li>短期： 用 <code>_aiter_ops.py</code> 这种<strong>顶层 wrapper</strong> 模式 — kernel 改进无需碰各个后端文件</li>
+    <li>长期： 做成<strong>独立 wheel 包</strong>（学 <code>sgl-kernel</code>）， 让 vLLM / SGLang / 其他推理引擎都能直接 import</li>
   </ul>
 
-  <p>这是 leverage 你工作的双层路径 — 先在一个引擎上做出收益，再独立发行让生态都受益。</p>
+  <p lang="en">That gives your work a two-stage multiplier — land gains on one engine first, then publish independently so the wider ecosystem benefits.</p>
+  <p lang="zh">这是放大你工作收益的双层路径 — 先在一个引擎上做出收益， 再独立发行让生态都受益。</p>
 </section>
 
 <!-- Epilogue -->
@@ -1672,21 +1936,32 @@ def my_faster_attn(q, k, v, ...):
     <div class="line"></div>
   </div>
 
-  <h2><span class="num">§ Epilogue</span>Three readings, <em>one map.</em></h2>
+  <h2 lang="en"><span class="num">§ Epilogue</span>Three readings, <em>one map.</em></h2>
+  <h2 lang="zh"><span class="num">§ 尾声</span>三篇精读， <em>同一张图。</em></h2>
 
-  <p>
-    File № 001（SkyPilot）讲的是"如何把工作丢到任何云上的任何 GPU"。File № 002（SGLang）讲的是"在那个 GPU 上如何高效跑 LLM 推理"。File № 003（vLLM）也讲推理 — 但用了不同的抽象。这三份合起来读，正好覆盖你 AMD 工作的<strong>完整栈</strong>：
+  <p lang="en">
+    File № 001 (SkyPilot) covered how to send work to any GPU on any cloud. File № 002 (SGLang) covered how to run LLM inference efficiently on that GPU. File № 003 (vLLM) covers inference too — through a different abstraction. Read together, these three span the <strong>full stack</strong> of your AMD work:
+  </p>
+  <p lang="zh">
+    档案 № 001（SkyPilot）讲的是“如何把工作丢到任何云上的任何 GPU”。 档案 № 002（SGLang）讲的是“在那个 GPU 上如何高效跑 LLM 推理”。 档案 № 003（vLLM）也讲推理 — 但用了不同的抽象。 这三份合起来读， 正好覆盖你 AMD 工作的<strong>完整栈</strong>：
   </p>
 
-  <ul>
-    <li><strong>Orchestration 层</strong>（SkyPilot）— 让 multi-agent kernel optimization 系统能在多 MI300X 节点上跑分布式实验</li>
-    <li><strong>Inference 层 A</strong>（SGLang）— 你目前的主力 serving 引擎，了解它的 scheduler / RadixCache 让你能改 / 加 backend</li>
-    <li><strong>Inference 层 B</strong>（vLLM）— 对照系统 + 第二个测试床，跑 baseline + 验证你的 kernel 通用性</li>
+  <ul lang="en">
+    <li><strong>Orchestration layer</strong> (SkyPilot) — lets the multi-agent kernel optimization system run distributed experiments across multiple MI300X nodes</li>
+    <li><strong>Inference layer A</strong> (SGLang) — your current primary serving engine; knowing its scheduler / RadixCache lets you modify or add backends</li>
+    <li><strong>Inference layer B</strong> (vLLM) — reference engine + second testbed for running baselines and validating kernel portability</li>
+  </ul>
+  <ul lang="zh">
+    <li><strong>编排层</strong>（SkyPilot）— 让 multi-agent kernel optimization 系统能在多 MI300X 节点上跑分布式实验</li>
+    <li><strong>推理层 A</strong>（SGLang）— 你目前的主力 serving 引擎， 了解它的 scheduler / RadixCache 让你能改 / 加后端</li>
+    <li><strong>推理层 B</strong>（vLLM）— 对照系统 + 第二个测试床， 跑基线 + 验证你的 kernel 通用性</li>
   </ul>
 
-  <p>三个系统在工程上有<strong>同构的设计模式</strong>：(1) 把请求 / 任务 / 配置做成<em>不可变值对象</em>；(2) 把状态 / 物理资源做成<em>可写实体并集中管理</em>；(3) 用<em>异步消息总线</em>解耦组件；(4) 把<em>调度决策</em>和<em>真正干活</em>分到不同进程；(5) 用<em>plugin / abstract base class</em> 让平台扩展低成本。这五点的反复出现告诉你 — 现代分布式 ML 系统在收敛于一组共同的工程姿态。值得把这套姿态吸收进你即将搭的 multi-agent kernel optimization 系统。</p>
+  <p lang="en">All three systems share <strong>isomorphic engineering patterns</strong>: (1) model requests / tasks / configs as <em>immutable value objects</em>; (2) centralize mutable state and physical resources in <em>managed entities</em>; (3) decouple components with an <em>asynchronous message bus</em>; (4) split <em>scheduling decisions</em> and <em>actual execution</em> across separate processes; and (5) keep platform extensions cheap through <em>plugins / abstract base classes</em>. Seeing these five patterns recur tells you that modern distributed ML systems are converging on a shared engineering posture — worth absorbing into the multi-agent kernel optimization system you are about to build.</p>
+  <p lang="zh">三个系统在工程上有<strong>同构的设计模式</strong>： (1) 把请求 / 任务 / 配置做成<em>不可变值对象</em>；(2) 把状态 / 物理资源做成<em>可写实体并集中管理</em>；(3) 用<em>异步消息总线</em>解耦组件；(4) 把<em>调度决策</em>和<em>真正干活</em>分到不同进程；(5) 用<em>plugin / abstract base class</em> 让平台扩展低成本。 这五点的反复出现告诉你 — 现代分布式 ML 系统在收敛于一组共同的工程姿态。 值得把这套姿态吸收进你即将搭的 multi-agent kernel optimization 系统。</p>
 
-  <p style="margin-top:40px; font-style:italic; color:var(--vellum);">— Fin de trilogie.</p>
+  <p lang="en" style="margin-top:40px; font-style:italic; color:var(--vellum);">— Fin de trilogie.</p>
+  <p lang="zh" style="margin-top:40px; font-style:italic; color:var(--vellum);">— 三部曲终。</p>
 </section>
 
 </main>
@@ -1695,31 +1970,63 @@ def my_faster_attn(q, k, v, ...):
 <footer class="colophon">
   <div class="row">
     <div class="col">
-      <h5>Colophon</h5>
-      <p>Source: github.com/vllm-project/vllm</p>
-      <p>Branch: main · 2026-05-12</p>
-      <p>Reading: ~6 h across three sessions</p>
-      <p>Total lines surveyed: 633,079</p>
+      <h5 lang="en">Colophon</h5>
+      <h5 lang="zh">版本说明</h5>
+      <p lang="en">Source: github.com/vllm-project/vllm</p>
+      <p lang="zh">源码： github.com/vllm-project/vllm</p>
+      <p lang="en">Branch: main · 2026-05-12</p>
+      <p lang="zh">分支： main · 2026-05-12</p>
+      <p lang="en">Reading: ~6 h across three sessions</p>
+      <p lang="zh">精读： 约 6 小时， 分三次完成</p>
+      <p lang="en">Total lines surveyed: 633,079</p>
+      <p lang="zh">通览代码行数： 633,079</p>
     </div>
     <div class="col">
-      <h5>Typography</h5>
-      <p>Display — Cormorant Garamond, italic</p>
-      <p>Body — Spectral</p>
-      <p>Mono — IBM Plex Mono</p>
+      <h5 lang="en">Typography</h5>
+      <h5 lang="zh">字体</h5>
+      <p lang="en">Display — Cormorant Garamond, italic</p>
+      <p lang="zh">标题 — Cormorant Garamond, italic</p>
+      <p lang="en">Body — Spectral</p>
+      <p lang="zh">正文 — Spectral</p>
+      <p lang="en">Mono — IBM Plex Mono</p>
+      <p lang="zh">等宽 — IBM Plex Mono</p>
     </div>
     <div class="col">
-      <h5>Palette</h5>
+      <h5 lang="en">Palette</h5>
+      <h5 lang="zh">配色</h5>
       <p>abyss · cream · gold · teal · coral</p>
-      <p>after navigational charts, ca. 1745</p>
+      <p lang="en">after navigational charts, ca. 1745</p>
+      <p lang="zh">取自航海图， 约 1745 年</p>
     </div>
     <div class="col">
-      <h5>Compiled for</h5>
-      <p>Jhin Pan · AMD Spring 2026 Intern</p>
-      <p>MAS for Kernel Optimization</p>
+      <h5 lang="en">Compiled for</h5>
+      <h5 lang="zh">编纂予</h5>
+      <p lang="en">Jhin Pan · AMD Spring 2026 Intern</p>
+      <p lang="zh">Jhin Pan · AMD 2026 春季实习生</p>
+      <p lang="en">MAS for Kernel Optimization</p>
+      <p lang="zh">面向 Kernel 优化的多智能体系统</p>
       <p>panjin1221@gmail.com</p>
     </div>
   </div>
 </footer>
+
+<script>
+(function() {
+  var KEY = 'jinnpan-source-lang', LEGACY = 'vllm-source-lang', body = document.body, stored = null;
+  try {
+    var primary = localStorage.getItem(KEY);
+    stored = (primary === 'en' || primary === 'zh') ? primary : localStorage.getItem(LEGACY);
+  } catch (e) {}
+  if (stored === 'en' || stored === 'zh') { body.setAttribute('data-lang', stored); }
+  else { var nav = (navigator.language || 'en').toLowerCase(); body.setAttribute('data-lang', nav.indexOf('zh') === 0 ? 'zh' : 'en'); }
+  document.querySelectorAll('.lang-toggle button[data-set]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var v = btn.getAttribute('data-set'); body.setAttribute('data-lang', v);
+      try { localStorage.setItem(KEY, v); } catch (e) {}
+    });
+  });
+})();
+</script>
 
 </body>
 </html>

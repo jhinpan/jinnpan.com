@@ -1219,7 +1219,7 @@ body[data-lang="zh"] [lang="en"]:not(html){display:none !important}
 </div>
 <script>
 (function() {
-  var KEY = 'flydsl-compiler-redesign-source-lang', body = document.body, stored = null;
+  var KEY = 'jinnpan-source-lang', body = document.body, stored = null;
   try { stored = localStorage.getItem(KEY); } catch (e) {}
   if (stored === 'en' || stored === 'zh') { body.setAttribute('data-lang', stored); }
   else { var nav = (navigator.language || 'en').toLowerCase(); body.setAttribute('data-lang', nav.indexOf('zh') === 0 ? 'zh' : 'en'); }

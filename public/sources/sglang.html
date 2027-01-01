@@ -776,35 +776,84 @@ sup.ref {
   .article h2 { margin: 72px 0 24px; }
   .cover .lab-stamp { display: none; }
 }
+
+/* ============ LANGUAGE TOGGLE ============ */
+.lang-toggle {
+  position: fixed;
+  top: 20px;
+  right: 24px;
+  z-index: 120;
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+  background: rgba(244, 237, 224, 0.9);
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  padding: 3px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 16px rgba(26, 22, 18, 0.12);
+}
+.lang-toggle button {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-mid);
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  padding: 5px 13px;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
+}
+.lang-toggle button:hover { color: var(--cobalt); }
+body[data-lang="en"] .lang-toggle button[data-set="en"],
+body[data-lang="zh"] .lang-toggle button[data-set="zh"] {
+  color: var(--paper);
+  background: var(--cobalt);
+  font-weight: 600;
+}
+@media (max-width: 768px) {
+  .lang-toggle { top: 12px; right: 12px; }
+}
+
+body[data-lang="en"] [lang="zh"]:not(html) { display: none !important; }
+body[data-lang="zh"] [lang="en"]:not(html) { display: none !important; }
 </style>
 </head>
-<body>
+<body data-lang="en">
+
+<div class="lang-toggle" role="group" aria-label="Language">
+  <button type="button" data-set="en" aria-label="English">EN</button>
+  <button type="button" data-set="zh" aria-label="中文">中文</button>
+</div>
 
 <!-- ============ NAV RAIL ============ -->
 <nav class="rail">
-  <a class="rail-home" href="/sources/">← The Library</a>
+  <a class="rail-home" href="/sources/"><span lang="en">← The Library</span><span lang="zh">← 文库</span></a>
   <div class="brand"><span class="sg">SG</span><span class="lang">Lang</span></div>
-  <div class="ref">FILE № 002 · 2026.05.12</div>
+  <div class="ref"><span lang="en">FILE № 002 · 2026.05.12</span><span lang="zh">档案 № 002 · 2026.05.12</span></div>
 
   <ol>
-    <li><a href="#prologue">Prologue</a></li>
-    <li><a href="#m0">Repo Topology</a></li>
-    <li><a href="#m1">Engine entrypoint</a></li>
-    <li><a href="#m2">IPC · ZMQ mesh</a></li>
-    <li><a href="#m3">Scheduler · overlap</a></li>
-    <li><a href="#m5">RadixCache</a></li>
-    <li><a href="#m6">ModelRunner</a></li>
-    <li><a href="#m7">Attn · AITER</a></li>
-    <li><a href="#m9">sgl-kernel</a></li>
+    <li><a href="#prologue"><span lang="en">Prologue</span><span lang="zh">序言</span></a></li>
+    <li><a href="#m0"><span lang="en">Repo Topology</span><span lang="zh">仓库拓扑</span></a></li>
+    <li><a href="#m1"><span lang="en">Engine entrypoint</span><span lang="zh">Engine 入口</span></a></li>
+    <li><a href="#m2"><span lang="en">IPC · ZMQ mesh</span><span lang="zh">IPC · ZMQ 总线</span></a></li>
+    <li><a href="#m3"><span lang="en">Scheduler · overlap</span><span lang="zh">调度器 · Overlap</span></a></li>
+    <li><a href="#m5"><span lang="en">RadixCache</span><span lang="zh">RadixCache 前缀树</span></a></li>
+    <li><a href="#m6"><span lang="en">ModelRunner</span><span lang="zh">ModelRunner 执行器</span></a></li>
+    <li><a href="#m7"><span lang="en">Attn · AITER</span><span lang="zh">注意力后端 · AITER</span></a></li>
+    <li><a href="#m9"><span lang="en">sgl-kernel</span><span lang="zh">sgl-kernel 算子包</span></a></li>
   </ol>
 
   <div class="divider"></div>
 
   <ol style="counter-reset: nav 11;">
-    <li><a href="#traps">Five Traps</a></li>
-    <li><a href="#redlines">Three Questions</a></li>
-    <li><a href="#amd">AMD playbook</a></li>
-    <li><a href="#epilogue">Epilogue</a></li>
+    <li><a href="#traps"><span lang="en">Five Traps</span><span lang="zh">五个常见陷阱</span></a></li>
+    <li><a href="#redlines"><span lang="en">Three Questions</span><span lang="zh">三个核心问题</span></a></li>
+    <li><a href="#amd"><span lang="en">AMD playbook</span><span lang="zh">AMD 实战手册</span></a></li>
+    <li><a href="#epilogue"><span lang="en">Epilogue</span><span lang="zh">结语</span></a></li>
   </ol>
 </nav>
 
@@ -812,47 +861,50 @@ sup.ref {
 <header class="cover">
 
   <div class="top-bar">
-    <span class="left">▣  Source Reading · File № 002</span>
-    <span class="center">An autopsy of the inference engine</span>
+    <span class="left"><span lang="en">▣  Source Reading · File № 002</span><span lang="zh">▣  源码精读 · 档案 № 002</span></span>
+    <span class="center"><span lang="en">An autopsy of the inference engine</span><span lang="zh">推理引擎解剖笔记</span></span>
     <span class="right">SGL-001 / 2026</span>
   </div>
 
   <h1><span class="sg">SG</span><span class="dot"></span><span class="lang">Lang</span></h1>
 
-  <p class="blurb">
+  <p class="blurb" lang="en">
     Two threads of control, six&nbsp;ZMQ&nbsp;sockets, twenty-seven attention backends, and a radix tree that turns a chat prefix into a cache hit. A reading of 729,000 lines.
+  </p>
+  <p class="blurb" lang="zh">
+    两条控制流， 六个 ZMQ socket， 二十七个 attention backend， 加上一棵把对话前缀变成缓存命中的基数树。 一份 72.9 万行代码的精读记录。
   </p>
 
   <div class="lab-stamp">
-    <div>LAB NOTEBOOK</div>
+    <div><span lang="en">LAB NOTEBOOK</span><span lang="zh">实验笔记</span></div>
     <div class="big">SGLang</div>
     <div>v0.5 · ROCm 7.0</div>
   </div>
 
   <div class="specsheet">
     <div class="field">
-      <div class="lbl">Source</div>
+      <div class="lbl"><span lang="en">Source</span><span lang="zh">源码规模</span></div>
       <div class="val">728,969<span class="u">loc · py</span></div>
     </div>
     <div class="field">
-      <div class="lbl">Scheduler</div>
-      <div class="val">4,006<span class="u">lines · 1 file</span></div>
+      <div class="lbl"><span lang="en">Scheduler</span><span lang="zh">调度器</span></div>
+      <div class="val">4,006<span class="u"><span lang="en">lines · 1 file</span><span lang="zh">行 · 单文件</span></span></div>
     </div>
     <div class="field">
-      <div class="lbl">Attn backends</div>
-      <div class="val">27<span class="u">incl. AITER</span></div>
+      <div class="lbl"><span lang="en">Attn backends</span><span lang="zh">注意力后端</span></div>
+      <div class="val">27<span class="u"><span lang="en">incl. AITER</span><span lang="zh">含 AITER</span></span></div>
     </div>
     <div class="field">
-      <div class="lbl">HW targets</div>
+      <div class="lbl"><span lang="en">HW targets</span><span lang="zh">硬件目标</span></div>
       <div class="val">5<span class="u">NV · AMD · MUSA · Apple · NPU</span></div>
     </div>
     <div class="field">
-      <div class="lbl">Kernel pkg</div>
-      <div class="val">sgl-kernel<span class="u">separate wheel</span></div>
+      <div class="lbl"><span lang="en">Kernel pkg</span><span lang="zh">算子包</span></div>
+      <div class="val">sgl-kernel<span class="u"><span lang="en">separate wheel</span><span lang="zh">独立 wheel</span></span></div>
     </div>
     <div class="field">
-      <div class="lbl">Reading time</div>
-      <div class="val">~6h<span class="u">three sessions</span></div>
+      <div class="lbl"><span lang="en">Reading time</span><span lang="zh">精读耗时</span></div>
+      <div class="val">~6h<span class="u"><span lang="en">three sessions</span><span lang="zh">分三次</span></span></div>
     </div>
   </div>
 </header>
@@ -863,14 +915,21 @@ sup.ref {
 
 <!-- Prologue -->
 <section id="prologue">
-  <h2><span class="num">§ 00 · Prologue</span>What we're <i>after</i>.</h2>
+  <h2 lang="en"><span class="num">§ 00 · Prologue</span>What we're <i>after</i>.</h2>
+  <h2 lang="zh"><span class="num">§ 00 · 序言</span>这次精读要拆解<i>什么</i>。</h2>
 
-  <p class="lede">
-    SGLang 这次精读的目标，是把"高吞吐、低延迟、跨硬件"这三件事——分别由 RadixAttention、Continuous Batching with Overlap Scheduling、可插拔 Attention Backend 三大子系统承担——拆开来看个明白。它的源码量比 vLLM 还大；而且不像 PyTorch 那种"按 op/module 切片"的结构，SGLang 是按<em>系统组件</em>切片（tokenizer / scheduler / runner / cache / kernel），所以读起来更像读一个分布式系统。
+  <p class="lede" lang="en">
+    The goal of this SGLang reading is to unpack how it delivers high throughput, low latency, and cross-hardware support through three subsystems: RadixAttention, Continuous Batching with Overlap Scheduling, and pluggable Attention Backends. Its codebase is even larger than vLLM's — and unlike PyTorch's op-and-module layout, SGLang is sliced by <em>system component</em> (tokenizer / scheduler / runner / cache / kernel), so reading it feels more like reading a distributed system.
+  </p>
+  <p class="lede" lang="zh">
+    SGLang 这次精读的目标， 是把"高吞吐、低延迟、跨硬件"这三件事——分别由 RadixAttention、Continuous Batching with Overlap Scheduling、可插拔 Attention Backend 三大子系统承担——拆开来看个明白。 它的源码量比 vLLM 还大；而且不像 PyTorch 那种"按 op / module 切片"的结构， SGLang 是按<em>系统组件</em>切片（tokenizer / scheduler / runner / cache / kernel）， 所以读起来更像读一个分布式系统。
   </p>
 
-  <p>
-    精读分 10 个模块（M0 → M9）。本档案是读后的总览：Tokenizer/Scheduler/Workers 的三进程拓扑、ZMQ 消息总线、Overlap 调度器的时间线、RadixCache 的树形结构、27 个 attention backend 中 <code>aiter_backend.py</code> 给 MI300X 提供的入口，以及 <code>sgl-kernel</code> 这个独立 wheel 包的多平台构建系统。
+  <p lang="en">
+    The reading covers 10 modules (M0 → M9). This file is the post-reading overview: the three-process topology of Tokenizer / Scheduler / Workers, the ZMQ message bus, the Overlap scheduler timeline, the RadixCache tree structure, the MI300X entry point that <code>aiter_backend.py</code> provides among 27 attention backends, and the multi-platform build system of the standalone <code>sgl-kernel</code> wheel package.
+  </p>
+  <p lang="zh">
+    精读分 10 个模块（M0 → M9）。 本档案是读后的总览： Tokenizer / Scheduler / Workers 的三进程拓扑、ZMQ 消息总线、Overlap 调度器的时间线、RadixCache 的树形结构、27 个 attention backend 中 <code>aiter_backend.py</code> 给 MI300X 提供的入口， 以及 <code>sgl-kernel</code> 这个独立 wheel 包的多平台构建系统。
   </p>
 
   <div class="metrics">
@@ -879,17 +938,17 @@ sup.ref {
     <div class="cell"><div class="num">3,284</div><div class="lbl">aiter_backend.py</div></div>
     <div class="cell"><div class="num">1,349</div><div class="lbl">engine.py</div></div>
     <div class="cell"><div class="num">828</div><div class="lbl">radix_cache.py</div></div>
-    <div class="cell"><div class="num"><span class="accent">27</span></div><div class="lbl">attn backends</div></div>
-    <div class="cell"><div class="num">19</div><div class="lbl">mem_cache files</div></div>
-    <div class="cell"><div class="num">20+</div><div class="lbl">managers files</div></div>
+    <div class="cell"><div class="num"><span class="accent">27</span></div><div class="lbl"><span lang="en">attn backends</span><span lang="zh">注意力后端</span></div></div>
+    <div class="cell"><div class="num">19</div><div class="lbl"><span lang="en">mem_cache files</span><span lang="zh">mem_cache 文件</span></div></div>
+    <div class="cell"><div class="num">20+</div><div class="lbl"><span lang="en">managers files</span><span lang="zh">managers 文件</span></div></div>
   </div>
 </section>
 
 <!-- =============== PLATE I =============== -->
 <section class="plate wide">
   <div class="plate-meta">
-    <span class="num">Plate I — Three processes, one engine</span>
-    <span class="name">tokenizer · scheduler · detokenizer, conjoined by ZMQ</span>
+    <span class="num"><span lang="en">Plate I — Three processes, one engine</span><span lang="zh">图版 I — 三个进程， 一个引擎</span></span>
+    <span class="name"><span lang="en">tokenizer · scheduler · detokenizer, conjoined by ZMQ</span><span lang="zh">tokenizer · scheduler · detokenizer， 由 ZMQ 串联</span></span>
     <span class="scale">1 : ∞</span>
   </div>
   <svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid meet" role="img" aria-label="SGLang process topology">
@@ -1079,37 +1138,72 @@ sup.ref {
     <line class="diag-edge crimson dashed" x1="916" y1="290" x2="600" y2="290" marker-end="url(#ahSr)"/>
     <text x="758" y="281" text-anchor="middle" class="diag-text tiny crimson">output tokens (per step)</text>
   </svg>
-  <div class="caption">
-    四个进程（或进程组），<strong>由 ZMQ 消息总线串起来</strong>。Tokenizer 是 user-facing HTTP 入口；Scheduler 是大脑（4006 行）；Detokenizer 增量解码；Worker 是 N 个真正跑模型的进程（TP/EP 拆分）。Tokenizer 与 Scheduler 之间走 ZMQ <em>PUSH</em>，Scheduler ↔ Worker 之间是更高带宽的 tensor IPC + ZMQ 控制信令。
+  <div class="caption" lang="en">
+    Four processes (or process groups), <strong>wired together by a ZMQ message bus</strong>. Tokenizer is the user-facing HTTP entry point; Scheduler is the brain (4,006 lines); Detokenizer decodes incrementally; Workers are the N processes that actually run the model (TP / EP sharded). Tokenizer and Scheduler talk over ZMQ <em>PUSH</em>, while Scheduler ↔ Workers use higher-bandwidth tensor IPC plus ZMQ control signaling.
+  </div>
+  <div class="caption" lang="zh">
+    四个进程（或进程组）， <strong>由 ZMQ 消息总线串起来</strong>。 Tokenizer 是面向用户的 HTTP 入口；Scheduler 是大脑（4006 行）；Detokenizer 负责增量解码；Worker 是 N 个真正跑模型的进程（TP / EP 拆分）。 Tokenizer 与 Scheduler 之间走 ZMQ <em>PUSH</em>， Scheduler ↔ Worker 之间是更高带宽的 tensor IPC 加 ZMQ 控制信令。
   </div>
 </section>
 
 <!-- M0 -->
 <section id="m0">
-  <h2><span class="num">§ M0 · 20 min</span>The lab,&nbsp;<em>laid out.</em></h2>
+  <h2 lang="en"><span class="num">§ M0 · 20 min</span>The lab,&nbsp;<em>laid out.</em></h2>
+  <h2 lang="zh"><span class="num">§ M0 · 20 分钟</span>仓库布局， <em>一览无余。</em></h2>
 
-  <p>
-    SGLang 不是单包仓库 — 顶层就有 <code>python/</code>（Python 主包）+ <code>sgl-kernel/</code>（独立的 kernel wheel）+ <code>rust/</code>（一些 Rust 组件）+ <code>sgl-model-gateway/</code>（gateway 服务）+ <code>proto/</code>（gRPC 协议定义）。这种"主包 + 多 sub-package"结构反映了不同组件不同节奏发布的工程现实。
+  <p lang="en">
+    SGLang is not a single-package repository — the top level splits into <code>python/</code> (the main Python package) + <code>sgl-kernel/</code> (a standalone kernel wheel) + <code>rust/</code> (several Rust components) + <code>sgl-model-gateway/</code> (the gateway service) + <code>proto/</code> (gRPC protocol definitions). This "main package + multiple sub-packages" layout reflects the engineering reality that different components ship on different cadences.
+  </p>
+  <p lang="zh">
+    SGLang 不是单包仓库 — 顶层就有 <code>python/</code>（Python 主包）+ <code>sgl-kernel/</code>（独立的 kernel wheel）+ <code>rust/</code>（一些 Rust 组件）+ <code>sgl-model-gateway/</code>（gateway 服务）+ <code>proto/</code>（gRPC 协议定义）。 这种"主包 + 多 sub-package"结构反映了不同组件按不同节奏发布的工程现实。
   </p>
 
-  <p>Python 主包 <code>python/sglang/</code> 分两大块：</p>
+  <p lang="en">The main Python package <code>python/sglang/</code> splits into two halves:</p>
+  <p lang="zh">Python 主包 <code>python/sglang/</code> 分两大块：</p>
 
-  <table>
+  <table lang="en">
     <thead><tr><th>Subpackage</th><th>What</th></tr></thead>
     <tbody>
-      <tr><td><code>sglang/lang/</code></td><td>前端 DSL — Structured Generation Language（select/gen/fork/regex 等 primitives）。这是 SGLang 名字的来源。</td></tr>
-      <tr><td><code>sglang/srt/</code></td><td><strong>Serving Runtime — 推理引擎本体</strong>，下面所有模块都属于它</td></tr>
+      <tr><td><code>sglang/lang/</code></td><td>Frontend DSL — Structured Generation Language (primitives such as select / gen / fork / regex). This is where the name SGLang comes from.</td></tr>
+      <tr><td><code>sglang/srt/</code></td><td><strong>Serving Runtime — the inference engine itself</strong>; every module below lives here.</td></tr>
+    </tbody>
+  </table>
+  <table lang="zh">
+    <thead><tr><th>子包</th><th>职责</th></tr></thead>
+    <tbody>
+      <tr><td><code>sglang/lang/</code></td><td>前端 DSL — Structured Generation Language（select / gen / fork / regex 等原语）。 这是 SGLang 名字的来源。</td></tr>
+      <tr><td><code>sglang/srt/</code></td><td><strong>Serving Runtime — 推理引擎本体</strong>， 下面所有模块都属于它</td></tr>
     </tbody>
   </table>
 
-  <p><code>sglang/srt/</code> 进一步切分（这是真正的"系统"）：</p>
+  <p lang="en"><code>sglang/srt/</code> divides further — this is the real "system":</p>
+  <p lang="zh"><code>sglang/srt/</code> 进一步切分（这是真正的"系统"）：</p>
 
-  <table>
+  <table lang="en">
     <thead><tr><th>Subdir</th><th>Role</th></tr></thead>
     <tbody>
+      <tr><td><code>entrypoints/</code></td><td>Engine / HTTP server / gRPC server / OpenAI compatibility layer</td></tr>
+      <tr><td><code>managers/</code></td><td><strong>★ scheduler.py / schedule_batch.py / schedule_policy.py</strong> — scheduling core, 20+ files</td></tr>
+      <tr><td><code>model_executor/</code></td><td><strong>★ model_runner.py · 3,607 lines</strong> — runs model forward passes and manages CUDA Graphs</td></tr>
+      <tr><td><code>mem_cache/</code></td><td><strong>★ radix_cache.py · KV cache pool</strong> — RadixAttention implementation</td></tr>
+      <tr><td><code>layers/attention/</code></td><td><strong>★ 27 attention backends</strong> (aiter / flashinfer / triton / cutlass_mla / ...)</td></tr>
+      <tr><td><code>models/</code></td><td>Concrete model definitions (Llama / Qwen / Kimi / DeepSeek / ...)</td></tr>
+      <tr><td><code>hardware_backend/</code></td><td>gpu / mlx / musa / npu — per-hardware platform hooks</td></tr>
+      <tr><td><code>speculative/</code></td><td>Speculative decoding (draft / target / EAGLE)</td></tr>
+      <tr><td><code>disaggregation/</code></td><td>P/D disaggregation (splitting prefill and decode onto separate nodes)</td></tr>
+      <tr><td><code>distributed/ · elastic_ep/</code></td><td>TP / EP / DP communication and elastic scaling</td></tr>
+      <tr><td><code>checkpoint_engine/</code></td><td>Model weight loading and hot restart</td></tr>
+      <tr><td><code>compilation/</code></td><td>Compiler integration (torch.compile / TVM-like)</td></tr>
+      <tr><td><code>constrained/</code></td><td>Structured generation (JSON schema / regex / EBNF)</td></tr>
+      <tr><td><code>connector/</code></td><td>Bridges to external runtimes such as vLLM and TensorRT-LLM</td></tr>
+    </tbody>
+  </table>
+  <table lang="zh">
+    <thead><tr><th>子目录</th><th>角色</th></tr></thead>
+    <tbody>
       <tr><td><code>entrypoints/</code></td><td>Engine / HTTP server / gRPC server / OpenAI 兼容层</td></tr>
-      <tr><td><code>managers/</code></td><td><strong>★ scheduler.py / schedule_batch.py / schedule_policy.py</strong> — 调度核心，20+ 文件</td></tr>
-      <tr><td><code>model_executor/</code></td><td><strong>★ model_runner.py · 3607 行</strong> — 跑模型 forward，管 CUDAGraph</td></tr>
+      <tr><td><code>managers/</code></td><td><strong>★ scheduler.py / schedule_batch.py / schedule_policy.py</strong> — 调度核心， 20+ 文件</td></tr>
+      <tr><td><code>model_executor/</code></td><td><strong>★ model_runner.py · 3607 行</strong> — 跑模型 forward， 管 CUDAGraph</td></tr>
       <tr><td><code>mem_cache/</code></td><td><strong>★ radix_cache.py · KV cache 池</strong> — RadixAttention 实现</td></tr>
       <tr><td><code>layers/attention/</code></td><td><strong>★ 27 个 attention backend</strong>（aiter / flashinfer / triton / cutlass_mla / ...）</td></tr>
       <tr><td><code>models/</code></td><td>具体模型定义（Llama / Qwen / Kimi / DeepSeek / ...）</td></tr>
@@ -1118,25 +1212,34 @@ sup.ref {
       <tr><td><code>disaggregation/</code></td><td>P/D 分离（prefill / decode 拆到不同节点）</td></tr>
       <tr><td><code>distributed/ · elastic_ep/</code></td><td>TP / EP / DP 通信和弹性扩展</td></tr>
       <tr><td><code>checkpoint_engine/</code></td><td>模型权重加载和热重启</td></tr>
-      <tr><td><code>compilation/</code></td><td>编译器集成（torch.compile / TVM-like）</td></tr>
+      <tr><td><code>compilation/</code></td><td>编译器集成（torch.compile / 类 TVM）</td></tr>
       <tr><td><code>constrained/</code></td><td>结构化生成（JSON schema / regex / EBNF）</td></tr>
       <tr><td><code>connector/</code></td><td>对接 vLLM、TensorRT-LLM 等外部 runtime</td></tr>
     </tbody>
   </table>
 
-  <div class="note">
-    <div class="label">观察 · SUBPACKAGE STRATEGY</div>
-    <p><strong>sgl-kernel 作为独立包</strong>是 SGLang 工程上最值得偷的设计。它有自己的 <code>pyproject.toml</code> / <code>pyproject_cpu.toml</code> / <code>pyproject_musa.toml</code> / <code>pyproject_rocm.toml</code> — 同一份 C++/Triton 源码，针对 5 个平台（CUDA / ROCm / MUSA / CPU / Metal）构建 5 个不同的 wheel。这样既允许 sgl-kernel 独立 release（不用等主包），又把"kernel 调优"和"runtime 调度"两件事的迭代节奏完全解耦。</p>
-    <p>这正是<strong>你 AMD 工作直接相关</strong>的模式 — 如果将来 multi-agent kernel optimization 系统要产出可被其他系统消费的 kernel，做成独立 wheel 包 + 多平台 pyproject 是范本。</p>
+  <div class="note" lang="en">
+    <div class="label">OBSERVATION · SUBPACKAGE STRATEGY</div>
+    <p><strong>Shipping sgl-kernel as a standalone package</strong> is the single most stealable engineering choice in SGLang. It maintains its own <code>pyproject.toml</code> / <code>pyproject_cpu.toml</code> / <code>pyproject_musa.toml</code> / <code>pyproject_rocm.toml</code> — one C++ / Triton source tree building five distinct wheels across five platforms (CUDA / ROCm / MUSA / CPU / Metal). That lets sgl-kernel release independently (without waiting on the main package) and fully decouples kernel tuning from runtime scheduling.</p>
+    <p>This pattern maps <strong>directly to AMD kernel work</strong> — if a multi-agent kernel optimization system produces kernels meant to be consumed by other runtimes, packaging them as a standalone wheel with per-platform pyproject files is the template to follow.</p>
+  </div>
+  <div class="note" lang="zh">
+    <div class="label">观察 · 子包策略</div>
+    <p><strong>sgl-kernel 作为独立包</strong>是 SGLang 工程上最值得借鉴的设计。 它有自己的 <code>pyproject.toml</code> / <code>pyproject_cpu.toml</code> / <code>pyproject_musa.toml</code> / <code>pyproject_rocm.toml</code> — 同一份 C++ / Triton 源码， 针对 5 个平台（CUDA / ROCm / MUSA / CPU / Metal）构建 5 个不同的 wheel。 这样既允许 sgl-kernel 独立发布（不用等主包）， 又把"kernel 调优"和"runtime 调度"两件事的迭代节奏完全解耦。</p>
+    <p>这正是<strong>与你 AMD 工作直接相关</strong>的模式 — 如果将来 multi-agent kernel optimization 系统要产出可被其他系统消费的 kernel， 做成独立 wheel 包 + 多平台 pyproject 就是范本。</p>
   </div>
 </section>
 
 <!-- M1 Engine -->
 <section id="m1">
-  <h2><span class="num">§ M1 · 30 min</span>The <i>Engine</i>, started.</h2>
+  <h2 lang="en"><span class="num">§ M1 · 30 min</span>The <i>Engine</i>, started.</h2>
+  <h2 lang="zh"><span class="num">§ M1 · 30 分钟</span><i>Engine</i> 如何启动。</h2>
 
-  <p>
-    用户最常用的入口有两条路径：(1) HTTP 服务模式 — <code>python -m sglang.launch_server --model X --tp 8</code>；(2) Python in-process 模式 — <code>from sglang import Engine; engine = Engine(model="X")</code>。两条都最终落到 <code>sky/entrypoints/engine.py</code> 的 <code>Engine</code> 类（1349 行，line 174）。
+  <p lang="en">
+    Users enter SGLang through two main paths: (1) HTTP server mode — <code>python -m sglang.launch_server --model X --tp 8</code>; (2) Python in-process mode — <code>from sglang import Engine; engine = Engine(model="X")</code>. Both ultimately land on the <code>Engine</code> class in <code>sky/entrypoints/engine.py</code> (1,349 lines, line 174).
+  </p>
+  <p lang="zh">
+    用户最常用的入口有两条路径： (1) HTTP 服务模式 — <code>python -m sglang.launch_server --model X --tp 8</code>；(2) Python 进程内模式 — <code>from sglang import Engine; engine = Engine(model="X")</code>。 两条最终都落到 <code>sky/entrypoints/engine.py</code> 的 <code>Engine</code> 类（1349 行， line 174）。
   </p>
 
   <pre data-lang="python · entrypoints/engine.py:116"><code>class SchedulerInitResult:
@@ -1146,36 +1249,55 @@ class Engine(EngineScoreMixin, EngineBase):
     """The main engine class. Holds the tokenizer manager,
     spawns scheduler procs, manages their lifecycle."""</code></pre>
 
-  <p>Engine 启动序列（line 174-1158 大概结构）：</p>
+  <p lang="en">Engine startup sequence (rough structure across lines 174–1158):</p>
+  <p lang="zh">Engine 启动序列（line 174-1158 大概结构）：</p>
 
-  <ol>
-    <li><strong><code>_set_envs_and_config</code></strong>（line 1159）— 设环境变量（CUDA_VISIBLE_DEVICES、ROCm 等），GC 调优</li>
+  <ol lang="en">
+    <li><strong><code>_set_envs_and_config</code></strong> (line 1159) — sets environment variables (CUDA_VISIBLE_DEVICES, ROCm, etc.) and tunes GC</li>
+    <li><strong><code>init_tokenizer_manager</code></strong> (line 126) — launches the TokenizerManager process</li>
+    <li><strong><code>_compute_parallelism_ranks</code></strong> (line 1332) — computes rank assignments across the TP × DP × EP topology</li>
+    <li><strong>Spawns N scheduler child processes</strong> (multiprocessing), each running its own <code>Scheduler.event_loop()</code></li>
+    <li><strong><code>_wait_for_scheduler_ready</code></strong> (line 1265) — waits for all schedulers to cross the ZMQ ready barrier</li>
+    <li>HTTP / gRPC server takes over (when running in server mode)</li>
+  </ol>
+  <ol lang="zh">
+    <li><strong><code>_set_envs_and_config</code></strong>（line 1159）— 设环境变量（CUDA_VISIBLE_DEVICES、ROCm 等）， GC 调优</li>
     <li><strong><code>init_tokenizer_manager</code></strong>（line 126）— 起 TokenizerManager 进程</li>
     <li><strong><code>_compute_parallelism_ranks</code></strong>（line 1332）— 算 TP × DP × EP 拓扑下的 rank 分配</li>
-    <li><strong>spawn N 个 scheduler 子进程</strong>（multiprocessing），每个进程跑一个 <code>Scheduler.event_loop()</code></li>
+    <li><strong>spawn N 个 scheduler 子进程</strong>（multiprocessing）， 每个进程跑一个 <code>Scheduler.event_loop()</code></li>
     <li><strong><code>_wait_for_scheduler_ready</code></strong>（line 1265）— 等所有 scheduler 通过 ZMQ ready barrier</li>
     <li>HTTP / gRPC server 接管（如果是 server 模式）</li>
   </ol>
 
-  <p>关键细节：<strong>每个 TP rank 是一个独立 scheduler 进程</strong>（不是 thread），用 multiprocessing spawn。Tokenizer 是单独一个进程，Detokenizer 又是单独一个。所以一个 TP=8 的部署有 <code>1 + 1 + 8 = 10 个 Python 进程</code> 共同协作。</p>
+  <p lang="en">Key detail: <strong>every TP rank is its own scheduler process</strong> (not a thread), created via multiprocessing spawn. Tokenizer is a separate process, and Detokenizer is another. A TP=8 deployment therefore coordinates <code>1 + 1 + 8 = 10 Python processes</code>.</p>
+  <p lang="zh">关键细节： <strong>每个 TP rank 是一个独立 scheduler 进程</strong>（不是 thread）， 用 multiprocessing spawn 启动。 Tokenizer 是单独一个进程， Detokenizer 又是单独一个。 所以一个 TP=8 的部署有 <code>1 + 1 + 8 = 10 个 Python 进程</code> 共同协作。</p>
 
-  <div class="correction">
-    <div class="label">Easy mistake · DON'T</div>
-    <p>不要把 SGLang 当成"单进程 Python 服务" — 它是个 IPC-heavy 的多进程系统。任何对 scheduler 的 monkey-patch、log injection、observability 改动都要考虑"在哪个进程里生效"。<code>kernel_api_logging.py</code> 这种 hook 必须在所有 scheduler 进程里被 import 才能生效。</p>
+  <div class="correction" lang="en">
+    <div class="label">EASY MISTAKE · DON'T</div>
+    <p>Do not treat SGLang as a "single-process Python service" — it is an IPC-heavy multiprocess system. Any monkey-patch, log injection, or observability hook targeting the scheduler has to account for <em>which process</em> it actually runs in. A hook like <code>kernel_api_logging.py</code> must be imported inside every scheduler process to take effect.</p>
+  </div>
+  <div class="correction" lang="zh">
+    <div class="label">常见误区 · 避坑</div>
+    <p>不要把 SGLang 当成"单进程 Python 服务" — 它是个重 IPC 的多进程系统。 任何对 scheduler 的 monkey-patch、log injection、observability 改动都要考虑"在哪个进程里生效"。 <code>kernel_api_logging.py</code> 这种 hook 必须在所有 scheduler 进程里被 import 才能生效。</p>
   </div>
 </section>
 
 <!-- M2 ZMQ -->
 <section id="m2">
-  <h2><span class="num">§ M2 · 25 min</span>ZMQ — <em>the wires.</em></h2>
+  <h2 lang="en"><span class="num">§ M2 · 25 min</span>ZMQ — <em>the wires.</em></h2>
+  <h2 lang="zh"><span class="num">§ M2 · 25 分钟</span>ZMQ — <em>进程间的神经网。</em></h2>
 
-  <p>
-    四个进程之间的消息总线是 ZeroMQ。SGLang 用 <code>zmq</code> 库的 PUSH/PULL 模式（不是 PUB/SUB）— 因为请求需要严格的 producer→consumer 单向流动，PUSH/PULL 比 PUB/SUB 多一层 fan-out / load-balancing 语义。
+  <p lang="en">
+    ZeroMQ is the message bus connecting the four process groups. SGLang uses <code>zmq</code> in PUSH / PULL mode (not PUB / SUB) — requests need strict one-way producer → consumer flow, and PUSH / PULL gives fan-out and load-balancing semantics without broadcast duplication.
+  </p>
+  <p lang="zh">
+    四个进程之间的消息总线是 ZeroMQ。 SGLang 用 <code>zmq</code> 库的 PUSH / PULL 模式（不是 PUB / SUB）— 因为请求需要严格的 producer → consumer 单向流动， PUSH / PULL 比 PUB / SUB 多一层 fan-out / load-balancing 语义。
   </p>
 
-  <p>主要 socket 拓扑：</p>
+  <p lang="en">Primary socket topology:</p>
+  <p lang="zh">主要 socket 拓扑：</p>
 
-  <table>
+  <table lang="en">
     <thead><tr><th>From → To</th><th>What</th><th>Mode</th></tr></thead>
     <tbody>
       <tr><td>HTTP client → TokenizerManager</td><td>HTTP request</td><td>FastAPI / uvicorn</td></tr>
@@ -1186,47 +1308,87 @@ class Engine(EngineScoreMixin, EngineBase):
       <tr><td>DetokenizerManager → TokenizerManager</td><td>decoded text chunks</td><td>ZMQ PUSH</td></tr>
     </tbody>
   </table>
+  <table lang="zh">
+    <thead><tr><th>起点 → 终点</th><th>载荷</th><th>模式</th></tr></thead>
+    <tbody>
+      <tr><td>HTTP client → TokenizerManager</td><td>HTTP 请求</td><td>FastAPI / uvicorn</td></tr>
+      <tr><td>TokenizerManager → Scheduler</td><td>TokenizedGenerateReqInput</td><td>ZMQ PUSH</td></tr>
+      <tr><td>Scheduler → Worker(s)</td><td>ScheduleBatch（tensor IPC）</td><td>ZMQ + 共享内存</td></tr>
+      <tr><td>Worker → Scheduler</td><td>输出 token / logits</td><td>ZMQ PUSH</td></tr>
+      <tr><td>Scheduler → DetokenizerManager</td><td>token_ids batch</td><td>ZMQ PUSH</td></tr>
+      <tr><td>DetokenizerManager → TokenizerManager</td><td>解码后的文本片段</td><td>ZMQ PUSH</td></tr>
+    </tbody>
+  </table>
 
-  <p>注意是<strong>环形</strong>拓扑：Tokenizer → Scheduler → Worker → Scheduler → Detokenizer → Tokenizer。Tokenizer 既是入口也是出口，负责把 streamed 输出聚合后通过 HTTP 推给客户端。</p>
+  <p lang="en">Notice the <strong>ring</strong> topology: Tokenizer → Scheduler → Worker → Scheduler → Detokenizer → Tokenizer. Tokenizer acts as both entry and exit, aggregating streamed output and pushing it back to the client over HTTP.</p>
+  <p lang="zh">注意这是<strong>环形</strong>拓扑： Tokenizer → Scheduler → Worker → Scheduler → Detokenizer → Tokenizer。 Tokenizer 既是入口也是出口， 负责把流式输出聚合后通过 HTTP 推给客户端。</p>
 
-  <div class="note">
-    <div class="label">为什么 ZMQ 而非 gRPC · DESIGN CHOICE</div>
-    <p>ZMQ 比 gRPC 轻 — 没有 protobuf 序列化开销（除非用户自己加），没有 HTTP/2 帧开销，socket 直接走 Unix domain 或 IPC。对于"同机多进程" + "高频小消息" + "大 tensor 走共享内存"的场景，ZMQ 比 gRPC 快很多。SGLang 选 ZMQ + 自己定义 dataclass payload，是经过权衡的工程选择。</p>
-    <p>代价是<strong>缺乏 schema 演进保护</strong> — 改 payload 字段需要所有进程一起重启。但 SGLang 是单一二进制部署，这不是大问题。</p>
+  <div class="note" lang="en">
+    <div class="label">WHY ZMQ OVER GRPC · DESIGN CHOICE</div>
+    <p>ZMQ is lighter than gRPC — no protobuf serialization overhead unless you opt in, no HTTP/2 framing, and sockets ride directly over Unix domain sockets or IPC. For same-host multiprocess workloads mixing high-frequency small control messages with large tensors over shared memory, ZMQ beats gRPC by a wide margin. Choosing ZMQ with custom dataclass payloads is a deliberate engineering trade-off.</p>
+    <p>The cost is <strong>no schema evolution guardrails</strong> — changing a payload field requires restarting every process together. Since SGLang deploys as a single synchronized codebase, that is rarely an issue.</p>
+  </div>
+  <div class="note" lang="zh">
+    <div class="label">为什么选 ZMQ 而非 gRPC · 设计取舍</div>
+    <p>ZMQ 比 gRPC 轻 — 没有 protobuf 序列化开销（除非用户自己加）， 没有 HTTP/2 帧开销， socket 直接走 Unix domain 或 IPC。 对于"同机多进程" + "高频小消息" + "大 tensor 走共享内存"的场景， ZMQ 比 gRPC 快很多。 SGLang 选 ZMQ + 自定义 dataclass payload， 是经过权衡的工程选择。</p>
+    <p>代价是<strong>缺乏 schema 演进保护</strong> — 改 payload 字段需要所有进程一起重启。 但 SGLang 是单一代码包部署， 这不是大问题。</p>
   </div>
 </section>
 
 <!-- M3 Scheduler -->
 <section id="m3">
-  <h2><span class="num">§ M3 · 60 min</span>The Scheduler — <i>4006 lines</i> in one class.</h2>
+  <h2 lang="en"><span class="num">§ M3 · 60 min</span>The Scheduler — <i>4006 lines</i> in one class.</h2>
+  <h2 lang="zh"><span class="num">§ M3 · 60 分钟</span>Scheduler — 单类 <i>4006 行</i>的调度心脏。</h2>
 
-  <p>
-    <code>managers/scheduler.py</code> 是 SGLang 整个 codebase 里最重的一个文件。<code>class Scheduler</code> 从 line 324 开始，<code>__init__</code> 在 line 340，光构造函数就有几百行 — 它要初始化 ZMQ sockets、tokenizer、tp_group、model_runner、KV cache pool、radix cache、sampling、speculative decoding 等几乎所有子系统。
+  <p lang="en">
+    <code>managers/scheduler.py</code> is the heaviest file in the entire SGLang codebase. <code>class Scheduler</code> starts at line 324 and <code>__init__</code> at line 340, with a constructor running hundreds of lines on its own — it wires up ZMQ sockets, the tokenizer, tp_group, model_runner, the KV cache pool, radix cache, sampling, speculative decoding, and nearly every other subsystem.
+  </p>
+  <p lang="zh">
+    <code>managers/scheduler.py</code> 是 SGLang 整个代码库里最重的一个文件。 <code>class Scheduler</code> 从 line 324 开始， <code>__init__</code> 在 line 340， 光构造函数就有几百行 — 它要初始化 ZMQ sockets、tokenizer、tp_group、model_runner、KV cache pool、radix cache、sampling、speculative decoding 等几乎所有子系统。
   </p>
 
-  <p>核心方法（按调用频率排）：</p>
+  <p lang="en">Core methods (ordered by call frequency):</p>
+  <p lang="zh">核心方法（按调用频率排）：</p>
 
-  <table>
+  <table lang="en">
     <thead><tr><th>Method</th><th>Line</th><th>Frequency</th><th>What</th></tr></thead>
     <tbody>
-      <tr><td><code>event_loop_normal()</code></td><td>1524</td><td>per server</td><td>普通调度循环 — sequential</td></tr>
-      <tr><td><strong><code>event_loop_overlap()</code></strong></td><td>1551</td><td>per server</td><td>★ overlap 调度 — 计算/调度并发</td></tr>
-      <tr><td><code>process_input_requests</code></td><td>1829</td><td>per step</td><td>从 ZMQ 收新请求</td></tr>
-      <tr><td><code>get_next_batch_to_run</code></td><td>2461</td><td>per step</td><td>挑下一个要跑的 batch</td></tr>
-      <tr><td><code>update_running_batch</code></td><td>2870</td><td>per step</td><td>合并新 prefill 进 running batch</td></tr>
+      <tr><td><code>event_loop_normal()</code></td><td>1524</td><td>per server</td><td>Standard scheduling loop — sequential</td></tr>
+      <tr><td><strong><code>event_loop_overlap()</code></strong></td><td>1551</td><td>per server</td><td>★ Overlap scheduling — compute and scheduling run concurrently</td></tr>
+      <tr><td><code>process_input_requests</code></td><td>1829</td><td>per step</td><td>Receives new requests from ZMQ</td></tr>
+      <tr><td><code>get_next_batch_to_run</code></td><td>2461</td><td>per step</td><td>Picks the next batch to execute</td></tr>
+      <tr><td><code>update_running_batch</code></td><td>2870</td><td>per step</td><td>Merges new prefills into the running batch</td></tr>
+    </tbody>
+  </table>
+  <table lang="zh">
+    <thead><tr><th>方法</th><th>行号</th><th>频率</th><th>职责</th></tr></thead>
+    <tbody>
+      <tr><td><code>event_loop_normal()</code></td><td>1524</td><td>每服务</td><td>普通调度循环 — 严格串行</td></tr>
+      <tr><td><strong><code>event_loop_overlap()</code></strong></td><td>1551</td><td>每服务</td><td>★ overlap 调度 — 计算 / 调度并发</td></tr>
+      <tr><td><code>process_input_requests</code></td><td>1829</td><td>每步</td><td>从 ZMQ 收新请求</td></tr>
+      <tr><td><code>get_next_batch_to_run</code></td><td>2461</td><td>每步</td><td>挑下一个要跑的 batch</td></tr>
+      <tr><td><code>update_running_batch</code></td><td>2870</td><td>每步</td><td>合并新 prefill 进 running batch</td></tr>
     </tbody>
   </table>
 
-  <p>Scheduler 类用了几个 Mixin 模式来切分代码（line 248 / 324 等）：</p>
+  <p lang="en">The Scheduler class uses several Mixins to split up its code (lines 248, 324, etc.):</p>
+  <p lang="zh">Scheduler 类用了几个 Mixin 模式来切分代码（line 248 / 324 等）：</p>
 
-  <ul>
+  <ul lang="en">
+    <li><code>SchedulerMlxOverlapMixin</code> — Apple MLX backend specialization</li>
+    <li><code>scheduler_dp_attn_mixin</code> — DP attention specialization</li>
+    <li><code>scheduler_output_processor_mixin</code> — output post-processing</li>
+    <li><code>scheduler_input_blocker</code> — input backpressure</li>
+  </ul>
+  <ul lang="zh">
     <li><code>SchedulerMlxOverlapMixin</code> — Apple MLX 后端特化</li>
     <li><code>scheduler_dp_attn_mixin</code> — DP attention 特化</li>
     <li><code>scheduler_output_processor_mixin</code> — 输出后处理</li>
     <li><code>scheduler_input_blocker</code> — 输入背压</li>
   </ul>
 
-  <p>这种"主类 + Mixin"是 SGLang 切分 4006 行的方式。<strong>但这也是个学习成本 — 跳到一个方法时不一定知道它属于哪个 Mixin</strong>。读源码时记得 <code>grep "def method_name"</code> 而不是 <code>grep "class .*:"</code>。</p>
+  <p lang="en">This "main class + Mixins" split is how SGLang partitions 4,006 lines. <strong>It comes with a reading cost — jumping to a method does not immediately tell you which Mixin defines it.</strong> When reading the source, use <code>grep "def method_name"</code> rather than <code>grep "class .*:"</code>.</p>
+  <p lang="zh">这种"主类 + Mixin"是 SGLang 切分 4006 行的方式。 <strong>但这也是个学习成本 — 跳到一个方法时不一定知道它属于哪个 Mixin。</strong> 读源码时记得用 <code>grep "def method_name"</code> 而不是 <code>grep "class .*:"</code>。</p>
 
   <pre data-lang="python · scheduler.py:1551"><code># 简化后的 event_loop_overlap 核心结构
 def event_loop_overlap(self):
@@ -1251,19 +1413,24 @@ def event_loop_overlap(self):
 
         last_batch = batch</code></pre>
 
-  <div class="note">
-    <div class="label">★ 关键创新 · OVERLAP SCHEDULING</div>
-    <p>"普通"循环是 <code>plan(t+1) → run(t+1) → process(t+1)</code> 严格串行的。<strong>Overlap 循环</strong>把"plan 下一步"和"GPU 执行当前步"并发起来 — CPU 在算下一个 batch 的 schedule 决策时，GPU 还在跑当前 forward。在 prefill-heavy workload 上这相当于把 CPU planning overhead 完全吸收掉，吞吐通常 +10-25%。</p>
-    <p>这跟 SkyPilot Optimizer 那种"乐观决策 + 锁内兜底"在精神上一致 — 都是用"提前做事"来藏掉延迟。但 SGLang 这里是 GPU/CPU 异步，靠的是 CUDA stream 和 future 抽象。</p>
+  <div class="note" lang="en">
+    <div class="label">★ KEY INNOVATION · OVERLAP SCHEDULING</div>
+    <p>The normal loop executes <code>plan(t+1) → run(t+1) → process(t+1)</code> strictly sequentially. The <strong>Overlap loop</strong> runs "plan the next step" concurrently with "GPU executes the current step" — while the CPU computes the next batch schedule, the GPU is still running the current forward pass. On prefill-heavy workloads this absorbs CPU planning overhead almost completely, typically lifting throughput by +10–25%.</p>
+    <p>In spirit, this matches SkyPilot Optimizer's "optimistic planning + lock-interior fallback" — both hide latency by doing work ahead of time. Here the mechanism is GPU / CPU asynchrony built on CUDA streams and a future abstraction.</p>
+  </div>
+  <div class="note" lang="zh">
+    <div class="label">★ 关键创新 · OVERLAP 调度</div>
+    <p>"普通"循环是 <code>plan(t+1) → run(t+1) → process(t+1)</code> 严格串行的。 <strong>Overlap 循环</strong>把"plan 下一步"和"GPU 执行当前步"并发起来 — CPU 在算下一个 batch 的调度决策时， GPU 还在跑当前 forward。 在 prefill-heavy 负载上， 这相当于把 CPU 规划开销完全吸收掉， 吞吐通常提升 10–25%。</p>
+    <p>这跟 SkyPilot Optimizer 那种"乐观决策 + 锁内兜底"在精神上一致 — 都是用"提前做事"来藏掉延迟。 但 SGLang 这里是 GPU / CPU 异步， 靠的是 CUDA stream 和 future 抽象。</p>
   </div>
 </section>
 
 <!-- =============== PLATE II: OVERLAP SCHEDULING =============== -->
 <section class="plate wide">
   <div class="plate-meta">
-    <span class="num">Plate II — Overlap scheduling, in time</span>
-    <span class="name">CPU plans while GPU runs</span>
-    <span class="scale">temporal</span>
+    <span class="num"><span lang="en">Plate II — Overlap scheduling, in time</span><span lang="zh">图版 II — Overlap 调度时间线</span></span>
+    <span class="name"><span lang="en">CPU plans while GPU runs</span><span lang="zh">GPU 计算时， CPU 同步规划下一步</span></span>
+    <span class="scale"><span lang="en">temporal</span><span lang="zh">时序图</span></span>
   </div>
   <svg viewBox="0 0 1200 380" preserveAspectRatio="xMidYMid meet" role="img">
     <defs>
@@ -1306,7 +1473,8 @@ def event_loop_overlap(self):
       <rect width="220" height="22" fill="rgba(168,49,45,0.08)" stroke="var(--crimson)" stroke-width="1"/>
       <text x="110" y="15" text-anchor="middle" class="diag-text tiny crimson">forward t=3 (GPU)</text>
     </g>
-    <text x="1080" y="115" class="diag-text tiny muted" text-anchor="end">→ GPU 利用率低</text>
+    <text x="1080" y="115" class="diag-text tiny muted" text-anchor="end" lang="en">→ low GPU utilization</text>
+    <text x="1080" y="115" class="diag-text tiny muted" text-anchor="end" lang="zh">→ GPU 利用率低</text>
 
     <!-- Overlap lanes -->
     <text x="50" y="230" class="diag-text tiny ochre" style="font-weight:600;">OVERLAP ★</text>
@@ -1351,67 +1519,95 @@ def event_loop_overlap(self):
       <text x="110" y="15" text-anchor="middle" class="diag-text tiny crimson">forward t=4 (GPU)</text>
     </g>
 
-    <text x="1080" y="245" class="diag-text tiny ochre" text-anchor="end">→ GPU 几乎不停 ★</text>
+    <text x="1080" y="245" class="diag-text tiny ochre" text-anchor="end" lang="en">→ GPU stays busy ★</text>
+    <text x="1080" y="245" class="diag-text tiny ochre" text-anchor="end" lang="zh">→ GPU 几乎不停 ★</text>
 
     <!-- Speedup bracket -->
     <line x1="210" y1="328" x2="870" y2="328" stroke="var(--ochre)" stroke-width="1.5"/>
     <line x1="210" y1="328" x2="210" y2="320" stroke="var(--ochre)"/>
     <line x1="870" y1="328" x2="870" y2="320" stroke="var(--ochre)"/>
-    <text x="540" y="346" text-anchor="middle" class="diag-text tiny ochre" style="font-weight:600;">overlap 区间 — CPU plan 完全藏在前一步 GPU forward 里</text>
+    <text x="540" y="346" text-anchor="middle" class="diag-text tiny ochre" style="font-weight:600;" lang="en">overlap window — CPU plan hides inside the prior GPU forward</text>
+    <text x="540" y="346" text-anchor="middle" class="diag-text tiny ochre" style="font-weight:600;" lang="zh">overlap 区间 — CPU plan 完全藏在前一步 GPU forward 里</text>
 
     <!-- Time axis -->
     <line x1="90" y1="358" x2="1150" y2="358" stroke="var(--ink)" stroke-width="1"/>
     <text x="90" y="372" class="diag-text tiny muted">t₀</text>
     <text x="1145" y="372" text-anchor="end" class="diag-text tiny muted">t →</text>
   </svg>
-  <div class="caption">
-    Normal 循环 GPU 等 CPU，CPU 等 GPU，两边交替忙闲。Overlap 把"plan t+1"提前到"forward t"还在跑的时候 — CPU 时间被完全藏起来。代价是要管理一个 <code>last_batch.future</code> 状态，多了一层并发逻辑。SGLang 默认开 overlap，除非 backend 不支持 async forward。
+  <div class="caption" lang="en">
+    In the normal loop, GPU waits on CPU and CPU waits on GPU, taking turns sitting idle. Overlap pulls "plan t+1" forward while "forward t" is still executing — hiding CPU time completely. The trade-off is managing a <code>last_batch.future</code> state, adding a layer of concurrency logic. SGLang enables overlap by default unless the backend does not support async forward.
+  </div>
+  <div class="caption" lang="zh">
+    Normal 循环里 GPU 等 CPU， CPU 等 GPU， 两边交替忙闲。 Overlap 把"plan t+1"提前到"forward t"还在跑的时候 — CPU 时间被完全藏起来。 代价是要管理一个 <code>last_batch.future</code> 状态， 多了一层并发逻辑。 SGLang 默认开启 overlap， 除非 backend 不支持 async forward。
   </div>
 </section>
 
 <!-- M5 RadixCache -->
 <section id="m5">
-  <h2><span class="num">§ M5 · 40 min</span>Radix<i>Attention</i>, <em>the prefix tree.</em></h2>
+  <h2 lang="en"><span class="num">§ M5 · 40 min</span>Radix<i>Attention</i>, <em>the prefix tree.</em></h2>
+  <h2 lang="zh"><span class="num">§ M5 · 40 分钟</span>Radix<i>Attention</i>， <em>前缀树缓存。</em></h2>
 
-  <p>
-    SGLang 在论文里的最大卖点是 RadixAttention — 把多个请求共享的 prompt prefix 自动复用 KV cache。实现在 <code>mem_cache/radix_cache.py</code>（828 行），三个核心类：
+  <p lang="en">
+    SGLang's headline feature in the paper is RadixAttention — automatically reusing KV cache across requests that share a prompt prefix. It lives in <code>mem_cache/radix_cache.py</code> (828 lines) around three core classes:
+  </p>
+  <p lang="zh">
+    SGLang 在论文里的最大卖点是 RadixAttention — 把多个请求共享的 prompt prefix 自动复用 KV cache。 实现在 <code>mem_cache/radix_cache.py</code>（828 行）， 三个核心类：
   </p>
 
   <pre data-lang="python · mem_cache/radix_cache.py"><code>class RadixKey:        # 66  — token sequence → hashable key
 class TreeNode:        # 206 — radix tree 的节点 (children, key, value, ref_count)
 class RadixCache(KVCacheEventMixin, BasePrefixCache):  # 269</code></pre>
 
-  <p>Tree 上每个节点：</p>
+  <p lang="en">Each node in the tree holds:</p>
+  <p lang="zh">树上每个节点包含：</p>
 
-  <ul>
-    <li><strong>key</strong>: 一段 token 序列（<code>RadixKey</code>，可哈希）</li>
-    <li><strong>value</strong>: 这段 tokens 对应的 KV cache 的物理 slot indices</li>
-    <li><strong>children</strong>: 后续 token 派生出的子节点</li>
-    <li><strong>ref_count</strong>: 多少个活跃请求正在引用这段 prefix</li>
-    <li><strong>last_access</strong>: LRU 时间戳</li>
+  <ul lang="en">
+    <li><strong>key</strong>: a token sequence (<code>RadixKey</code>, hashable)</li>
+    <li><strong>value</strong>: the physical KV cache slot indices backing those tokens</li>
+    <li><strong>children</strong>: child nodes branching on subsequent tokens</li>
+    <li><strong>ref_count</strong>: how many active requests currently hold a reference to this prefix</li>
+    <li><strong>last_access</strong>: LRU timestamp</li>
+  </ul>
+  <ul lang="zh">
+    <li><strong>key</strong>： 一段 token 序列（<code>RadixKey</code>， 可哈希）</li>
+    <li><strong>value</strong>： 这段 tokens 对应的 KV cache 物理 slot indices</li>
+    <li><strong>children</strong>： 后续 token 派生出的子节点</li>
+    <li><strong>ref_count</strong>： 多少个活跃请求正在引用这段 prefix</li>
+    <li><strong>last_access</strong>： LRU 时间戳</li>
   </ul>
 
-  <p>核心操作（来自 <code>BasePrefixCache</code> 抽象基类）：</p>
+  <p lang="en">Core operations (from the <code>BasePrefixCache</code> abstract base class):</p>
+  <p lang="zh">核心操作（来自 <code>BasePrefixCache</code> 抽象基类）：</p>
 
-  <table>
+  <table lang="en">
     <thead><tr><th>Operation</th><th>What</th></tr></thead>
     <tbody>
-      <tr><td><code>match_prefix(key)</code></td><td>沿树查最长匹配的 prefix，返回已 cache 的 KV slot 列表</td></tr>
+      <tr><td><code>match_prefix(key)</code></td><td>Walks the tree for the longest matching prefix and returns the cached KV slot list</td></tr>
+      <tr><td><code>insert(key, value)</code></td><td>Inserts newly generated tokens and their KV slots into the tree (splitting internal nodes when needed)</td></tr>
+      <tr><td><code>evict(num_tokens)</code></td><td>When the KV pool fills up, evicts entries with ref_count=0 in LRU order</td></tr>
+      <tr><td><code>inc_lock_ref / dec_lock_ref</code></td><td>Increments / decrements ref_count at request start and finish to protect active prefixes from eviction</td></tr>
+    </tbody>
+  </table>
+  <table lang="zh">
+    <thead><tr><th>操作</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><code>match_prefix(key)</code></td><td>沿树查最长匹配的 prefix， 返回已缓存的 KV slot 列表</td></tr>
       <tr><td><code>insert(key, value)</code></td><td>把新生成的 tokens 和它们的 KV slot 加进树（可能在中间节点分裂）</td></tr>
-      <tr><td><code>evict(num_tokens)</code></td><td>当 KV pool 满时，按 LRU + ref_count=0 的策略驱逐</td></tr>
-      <tr><td><code>inc_lock_ref / dec_lock_ref</code></td><td>请求开始/结束时增减 ref_count（防止驱逐还在用的 prefix）</td></tr>
+      <tr><td><code>evict(num_tokens)</code></td><td>当 KV pool 满时， 按 LRU + ref_count=0 的策略驱逐</td></tr>
+      <tr><td><code>inc_lock_ref / dec_lock_ref</code></td><td>请求开始 / 结束时增减 ref_count（防止驱逐还在用的 prefix）</td></tr>
     </tbody>
   </table>
 
-  <p><code>mem_cache/</code> 还有 18 个其他文件 — 不同形态的 cache：<code>hiradix_cache.py</code>（多级 hierarchical）、<code>chunk_cache.py</code>（不用 radix 的简单 chunk）、<code>mamba_radix_cache.py</code>（Mamba/SSM 模型的特化）、<code>hisparse_memory_pool.py</code>（稀疏激活）等。还有 <code>cpp_radix_tree/</code> — 一个 C++ 实现的 radix tree，给极端性能场景用。</p>
+  <p lang="en"><code>mem_cache/</code> holds 18 other files covering specialized cache variants: <code>hiradix_cache.py</code> (multi-tier hierarchical), <code>chunk_cache.py</code> (simple chunk cache without a radix tree), <code>mamba_radix_cache.py</code> (specialized for Mamba / SSM models), <code>hisparse_memory_pool.py</code> (sparse activations), and more. There is also <code>cpp_radix_tree/</code> — a C++ radix tree implementation for extreme performance paths.</p>
+  <p lang="zh"><code>mem_cache/</code> 还有 18 个其他文件 — 不同形态的 cache： <code>hiradix_cache.py</code>（多级分层）、<code>chunk_cache.py</code>（不用 radix 的简单 chunk）、<code>mamba_radix_cache.py</code>（Mamba / SSM 模型的特化）、<code>hisparse_memory_pool.py</code>（稀疏激活）等。 还有 <code>cpp_radix_tree/</code> — 一个 C++ 实现的 radix tree， 给极端性能场景用。</p>
 </section>
 
 <!-- =============== PLATE III: RADIX TREE =============== -->
 <section class="plate wide">
   <div class="plate-meta">
-    <span class="num">Plate III — A RadixCache, populated</span>
-    <span class="name">three chat requests sharing two prefixes</span>
-    <span class="scale">structural</span>
+    <span class="num"><span lang="en">Plate III — A RadixCache, populated</span><span lang="zh">图版 III — 填充后的 RadixCache</span></span>
+    <span class="name"><span lang="en">three chat requests sharing two prefixes</span><span lang="zh">三个对话请求共享两段前缀</span></span>
+    <span class="scale"><span lang="en">structural</span><span lang="zh">结构图</span></span>
   </div>
   <svg viewBox="0 0 1200 480" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Radix tree">
     <defs>
@@ -1488,12 +1684,19 @@ class RadixCache(KVCacheEventMixin, BasePrefixCache):  # 269</code></pre>
     </g>
 
     <!-- Annotations -->
-    <g transform="translate(660, 360)">
+    <g transform="translate(660, 360)" lang="en">
       <text class="diag-text tiny crimson" style="font-style:italic; font-weight: 600;">Req #1 and #2 share the first</text>
       <text x="0" y="14" class="diag-text tiny crimson" style="font-style:italic; font-weight: 600;">two ancestor nodes →</text>
       <text x="0" y="32" class="diag-text tiny" style="font-style:italic;">"You are a helpful" (4 tokens)</text>
       <text x="0" y="46" class="diag-text tiny" style="font-style:italic;">"assistant. User asks:" (4 tokens)</text>
       <text x="0" y="60" class="diag-text tiny ochre">= 8 cached KV tokens reused free.</text>
+    </g>
+    <g transform="translate(660, 360)" lang="zh">
+      <text class="diag-text tiny crimson" style="font-style:italic; font-weight: 600;">Req #1 与 #2 共享前两个</text>
+      <text x="0" y="14" class="diag-text tiny crimson" style="font-style:italic; font-weight: 600;">祖先节点 →</text>
+      <text x="0" y="32" class="diag-text tiny" style="font-style:italic;">"You are a helpful"（4 tokens）</text>
+      <text x="0" y="46" class="diag-text tiny" style="font-style:italic;">"assistant. User asks:"（4 tokens）</text>
+      <text x="0" y="60" class="diag-text tiny ochre">= 免费复用 8 个已缓存 KV token。</text>
     </g>
 
     <!-- Legend -->
@@ -1510,59 +1713,92 @@ class RadixCache(KVCacheEventMixin, BasePrefixCache):  # 269</code></pre>
       <text x="40" y="96" class="diag-text tiny">leaf · active req</text>
     </g>
   </svg>
-  <div class="caption">
-    新请求来时调 <code>match_prefix(tokens)</code>，沿树查最长公共前缀，已 cache 的 token 直接复用 KV slots — 跳过这部分的 prefill 计算。中间节点在新请求"分叉"时会动态分裂（split）。<code>ref_count=0</code> 的子树在 KV pool 不够时按 LRU 驱逐。这就是 RadixAttention 在多轮对话 / 系统 prompt 共享场景下的核心机制。
+  <div class="caption" lang="en">
+    When a new request arrives, <code>match_prefix(tokens)</code> walks the tree for the longest common prefix and reuses the cached KV slots directly — skipping prefill compute for those tokens. Internal nodes dynamically split when a new request diverges. Subtrees with <code>ref_count=0</code> are evicted in LRU order when the KV pool runs short. This is the core mechanism behind RadixAttention for multi-turn chat and shared system prompts.
+  </div>
+  <div class="caption" lang="zh">
+    新请求来时调 <code>match_prefix(tokens)</code>， 沿树查最长公共前缀， 已缓存的 token 直接复用 KV slots — 跳过这部分的 prefill 计算。 中间节点在新请求"分叉"时会动态分裂（split）。 <code>ref_count=0</code> 的子树在 KV pool 不够时按 LRU 驱逐。 这就是 RadixAttention 在多轮对话 / 系统 prompt 共享场景下的核心机制。
   </div>
 </section>
 
 <!-- M6 ModelRunner -->
 <section id="m6">
-  <h2><span class="num">§ M6 · 35 min</span>The ModelRunner — <em>3607 lines.</em></h2>
+  <h2 lang="en"><span class="num">§ M6 · 35 min</span>The ModelRunner — <em>3607 lines.</em></h2>
+  <h2 lang="zh"><span class="num">§ M6 · 35 分钟</span>ModelRunner — <em>3607 行执行引擎。</em></h2>
 
-  <p>
-    <code>model_executor/model_runner.py</code> 是另一个怪兽。<code>class ModelRunner(ModelRunnerKVCacheMixin)</code> 在 line 323，<code>ModelRunnerOutput</code> dataclass 在 315。它负责的事：
+  <p lang="en">
+    <code>model_executor/model_runner.py</code> is another behemoth. <code>class ModelRunner(ModelRunnerKVCacheMixin)</code> begins at line 323, with the <code>ModelRunnerOutput</code> dataclass at line 315. Its responsibilities:
+  </p>
+  <p lang="zh">
+    <code>model_executor/model_runner.py</code> 是另一个巨无霸。 <code>class ModelRunner(ModelRunnerKVCacheMixin)</code> 在 line 323， <code>ModelRunnerOutput</code> dataclass 在 line 315。 它负责的事：
   </p>
 
-  <ol>
+  <ol lang="en">
+    <li>Loads model weights from HF or a custom loader</li>
+    <li>Allocates the KV cache memory pool (a giant tensor sliced by layer × block × head)</li>
+    <li>Selects and initializes the attention backend (picking from 27 candidates)</li>
+    <li>Builds / captures CUDA Graphs (key branch at lines 2339–2347)</li>
+    <li>On every <code>forward(batch)</code>, translates ScheduleBatch into ForwardBatch (positional encodings, cache indices, masks, etc.) and invokes <code>self.model.forward(...)</code></li>
+    <li>Calls <code>init_forward_metadata(forward_batch)</code> on the attention backend to prepare metadata (page tables / sliding-window masks)</li>
+    <li>Hooks into sampling (top_k / top_p / structured generation)</li>
+  </ol>
+  <ol lang="zh">
     <li>从 HF 或自定义 loader 加载模型权重</li>
-    <li>分配 KV cache memory pool（巨大 tensor，按 layer × block × head 切片）</li>
+    <li>分配 KV cache 内存池（巨大 tensor， 按 layer × block × head 切片）</li>
     <li>选择并初始化 attention backend（从 27 个候选里挑）</li>
-    <li>build / capture CUDA Graph（line 2339-2347 的关键分支）</li>
-    <li>每次 <code>forward(batch)</code> 时把 ScheduleBatch 翻译成 ForwardBatch（含位置编码、cache indices、mask 等），调 <code>self.model.forward(...)</code></li>
+    <li>构建 / 捕获 CUDA Graph（line 2339-2347 的关键分支）</li>
+    <li>每次 <code>forward(batch)</code> 时把 ScheduleBatch 翻译成 ForwardBatch（含位置编码、cache indices、mask 等）， 调 <code>self.model.forward(...)</code></li>
     <li>给 attention backend 调 <code>init_forward_metadata(forward_batch)</code> 准备元数据（page table / sliding window mask）</li>
     <li>对接 sampling（top_k / top_p / 结构化生成）</li>
   </ol>
 
-  <p>CUDA Graph 这一段值得单独说 — SGLang 提供多种 capture 策略：</p>
+  <p lang="en">The CUDA Graph layer deserves a closer look — SGLang provides multiple capture strategies:</p>
+  <p lang="zh">CUDA Graph 这一段值得单独说 — SGLang 提供多种 capture 策略：</p>
 
-  <ul>
+  <ul lang="en">
+    <li><code>cuda_graph_runner.py</code> — standard whole-graph capture</li>
+    <li><code>piecewise_cuda_graph_runner.py</code> — piecewise capture, more flexible</li>
+    <li><code>breakable_cuda_graph_runner.py</code> — interruptible capture (used for disaggregated P/D)</li>
+    <li><code>cpu_graph_runner.py</code> — CPU variant (for host-side simulation)</li>
+    <li><code>mindspore_runner.py</code> — MindSpore platform specialization</li>
+  </ul>
+  <ul lang="zh">
     <li><code>cuda_graph_runner.py</code> — 普通整张图 capture</li>
-    <li><code>piecewise_cuda_graph_runner.py</code> — 分段 capture，更灵活</li>
-    <li><code>breakable_cuda_graph_runner.py</code> — 可中断的 capture（用于 disagg P/D）</li>
-    <li><code>cpu_graph_runner.py</code> — CPU 版本（用于 host-side 模拟）</li>
+    <li><code>piecewise_cuda_graph_runner.py</code> — 分段 capture， 更灵活</li>
+    <li><code>breakable_cuda_graph_runner.py</code> — 可中断的 capture（用于 P/D 分离）</li>
+    <li><code>cpu_graph_runner.py</code> — CPU 版本（用于 host 侧模拟）</li>
     <li><code>mindspore_runner.py</code> — MindSpore 平台特化</li>
   </ul>
 
-  <div class="note">
-    <div class="label">为什么 ModelRunner 也是巨型类 · CONSTRAINT</div>
-    <p>3607 行单类的原因和 Scheduler 4006 行类似 — <strong>它要协调"模型、KV cache、attention backend、CUDA Graph、sampling、speculative"六个子系统在每次 forward 时的精确顺序</strong>。任何把它拆成多个小类的尝试都要面对"这些子系统之间状态依赖严重"的问题。SGLang 选择了"一个大类 + 几个 Mixin"，跟 Scheduler 是一脉相承的工程取舍。</p>
-    <p>对 reader 不友好。但对维护者来说，至少所有关键状态在一个 <code>self.*</code> 命名空间里。</p>
+  <div class="note" lang="en">
+    <div class="label">WHY MODELRUNNER IS ALSO A GIANT CLASS · CONSTRAINT</div>
+    <p>ModelRunner reaches 3,607 lines for the same reason Scheduler reaches 4,006 — <strong>it orchestrates the exact per-forward ordering across six tightly coupled subsystems: model, KV cache, attention backend, CUDA Graph, sampling, and speculative decoding.</strong> Any attempt to split it into small classes immediately runs into dense cross-subsystem state dependencies. SGLang chose "one large class + a few Mixins," matching the exact engineering trade-off made in Scheduler.</p>
+    <p>Unfriendly to readers — but for maintainers, at least all load-bearing state lives in one <code>self.*</code> namespace.</p>
+  </div>
+  <div class="note" lang="zh">
+    <div class="label">为什么 ModelRunner 也是巨型类 · 架构约束</div>
+    <p>3607 行单类的原因和 Scheduler 4006 行类似 — <strong>它要协调"模型、KV cache、attention backend、CUDA Graph、sampling、speculative"六个子系统在每次 forward 时的精确顺序。</strong> 任何把它拆成多个小类的尝试都要面对"这些子系统之间状态依赖严重"的问题。 SGLang 选择了"一个大类 + 几个 Mixin"， 跟 Scheduler 是一脉相承的工程取舍。</p>
+    <p>对阅读者不友好。 但对维护者来说， 至少所有关键状态都在同一个 <code>self.*</code> 命名空间里。</p>
   </div>
 </section>
 
 <!-- M7 + M8 Attention Backends -->
 <section id="m7">
-  <h2><span class="num">§ M7-M8 · 50 min</span>Twenty-seven backends, <i>one interface.</i></h2>
+  <h2 lang="en"><span class="num">§ M7-M8 · 50 min</span>Twenty-seven backends, <i>one interface.</i></h2>
+  <h2 lang="zh"><span class="num">§ M7-M8 · 50 分钟</span>二十七个后端， <i>一套统一接口。</i></h2>
 
-  <p>
-    <code>layers/attention/</code> 是 SGLang 跨硬件能力的核心 — <strong>27 个 attention 实现</strong>共享一个 <code>AttentionBackend</code> 抽象基类（<code>base_attn_backend.py</code>），<code>attention_registry.py</code> 维护"backend 名字 → class"映射。
+  <p lang="en">
+    <code>layers/attention/</code> is the heart of SGLang's cross-hardware reach — <strong>27 attention implementations</strong> share a single <code>AttentionBackend</code> abstract base class (<code>base_attn_backend.py</code>), while <code>attention_registry.py</code> maintains the "backend name → class" mapping.
+  </p>
+  <p lang="zh">
+    <code>layers/attention/</code> 是 SGLang 跨硬件能力的核心 — <strong>27 个 attention 实现</strong>共享一个 <code>AttentionBackend</code> 抽象基类（<code>base_attn_backend.py</code>）， <code>attention_registry.py</code> 维护"backend 名字 → class"映射。
   </p>
 
-  <table>
+  <table lang="en">
     <thead><tr><th>Family</th><th>Backends</th><th>Hardware</th></tr></thead>
     <tbody>
-      <tr><td>FlashAttention 系</td><td><code>flashattention_backend</code>, <code>flashinfer_backend</code>, <code>flashinfer_mla_backend</code>, <code>flashmla_backend</code></td><td>NV (CUDA)</td></tr>
-      <tr><td>Triton</td><td><code>triton_backend</code>, <code>triton_ops/</code></td><td>NV + AMD（Triton 跨平台）</td></tr>
+      <tr><td>FlashAttention family</td><td><code>flashattention_backend</code>, <code>flashinfer_backend</code>, <code>flashinfer_mla_backend</code>, <code>flashmla_backend</code></td><td>NV (CUDA)</td></tr>
+      <tr><td>Triton</td><td><code>triton_backend</code>, <code>triton_ops/</code></td><td>NV + AMD (cross-platform Triton)</td></tr>
       <tr><td>CUTLASS</td><td><code>cutlass_mla_backend</code></td><td>NV (Hopper / Blackwell)</td></tr>
       <tr><td>TRT-LLM</td><td><code>trtllm_mha_backend</code>, <code>trtllm_mla_backend</code></td><td>NV (TensorRT-LLM)</td></tr>
       <tr><td>Torch native</td><td><code>torch_native_backend</code>, <code>torch_flex_backend</code></td><td>any (slow fallback)</td></tr>
@@ -1572,14 +1808,35 @@ class RadixCache(KVCacheEventMixin, BasePrefixCache):  # 269</code></pre>
       <tr><td>NSA (sparse)</td><td><code>nsa_backend</code>, <code>nsa/</code></td><td>NV</td></tr>
       <tr><td>DSv4 (DeepSeek)</td><td><code>deepseek_v4_backend</code>, <code>dsv4/</code></td><td>NV + AMD</td></tr>
       <tr><td>Hybrid</td><td><code>hybrid_attn_backend</code>, <code>hybrid_linear_attn_backend</code>, <code>dual_chunk_flashattention_backend</code></td><td>any</td></tr>
+      <tr><td>TBO</td><td><code>tbo_backend</code></td><td>Multi-backend secondary router</td></tr>
+    </tbody>
+  </table>
+  <table lang="zh">
+    <thead><tr><th>家族</th><th>后端</th><th>硬件</th></tr></thead>
+    <tbody>
+      <tr><td>FlashAttention 系</td><td><code>flashattention_backend</code>, <code>flashinfer_backend</code>, <code>flashinfer_mla_backend</code>, <code>flashmla_backend</code></td><td>NV（CUDA）</td></tr>
+      <tr><td>Triton</td><td><code>triton_backend</code>, <code>triton_ops/</code></td><td>NV + AMD（Triton 跨平台）</td></tr>
+      <tr><td>CUTLASS</td><td><code>cutlass_mla_backend</code></td><td>NV（Hopper / Blackwell）</td></tr>
+      <tr><td>TRT-LLM</td><td><code>trtllm_mha_backend</code>, <code>trtllm_mla_backend</code></td><td>NV（TensorRT-LLM）</td></tr>
+      <tr><td>Torch 原生</td><td><code>torch_native_backend</code>, <code>torch_flex_backend</code></td><td>任意（慢速兜底）</td></tr>
+      <tr><td><strong>AMD AITER</strong></td><td><strong><code>aiter_backend</code></strong></td><td><strong>AMD ROCm（MI300X+）</strong></td></tr>
+      <tr><td>Intel</td><td><code>intel_amx_backend</code></td><td>Intel CPU + AMX</td></tr>
+      <tr><td>Mamba / 状态空间</td><td><code>mamba/</code>, <code>linear/</code></td><td>任意</td></tr>
+      <tr><td>NSA（稀疏）</td><td><code>nsa_backend</code>, <code>nsa/</code></td><td>NV</td></tr>
+      <tr><td>DSv4（DeepSeek）</td><td><code>deepseek_v4_backend</code>, <code>dsv4/</code></td><td>NV + AMD</td></tr>
+      <tr><td>混合架构</td><td><code>hybrid_attn_backend</code>, <code>hybrid_linear_attn_backend</code>, <code>dual_chunk_flashattention_backend</code></td><td>任意</td></tr>
       <tr><td>TBO</td><td><code>tbo_backend</code></td><td>多 backend 二级路由</td></tr>
     </tbody>
   </table>
 
-  <h3>AITER 后端 — <i>给 MI300X 的入口</i></h3>
+  <h3 lang="en">The AITER backend — <i>the entry point for MI300X</i></h3>
+  <h3 lang="zh">AITER 后端 — <i>给 MI300X 的入口</i></h3>
 
-  <p>
-    <code>aiter_backend.py</code> 一个文件就 <strong>3284 行</strong>。<code>class AiterAttnBackend(AttentionBackend)</code> 在 line 117。它在 SGLang 里的位置：用户跑 <code>sky launch --infra k8s ... sgl --attention-backend aiter</code>，scheduler 用 AITER 的 forward / metadata 接口，背后调 <code>aiter</code> 这个独立 Python 包（github.com/ROCm/aiter）的 CK / hipBLASLt kernel。
+  <p lang="en">
+    <code>aiter_backend.py</code> alone is <strong>3,284 lines</strong>, with <code>class AiterAttnBackend(AttentionBackend)</code> at line 117. Its place in SGLang: when a user runs <code>sky launch --infra k8s ... sgl --attention-backend aiter</code>, the scheduler drives AITER's forward and metadata interfaces, which dispatch down into CK and hipBLASLt kernels from the standalone <code>aiter</code> Python package (github.com/ROCm/aiter).
+  </p>
+  <p lang="zh">
+    <code>aiter_backend.py</code> 一个文件就 <strong>3284 行</strong>。 <code>class AiterAttnBackend(AttentionBackend)</code> 在 line 117。 它在 SGLang 里的位置： 用户跑 <code>sky launch --infra k8s ... sgl --attention-backend aiter</code>， scheduler 用 AITER 的 forward / metadata 接口， 背后调 <code>aiter</code> 这个独立 Python 包（github.com/ROCm/aiter）的 CK / hipBLASLt kernel。
   </p>
 
   <pre data-lang="python · aiter_backend.py"><code>class AiterAttnBackend(AttentionBackend):    # line 117
@@ -1594,26 +1851,36 @@ class AiterIndicesUpdaterPrefill:            # line 2962
 class AiterMlaIndicesUpdaterPrefill:         # line 3064  ← MLA variant
 class AiterMultiStepDraftBackend:            # line 3146  ← speculative draft</code></pre>
 
-  <p>三个 helper 类分别处理：</p>
+  <p lang="en">The three helper classes handle:</p>
+  <p lang="zh">三个 helper 类分别处理：</p>
 
-  <ul>
+  <ul lang="en">
+    <li><strong>Indices updater</strong> — translates SGLang's RadixCache slot indices into the page-table layout AITER expects (every kernel demands its own memory layout)</li>
+    <li><strong>MLA indices updater</strong> — Multi-head Latent Attention specialization for DeepSeek / Kimi-K2 (compressed KV)</li>
+    <li><strong>MultiStep draft</strong> — multi-step forward optimization for speculative decoding draft models</li>
+  </ul>
+  <ul lang="zh">
     <li><strong>Indices updater</strong> — 把 SGLang 的 RadixCache slot indices 翻译成 AITER 期望的 page table 布局（每个 kernel 都要求一种特定的内存布局）</li>
     <li><strong>MLA indices updater</strong> — DeepSeek / Kimi-K2 的 Multi-head Latent Attention 特化（压缩 KV）</li>
     <li><strong>MultiStep draft</strong> — 投机解码 draft model 的多步 forward 优化</li>
   </ul>
 
-  <div class="correction">
-    <div class="label">★ 直接相关你的工作 · DEBUG ENTRY POINT</div>
-    <p>你在 CLAUDE.md 提到的 AITER 调试 agent team — <strong>"Kernel Debugger" 负责 <code>aiter/csrc/py_itfs_ck/</code>，"SGLang Integrator" 负责 <code>python/sglang/srt/layers/attention/</code></strong>。后者具体的入口就是这里：<code>aiter_backend.py</code> + <code>AiterIndicesUpdaterPrefill</code> + <code>AiterMlaIndicesUpdaterPrefill</code>。任何"参数组合不被 kernel 接受"的报错都先从这里追，看 indices updater 构造的张量是否符合 AITER kernel 的预期。</p>
+  <div class="correction" lang="en">
+    <div class="label">★ DIRECTLY RELEVANT TO AMD WORK · DEBUG ENTRY POINT</div>
+    <p>In the AITER debugging agent team described in CLAUDE.md — <strong>"Kernel Debugger" owns <code>aiter/csrc/py_itfs_ck/</code> and "SGLang Integrator" owns <code>python/sglang/srt/layers/attention/</code></strong>. The concrete entry point for the latter is right here: <code>aiter_backend.py</code> + <code>AiterIndicesUpdaterPrefill</code> + <code>AiterMlaIndicesUpdaterPrefill</code>. Whenever a kernel rejects a parameter combination, start tracing here to check whether the tensors built by the indices updater match what the AITER kernel expects.</p>
+  </div>
+  <div class="correction" lang="zh">
+    <div class="label">★ 直接相关你的工作 · 调试入口</div>
+    <p>你在 CLAUDE.md 提到的 AITER 调试 agent team — <strong>"Kernel Debugger" 负责 <code>aiter/csrc/py_itfs_ck/</code>， "SGLang Integrator" 负责 <code>python/sglang/srt/layers/attention/</code>。</strong> 后者具体的入口就是这里： <code>aiter_backend.py</code> + <code>AiterIndicesUpdaterPrefill</code> + <code>AiterMlaIndicesUpdaterPrefill</code>。 任何"参数组合不被 kernel 接受"的报错都先从这里追， 看 indices updater 构造的张量是否符合 AITER kernel 的预期。</p>
   </div>
 </section>
 
 <!-- =============== PLATE IV: ATTENTION BACKENDS =============== -->
 <section class="plate wide">
   <div class="plate-meta">
-    <span class="num">Plate IV — Attention backend constellation</span>
-    <span class="name">one interface, twenty-seven implementations</span>
-    <span class="scale">cross-hardware</span>
+    <span class="num"><span lang="en">Plate IV — Attention backend constellation</span><span lang="zh">图版 IV — Attention 后端星图</span></span>
+    <span class="name"><span lang="en">one interface, twenty-seven implementations</span><span lang="zh">一套接口， 二十七种实现</span></span>
+    <span class="scale"><span lang="en">cross-hardware</span><span lang="zh">跨硬件</span></span>
   </div>
   <svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid meet" role="img">
     <defs>
@@ -1702,37 +1969,63 @@ class AiterMultiStepDraftBackend:            # line 3146  ← speculative draft<
     <!-- AITER call-out -->
     <g transform="translate(860, 510)">
       <rect width="280" height="64" fill="var(--paper)" stroke="var(--ochre)" stroke-width="1"/>
-      <text x="14" y="16" class="diag-text tiny ochre" style="font-weight:600;">→ AITER 是你 AMD 工作的</text>
-      <text x="14" y="32" class="diag-text tiny ochre" style="font-weight:600;">主入口点。MI300X 上跑 Kimi-K2 /</text>
-      <text x="14" y="48" class="diag-text tiny ochre" style="font-weight:600;">Qwen3-Next 时它是 forward 路径</text>
-      <text x="14" y="60" class="diag-text tiny ochre" style="font-weight:600;">里最热的代码。</text>
+      <g lang="en">
+        <text x="14" y="16" class="diag-text tiny ochre" style="font-weight:600;">→ AITER is the main entry point</text>
+        <text x="14" y="32" class="diag-text tiny ochre" style="font-weight:600;">for AMD work. On MI300X running</text>
+        <text x="14" y="48" class="diag-text tiny ochre" style="font-weight:600;">Kimi-K2 / Qwen3-Next, it is the</text>
+        <text x="14" y="60" class="diag-text tiny ochre" style="font-weight:600;">hottest code on the forward path.</text>
+      </g>
+      <g lang="zh">
+        <text x="14" y="16" class="diag-text tiny ochre" style="font-weight:600;">→ AITER 是你 AMD 工作的</text>
+        <text x="14" y="32" class="diag-text tiny ochre" style="font-weight:600;">主入口点。 MI300X 上跑 Kimi-K2 /</text>
+        <text x="14" y="48" class="diag-text tiny ochre" style="font-weight:600;">Qwen3-Next 时它是 forward 路径</text>
+        <text x="14" y="60" class="diag-text tiny ochre" style="font-weight:600;">里最热的代码。</text>
+      </g>
     </g>
   </svg>
-  <div class="caption">
-    27 个 backend 不是平均分布 — NV 系最丰富（FlashAttention 各种变体 + CUTLASS + TRT-LLM），AMD 主力是 AITER 一根扁担挑全场（外加 Triton 跨平台兜底）。<strong>对你的工作含义</strong>：AITER 上每多一种 kernel 优化（FA variant、MLA、sparse、speculative），都要在 <code>aiter_backend.py</code> 里加对应的 <code>IndicesUpdater</code>，因为 SGLang scheduler 还是按 NV 那套 page table 抽象在喂参数。
+  <div class="caption" lang="en">
+    The 27 backends are not evenly distributed — NVIDIA has the deepest roster (multiple FlashAttention variants + CUTLASS + TRT-LLM), while AMD relies on AITER carrying the full load (plus cross-platform Triton as a fallback). <strong>What this means for AMD work:</strong> every new kernel optimization in AITER (FA variant, MLA, sparse, speculative) also requires a matching <code>IndicesUpdater</code> in <code>aiter_backend.py</code>, because the SGLang scheduler still feeds parameters using NVIDIA's page-table abstraction.
+  </div>
+  <div class="caption" lang="zh">
+    27 个 backend 不是平均分布 — NV 系最丰富（FlashAttention 各种变体 + CUTLASS + TRT-LLM）， AMD 主力是 AITER 一根扁担挑全场（外加 Triton 跨平台兜底）。 <strong>对你的工作含义</strong>： AITER 上每多一种 kernel 优化（FA 变体、MLA、sparse、speculative）， 都要在 <code>aiter_backend.py</code> 里加对应的 <code>IndicesUpdater</code>， 因为 SGLang scheduler 还是按 NV 那套 page table 抽象在喂参数。
   </div>
 </section>
 
 <!-- M9 sgl-kernel -->
 <section id="m9">
-  <h2><span class="num">§ M9 · 25 min</span>sgl-kernel — <em>five wheels, one tree.</em></h2>
+  <h2 lang="en"><span class="num">§ M9 · 25 min</span>sgl-kernel — <em>five wheels, one tree.</em></h2>
+  <h2 lang="zh"><span class="num">§ M9 · 25 分钟</span>sgl-kernel — <em>一套源码， 五个 wheel。</em></h2>
 
-  <p>
-    <code>sgl-kernel/</code> 是 SGLang 工程组织最值得偷的部分 — 把 kernel 代码做成独立 wheel 包，5 个平台各一份 <code>pyproject_*.toml</code>，但共享同一份 C++ / Triton 源码。
+  <p lang="en">
+    <code>sgl-kernel/</code> is the most reusable piece of engineering organization in SGLang — packaging kernels as a standalone wheel with one <code>pyproject_*.toml</code> per platform across five targets, all built from one shared C++ / Triton source tree.
+  </p>
+  <p lang="zh">
+    <code>sgl-kernel/</code> 是 SGLang 工程组织最值得借鉴的部分 — 把 kernel 代码做成独立 wheel 包， 5 个平台各一份 <code>pyproject_*.toml</code>， 但共享同一份 C++ / Triton 源码。
   </p>
 
-  <table>
+  <table lang="en">
     <thead><tr><th>Build target</th><th>pyproject</th><th>Tooling</th></tr></thead>
     <tbody>
-      <tr><td>CUDA wheel</td><td><code>pyproject.toml</code>（默认）</td><td>CMake + nvcc + ninja</td></tr>
+      <tr><td>CUDA wheel</td><td><code>pyproject.toml</code> (default)</td><td>CMake + nvcc + ninja</td></tr>
       <tr><td>ROCm wheel</td><td><code>pyproject_rocm.toml</code></td><td>CMake + hipcc + composable_kernel</td></tr>
       <tr><td>CPU wheel</td><td><code>pyproject_cpu.toml</code></td><td>CMake + cc</td></tr>
       <tr><td>MUSA wheel</td><td><code>pyproject_musa.toml</code></td><td>CMake + Moore Threads tooling</td></tr>
       <tr><td>Metal binary</td><td><code>setup_metal.py</code></td><td>Xcode / Metal compiler</td></tr>
     </tbody>
   </table>
+  <table lang="zh">
+    <thead><tr><th>构建目标</th><th>pyproject</th><th>工具链</th></tr></thead>
+    <tbody>
+      <tr><td>CUDA wheel</td><td><code>pyproject.toml</code>（默认）</td><td>CMake + nvcc + ninja</td></tr>
+      <tr><td>ROCm wheel</td><td><code>pyproject_rocm.toml</code></td><td>CMake + hipcc + composable_kernel</td></tr>
+      <tr><td>CPU wheel</td><td><code>pyproject_cpu.toml</code></td><td>CMake + cc</td></tr>
+      <tr><td>MUSA wheel</td><td><code>pyproject_musa.toml</code></td><td>CMake + Moore Threads 工具链</td></tr>
+      <tr><td>Metal 二进制</td><td><code>setup_metal.py</code></td><td>Xcode / Metal 编译器</td></tr>
+    </tbody>
+  </table>
 
-  <p>包结构：</p>
+  <p lang="en">Package layout:</p>
+  <p lang="zh">包结构：</p>
 
   <pre data-lang="bash"><code>sgl-kernel/
 ├── csrc/             # C++ / CUDA / HIP 源码
@@ -1749,131 +2042,217 @@ class AiterMultiStepDraftBackend:            # line 3146  ← speculative draft<
 ├── setup_metal.py
 └── setup_musa.py</code></pre>
 
-  <div class="note">
-    <div class="label">值得偷的设计 · INDEPENDENT KERNEL WHEEL</div>
-    <p>把 kernel 做成独立 wheel 的工程价值：(1) <strong>独立 release 节奏</strong> — kernel 团队可以发新 wheel 不用等主包；(2) <strong>多平台 wheel 同名</strong>，靠 pip 安装时的 platform tag 自动挑对；(3) <strong>用户可以在没装 SGLang 主包的情况下单独用 kernels</strong>（比如别的 inference engine 想借 SGLang 的高性能 attention kernel）。</p>
-    <p>对你 multi-agent kernel optimization 系统：<strong>把你做出来的高性能 AMD kernel 也做成独立 wheel</strong>，让 vLLM / SGLang / 任何 PyTorch 用户都能直接 <code>pip install amd-kernels</code> 用。这是把工作 leverage 出去的最直接路径。</p>
+  <div class="note" lang="en">
+    <div class="label">PATTERN WORTH BORROWING · INDEPENDENT KERNEL WHEEL</div>
+    <p>The engineering payoff of shipping kernels as a standalone wheel: (1) <strong>independent release cadence</strong> — the kernel team can cut new wheels without waiting on the main package; (2) <strong>one package name across platforms</strong>, letting pip pick the right wheel by platform tag; (3) <strong>standalone adoption</strong> — another inference engine can install and call SGLang's attention kernels without installing the full SGLang runtime.</p>
+    <p>For a multi-agent kernel optimization system: <strong>package the fast AMD kernels you generate as a standalone wheel</strong> so vLLM, SGLang, or any PyTorch user can pull them in with <code>pip install amd-kernels</code>. That is the most direct way to turn kernel wins into ecosystem-wide impact.</p>
+  </div>
+  <div class="note" lang="zh">
+    <div class="label">值得借鉴的设计 · 独立 KERNEL WHEEL</div>
+    <p>把 kernel 做成独立 wheel 的工程价值： (1) <strong>独立发布节奏</strong> — kernel 团队可以发新 wheel 不用等主包；(2) <strong>多平台 wheel 同名</strong>， 靠 pip 安装时的 platform tag 自动挑对；(3) <strong>用户可以在没装 SGLang 主包的情况下单独用 kernels</strong>（比如别的推理引擎想借 SGLang 的高性能 attention kernel）。</p>
+    <p>对你 multi-agent kernel optimization 系统： <strong>把你做出来的高性能 AMD kernel 也做成独立 wheel</strong>， 让 vLLM / SGLang / 任何 PyTorch 用户都能直接 <code>pip install amd-kernels</code> 使用。 这是把工作成果扩散出去的最直接路径。</p>
   </div>
 </section>
 
 <!-- Traps -->
 <section id="traps">
-  <h2><span class="num">§ Traps · five of them</span>What I wish I'd known.</h2>
+  <h2 lang="en"><span class="num">§ Traps · five of them</span>What I wish I'd known.</h2>
+  <h2 lang="zh"><span class="num">§ 陷阱 · 共五个</span>读之前真该知道的坑。</h2>
 
-  <p class="lede">读 SGLang 时最容易栽的几个坑。每个坑都对应一类具体的失误模式。</p>
+  <p class="lede" lang="en">The five traps easiest to fall into when reading or modifying SGLang. Each corresponds to a concrete failure mode.</p>
+  <p class="lede" lang="zh">读 SGLang 时最容易栽的几个坑。 每个坑都对应一类具体的失误模式。</p>
 
-  <div class="correction">
+  <div class="correction" lang="en">
     <div class="label">Trap N° 1 · Scheduler is multi-process</div>
-    <p>不是 multi-thread。你 monkey-patch <code>Scheduler.event_loop_normal</code> 在主进程是无效的 — 每个 TP rank 是一个独立 multiprocessing.Process，它们 spawn 时从头 import 整个 sglang 包，<strong>之前在主进程注入的 hook 完全丢失</strong>。要影响所有 scheduler，hook 必须放在 <code>sglang.srt.__init__</code> 或 module-level，import 时就生效。</p>
+    <p>Not multi-threaded. Monkey-patching <code>Scheduler.event_loop_normal</code> in the parent process does nothing — every TP rank is a separate <code>multiprocessing.Process</code> that spawns fresh and re-imports the entire sglang package from scratch, <strong>wiping out any hook injected in the parent process</strong>. To affect every scheduler, a hook must live in <code>sglang.srt.__init__</code> or at module level so it runs at import time.</p>
+  </div>
+  <div class="correction" lang="zh">
+    <div class="label">陷阱 N° 1 · Scheduler 是多进程</div>
+    <p>不是多线程。 你在主进程里 monkey-patch <code>Scheduler.event_loop_normal</code> 是无效的 — 每个 TP rank 都是独立的 multiprocessing.Process， 它们 spawn 时会从头 import 整个 sglang 包， <strong>之前在主进程注入的 hook 完全丢失</strong>。 要影响所有 scheduler， hook 必须放在 <code>sglang.srt.__init__</code> 或 module-level， import 时就生效。</p>
   </div>
 
-  <div class="correction">
-    <div class="label">Trap N° 2 · overlap loop 改坏会 deadlock</div>
-    <p><code>event_loop_overlap</code> 用 <code>last_batch.future</code> 异步等 GPU 结果。如果你改 schedule 逻辑导致某次 future 永不 resolve（比如 batch 被错误地 drop），整个进程会卡死。建议任何改 overlap 路径的人先打开 <code>SGLANG_DEBUG=1</code> 看 future state。</p>
+  <div class="correction" lang="en">
+    <div class="label">Trap N° 2 · Breaking the overlap loop deadlocks</div>
+    <p><code>event_loop_overlap</code> waits asynchronously on GPU results via <code>last_batch.future</code>. If a scheduling edit causes a future to never resolve (for example, dropping a batch by mistake), the entire process hangs. Anyone editing the overlap path should first turn on <code>SGLANG_DEBUG=1</code> to inspect future state.</p>
+  </div>
+  <div class="correction" lang="zh">
+    <div class="label">陷阱 N° 2 · overlap 循环改坏会死锁</div>
+    <p><code>event_loop_overlap</code> 用 <code>last_batch.future</code> 异步等 GPU 结果。 如果你改调度逻辑导致某次 future 永不 resolve（比如 batch 被错误地丢弃）， 整个进程会卡死。 建议任何改 overlap 路径的人先打开 <code>SGLANG_DEBUG=1</code> 看 future 状态。</p>
   </div>
 
-  <div class="correction">
-    <div class="label">Trap N° 3 · RadixCache 的 ref_count 极易泄漏</div>
-    <p>RadixCache 每个匹配到 prefix 的请求要 <code>inc_lock_ref</code>，请求结束要 <code>dec_lock_ref</code>。如果一个 request 在 setup 时崩了，<strong>没人帮你 dec</strong>，那段 KV slots 永远不会被驱逐，最终 OOM。所有 catch 异常分支都要小心 ref 是否清理。<code>cache_controller.py</code> 有 helper 但不强制。</p>
+  <div class="correction" lang="en">
+    <div class="label">Trap N° 3 · RadixCache ref_count leaks easily</div>
+    <p>Every request that hits a prefix in RadixCache calls <code>inc_lock_ref</code> and must call <code>dec_lock_ref</code> on exit. If a request crashes during setup, <strong>nothing decrements that ref for you</strong> — those KV slots can never be evicted, eventually causing OOM. Audit every exception handler to make sure refs are released; <code>cache_controller.py</code> offers helpers, but they are not enforced.</p>
+  </div>
+  <div class="correction" lang="zh">
+    <div class="label">陷阱 N° 3 · RadixCache 的 ref_count 极易泄漏</div>
+    <p>RadixCache 每个匹配到 prefix 的请求要 <code>inc_lock_ref</code>， 请求结束要 <code>dec_lock_ref</code>。 如果一个请求在 setup 时崩了， <strong>没人帮你 dec</strong>， 那段 KV slots 永远不会被驱逐， 最终 OOM。 所有捕获异常的分支都要小心 ref 是否清理。 <code>cache_controller.py</code> 有 helper 但不强制。</p>
   </div>
 
-  <div class="correction">
-    <div class="label">Trap N° 4 · 27 个 backend 各有"必填"字段</div>
-    <p>不同 backend 对 <code>forward_batch</code> 的元数据要求不一样 — 有的要 <code>seq_lens_cpu</code>，有的要 <code>extend_seq_lens_int32</code>，有的要 page-aligned tensor。<code>init_forward_metadata</code> 是每个 backend 自己实现的，遗漏一个字段就会在 kernel 里炸（且报错信息常常很神秘）。<strong>切 backend 前先看目标 backend 的 <code>init_forward_metadata</code> 签名和断言。</strong></p>
+  <div class="correction" lang="en">
+    <div class="label">Trap N° 4 · Each of the 27 backends has its own required fields</div>
+    <p>Different backends demand different metadata on <code>forward_batch</code> — some require <code>seq_lens_cpu</code>, some require <code>extend_seq_lens_int32</code>, and others expect page-aligned tensors. Each backend implements its own <code>init_forward_metadata</code>, and omitting one field blows up inside the kernel (often with cryptic errors). <strong>Before switching backends, read the target backend's <code>init_forward_metadata</code> signature and assertions.</strong></p>
+  </div>
+  <div class="correction" lang="zh">
+    <div class="label">陷阱 N° 4 · 27 个 backend 各有"必填"字段</div>
+    <p>不同 backend 对 <code>forward_batch</code> 的元数据要求不一样 — 有的要 <code>seq_lens_cpu</code>， 有的要 <code>extend_seq_lens_int32</code>， 有的要 page-aligned tensor。 <code>init_forward_metadata</code> 是每个 backend 自己实现的， 遗漏一个字段就会在 kernel 里炸（且报错信息常常很神秘）。 <strong>切 backend 前先看目标 backend 的 <code>init_forward_metadata</code> 签名和断言。</strong></p>
   </div>
 
-  <div class="correction">
-    <div class="label">Trap N° 5 · CUDA Graph capture 时数据必须 reproducible</div>
-    <p>CUDA Graph capture 时所有输入张量的形状必须固定。如果你的 batch 形状是动态的（变 padding），<code>cuda_graph_runner.py</code> 会按 padding bucket 准备多张 graph。改 batch 构造逻辑时，确认 padding 策略不要打破 bucket 假设，否则会触发 <code>piecewise_cuda_graph_runner.py</code> 的 fallback，性能掉一半。</p>
+  <div class="correction" lang="en">
+    <div class="label">Trap N° 5 · CUDA Graph capture requires reproducible shapes</div>
+    <p>During CUDA Graph capture, every input tensor shape must be fixed. When batch shapes vary (changing padding), <code>cuda_graph_runner.py</code> pre-captures multiple graphs bucketed by padding size. When modifying batch construction, verify that your padding policy does not break bucket assumptions — otherwise execution falls back to <code>piecewise_cuda_graph_runner.py</code> and loses half its performance.</p>
+  </div>
+  <div class="correction" lang="zh">
+    <div class="label">陷阱 N° 5 · CUDA Graph 捕获时数据形状必须可复现</div>
+    <p>CUDA Graph capture 时所有输入张量的形状必须固定。 如果你的 batch 形状是动态的（变 padding）， <code>cuda_graph_runner.py</code> 会按 padding bucket 准备多张 graph。 改 batch 构造逻辑时， 确认 padding 策略不要打破 bucket 假设， 否则会触发 <code>piecewise_cuda_graph_runner.py</code> 的兜底路径， 性能掉一半。</p>
   </div>
 </section>
 
 <!-- Red lines -->
 <section id="redlines">
-  <h2><span class="num">§ Red lines · three</span>The big questions.</h2>
+  <h2 lang="en"><span class="num">§ Red lines · three</span>The big questions.</h2>
+  <h2 lang="zh"><span class="num">§ 三个红线问题</span>三个核心架构追问。</h2>
 
   <div class="qa">
-    <div class="q">如果要给 SGLang 加一个新的 attention backend（比如自家 AMD 的某个新 kernel），要改哪些文件？</div>
-    <div class="a">
+    <div class="q" lang="en">If you want to add a new attention backend to SGLang (for example, a new custom AMD kernel), which files do you have to touch?</div>
+    <div class="q" lang="zh">如果要给 SGLang 加一个新的 attention backend（比如自家 AMD 的某个新 kernel）， 要改哪些文件？</div>
+    <div class="a" lang="en">
+      <ol>
+        <li><code>sky/srt/layers/attention/&lt;new&gt;_backend.py</code> — implement the <code>AttentionBackend</code> interface (<code>init_forward_metadata</code> / <code>forward_extend</code> / <code>forward_decode</code> / <code>forward_target_verify</code>)</li>
+        <li><code>sky/srt/layers/attention/attention_registry.py</code> — register the name → class mapping</li>
+        <li><code>sky/srt/server_args.py</code> — add option validation for <code>--attention-backend &lt;new&gt;</code></li>
+        <li><code>_get_attention_backend()</code> in <code>sky/srt/model_executor/model_runner.py</code> — add fallback logic if needed</li>
+        <li>(Recommended) <code>test/srt/test_attention_backend.py</code> — add a smoke test running short prefill + decode</li>
+        <li>(If ROCm-specific) add the companion low-level kernel under <code>sgl-kernel/</code></li>
+      </ol>
+      <p style="margin-top:14px;">Key reference: <code>aiter_backend.py</code> is the most recent and largest "new backend" example — copy its structure.</p>
+    </div>
+    <div class="a" lang="zh">
       <ol>
         <li><code>sky/srt/layers/attention/&lt;new&gt;_backend.py</code> — 实现 <code>AttentionBackend</code> 抽象（<code>init_forward_metadata</code> / <code>forward_extend</code> / <code>forward_decode</code> / <code>forward_target_verify</code>）</li>
         <li><code>sky/srt/layers/attention/attention_registry.py</code> — 注册名字 → class 映射</li>
         <li><code>sky/srt/server_args.py</code> — 加入 <code>--attention-backend &lt;new&gt;</code> 的选项校验</li>
         <li><code>sky/srt/model_executor/model_runner.py</code> 的 <code>_get_attention_backend()</code> 方法 — 必要的话加 fallback 逻辑</li>
         <li>（推荐）<code>test/srt/test_attention_backend.py</code> — 加 smoke test 跑短 prefill + decode</li>
-        <li>（如果是 ROCm-specific）<code>sgl-kernel/</code> 里加配套的低层 kernel</li>
+        <li>（如果是 ROCm 专用）在 <code>sgl-kernel/</code> 里加配套的底层 kernel</li>
       </ol>
-      <p style="margin-top:14px;">关键参考：<code>aiter_backend.py</code> 是最近也是最大型的"加新 backend"实例，可以照抄结构。</p>
+      <p style="margin-top:14px;">关键参考： <code>aiter_backend.py</code> 是最近也是最大型的"加新 backend"实例， 可以照抄结构。</p>
     </div>
   </div>
 
   <div class="qa">
-    <div class="q">一个 chat completion 请求，从 HTTP POST 到 token 返回，跨越多少个进程边界、多少种通信形式？</div>
-    <div class="a">
-      <p><strong>进程</strong>：HTTP client → TokenizerManager → Scheduler → ModelRunner（N 个 TP workers）→ Scheduler → DetokenizerManager → TokenizerManager → HTTP client。<strong>共 ~7 个 Python 进程</strong>（如果 TP=8，N=8）。</p>
-      <p><strong>通信形式</strong>：HTTP/JSON、ZMQ PUSH/PULL（结构化 message）、tensor IPC（shared memory）、CUDA stream events（在 worker 内部 GPU 异步）、NCCL collective（TP 内 all-reduce）。<strong>5 类通信</strong>。</p>
-      <p style="margin-top:8px;">这跟 SkyPilot 的"4 进程 + HTTP + spawn"复杂度相当 — 但 SGLang 多了 tensor IPC 和 NCCL 这两层 GPU-aware 通信，因为它要传巨大的 KV cache 张量。</p>
+    <div class="q" lang="en">From HTTP POST to returned tokens, how many process boundaries and communication mechanisms does a chat completion request cross?</div>
+    <div class="q" lang="zh">一个 chat completion 请求， 从 HTTP POST 到 token 返回， 跨越多少个进程边界、多少种通信形式？</div>
+    <div class="a" lang="en">
+      <p><strong>Processes</strong>: HTTP client → TokenizerManager → Scheduler → ModelRunner (N TP workers) → Scheduler → DetokenizerManager → TokenizerManager → HTTP client. <strong>Roughly 7 Python process hops</strong> (with N=8 at TP=8).</p>
+      <p><strong>Communication mechanisms</strong>: HTTP / JSON, ZMQ PUSH / PULL (structured messages), tensor IPC (shared memory), CUDA stream events (intra-worker GPU asynchrony), and NCCL collectives (intra-TP all-reduce). <strong>Five classes of communication in total.</strong></p>
+      <p style="margin-top:8px;">That puts it on par with SkyPilot's "4 processes + HTTP + spawn" complexity — except SGLang adds two GPU-aware communication layers, tensor IPC and NCCL, to move massive KV cache tensors.</p>
+    </div>
+    <div class="a" lang="zh">
+      <p><strong>进程</strong>： HTTP client → TokenizerManager → Scheduler → ModelRunner（N 个 TP workers）→ Scheduler → DetokenizerManager → TokenizerManager → HTTP client。 <strong>共 ~7 个 Python 进程</strong>（如果 TP=8， N=8）。</p>
+      <p><strong>通信形式</strong>： HTTP / JSON、ZMQ PUSH / PULL（结构化消息）、tensor IPC（共享内存）、CUDA stream events（在 worker 内部 GPU 异步）、NCCL collective（TP 内 all-reduce）。 <strong>5 类通信</strong>。</p>
+      <p style="margin-top:8px;">这跟 SkyPilot 的"4 进程 + HTTP + spawn"复杂度相当 — 但 SGLang 多了 tensor IPC 和 NCCL 这两层 GPU-aware 通信， 因为它要传巨大的 KV cache 张量。</p>
     </div>
   </div>
 
   <div class="qa">
-    <div class="q">SGLang 比 vLLM 快的关键在哪里？</div>
-    <div class="a">
+    <div class="q" lang="en">Where does SGLang's speed advantage over vLLM actually come from?</div>
+    <div class="q" lang="zh">SGLang 比 vLLM 快的关键在哪里？</div>
+    <div class="a" lang="en">
+      <p>Four concrete sources:</p>
+      <ol>
+        <li><strong>Automatic prefix sharing via RadixAttention</strong> — in multi-turn chat and shared system-prompt workloads, prefill compute is heavily reused from cache. vLLM also supports prefix caching, though its defaults and granularity are less aggressive than SGLang's.</li>
+        <li><strong>Overlap scheduling</strong> — CPU planning is hidden completely behind GPU forward execution. vLLM's v1 scheduler is working toward similar overlap but has not fully caught up across all paths.</li>
+        <li><strong>Compiled outlines for structured generation</strong> — JSON / regex constraints compile the FSM into a GPU token mask rather than falling back to CPU rejection sampling.</li>
+        <li><strong>Auto-selection across 27 attention backends</strong> — SGLang adopts SOTA kernels almost immediately as they land, without forcing users to wire them manually.</li>
+      </ol>
+      <p style="margin-top:8px;">Note: vLLM's v0.6+ v1 architecture rewrite has narrowed the gap rapidly. SGLang's edge shows most strongly on multi-turn dialog and structured-generation workloads.</p>
+    </div>
+    <div class="a" lang="zh">
       <p>四个具体来源：</p>
       <ol>
-        <li><strong>RadixAttention 自动 prefix 共享</strong> — 多轮对话 / shared system prompt 场景下 prefill 计算被 cache 大量复用。vLLM 也有 prefix caching 但默认开关和粒度不如 SGLang aggressive。</li>
-        <li><strong>Overlap scheduling</strong> — CPU plan 完全 overlap 在 GPU forward 里。vLLM 的 v1 scheduler 在做类似优化但尚未完全 catch up。</li>
-        <li><strong>Structured generation 的 outlines 编译</strong> — JSON / regex 约束生成时把 FSM 编译成 GPU mask 而不是 CPU rejection sampling。</li>
-        <li><strong>27 个 attention backend 自动选最优</strong> — SGLang 几乎是即时跟进每个新 attention kernel 的 SOTA 实现，用户不用自己选。</li>
+        <li><strong>RadixAttention 自动 prefix 共享</strong> — 多轮对话 / 共享系统 prompt 场景下， prefill 计算被 cache 大量复用。 vLLM 也有 prefix caching， 但默认开关和粒度不如 SGLang 激进。</li>
+        <li><strong>Overlap 调度</strong> — CPU 规划完全重叠在 GPU forward 里。 vLLM 的 v1 scheduler 在做类似优化， 但尚未完全追平。</li>
+        <li><strong>结构化生成的 outlines 编译</strong> — JSON / regex 约束生成时把 FSM 编译成 GPU mask， 而不是在 CPU 上做 rejection sampling。</li>
+        <li><strong>27 个 attention backend 自动选最优</strong> — SGLang 几乎即时跟进每个新 attention kernel 的 SOTA 实现， 用户不用自己选。</li>
       </ol>
-      <p style="margin-top:8px;">注意：vLLM 在 v0.6+ 的 v1 架构重写后差距迅速缩小。SGLang 优势主要在 multi-turn dialog 和结构化生成场景。</p>
+      <p style="margin-top:8px;">注意： vLLM 在 v0.6+ 的 v1 架构重写后差距迅速缩小。 SGLang 优势主要在多轮对话和结构化生成场景。</p>
     </div>
   </div>
 </section>
 
 <!-- AMD playbook -->
 <section id="amd">
-  <h2><span class="num">§ AMD · for Jhin</span>Where to <i>start touching</i>.</h2>
+  <h2 lang="en"><span class="num">§ AMD · for Jhin</span>Where to <i>start touching</i>.</h2>
+  <h2 lang="zh"><span class="num">§ AMD · 实战清单</span>从哪里<i>下手改动</i>。</h2>
 
-  <p class="lede">基于这次精读，给你 AMD 工作的具体 actionable 起手点。</p>
+  <p class="lede" lang="en">Concrete, actionable starting points for AMD work grounded in this reading.</p>
+  <p class="lede" lang="zh">基于这次精读， 给你 AMD 工作的具体可执行起手点。</p>
 
-  <h3>Workstream 1 — AITER kernel 调试</h3>
+  <h3 lang="en">Workstream 1 — AITER kernel debugging</h3>
+  <h3 lang="zh">工作线 1 — AITER kernel 调试</h3>
 
-  <p>你 CLAUDE.md 里描述的 agent team："Kernel Debugger" / "SGLang Integrator" / "Arch Tracer"。具体到代码位置：</p>
+  <p lang="en">The agent team described in CLAUDE.md — "Kernel Debugger" / "SGLang Integrator" / "Arch Tracer" — maps to these exact code locations:</p>
+  <p lang="zh">你 CLAUDE.md 里描述的 agent team： "Kernel Debugger" / "SGLang Integrator" / "Arch Tracer"。 具体到代码位置：</p>
 
-  <table>
+  <table lang="en">
     <thead><tr><th>Teammate</th><th>Owns</th><th>Modify · Don't</th></tr></thead>
     <tbody>
-      <tr><td>Kernel Debugger</td><td><code>aiter/csrc/py_itfs_ck/</code>（aiter 仓库）</td><td>Modify CK kernel; don't touch SGLang</td></tr>
+      <tr><td>Kernel Debugger</td><td><code>aiter/csrc/py_itfs_ck/</code> (aiter repo)</td><td>Modify CK kernel; don't touch SGLang</td></tr>
       <tr><td>SGLang Integrator</td><td><code>python/sglang/srt/layers/attention/aiter_backend.py</code></td><td>Modify backend dispatch + indices updater; don't touch kernel</td></tr>
-      <tr><td>Arch Tracer</td><td><code>python/sglang/srt/models/</code>（target 模型文件）</td><td>Trace shape at crash; don't modify kernel or backend</td></tr>
+      <tr><td>Arch Tracer</td><td><code>python/sglang/srt/models/</code> (target model files)</td><td>Trace shape at crash; don't modify kernel or backend</td></tr>
+    </tbody>
+  </table>
+  <table lang="zh">
+    <thead><tr><th>角色</th><th>负责范围</th><th>边界 · 改与不改</th></tr></thead>
+    <tbody>
+      <tr><td>Kernel Debugger</td><td><code>aiter/csrc/py_itfs_ck/</code>（aiter 仓库）</td><td>改 CK kernel；不碰 SGLang</td></tr>
+      <tr><td>SGLang Integrator</td><td><code>python/sglang/srt/layers/attention/aiter_backend.py</code></td><td>改后端分发与 indices updater；不碰 kernel</td></tr>
+      <tr><td>Arch Tracer</td><td><code>python/sglang/srt/models/</code>（目标模型文件）</td><td>追踪崩溃处张量形状；不改 kernel 也不改后端</td></tr>
     </tbody>
   </table>
 
-  <h3>Workstream 2 — Grid search for MI300X / MI355X</h3>
+  <h3 lang="en">Workstream 2 — Grid search for MI300X / MI355X</h3>
+  <h3 lang="zh">工作线 2 — MI300X / MI355X 参数网格搜索</h3>
 
-  <p>当你跑 Kimi-K2.5 / Qwen3-Coder-Next 的 throughput 实验时：</p>
+  <p lang="en">When running throughput experiments on Kimi-K2.5 / Qwen3-Coder-Next:</p>
+  <p lang="zh">当你跑 Kimi-K2.5 / Qwen3-Coder-Next 的吞吐实验时：</p>
 
-  <ul>
-    <li><strong>Tier 1 attention backend sweep</strong>: <code>--attention-backend</code> ∈ <code>{aiter, triton, fa3}</code>。固定 TP=8，看哪个吞吐高。</li>
-    <li><strong>Tier 2 parallelism</strong>: 在最优 backend 下扫 TP / EP / DP（EP=2/4/8）。</li>
-    <li><strong>Tier 3 CUDA Graph + mem</strong>: <code>--enable-torch-compile</code> / <code>--enable-cuda-graph</code> / <code>--mem-fraction-static</code>。</li>
+  <ul lang="en">
+    <li><strong>Tier 1 attention backend sweep</strong>: <code>--attention-backend</code> ∈ <code>{aiter, triton, fa3}</code>. Fix TP=8 and compare throughput.</li>
+    <li><strong>Tier 2 parallelism</strong>: under the winning backend, sweep TP / EP / DP (EP=2 / 4 / 8).</li>
+    <li><strong>Tier 3 CUDA Graph + memory</strong>: <code>--enable-torch-compile</code> / <code>--enable-cuda-graph</code> / <code>--mem-fraction-static</code>.</li>
+  </ul>
+  <ul lang="zh">
+    <li><strong>Tier 1 attention backend 扫描</strong>： <code>--attention-backend</code> ∈ <code>{aiter, triton, fa3}</code>。 固定 TP=8， 看哪个吞吐高。</li>
+    <li><strong>Tier 2 并行策略</strong>： 在最优 backend 下扫 TP / EP / DP（EP=2 / 4 / 8）。</li>
+    <li><strong>Tier 3 CUDA Graph + 显存</strong>： <code>--enable-torch-compile</code> / <code>--enable-cuda-graph</code> / <code>--mem-fraction-static</code>。</li>
   </ul>
 
-  <p>每次实验都用 SGLang 自带的 <code>bench_serving.py</code>（你已经在用）。结果存进性能数据库 — 这正是你 CLAUDE.md 提到的"performance database is the moat"。</p>
+  <p lang="en">Drive every run with SGLang's built-in <code>bench_serving.py</code> (already in use) and log every result into the performance database — the exact "performance database is the moat" thesis from CLAUDE.md.</p>
+  <p lang="zh">每次实验都用 SGLang 自带的 <code>bench_serving.py</code>（你已经在用）。 结果存进性能数据库 — 这正是你 CLAUDE.md 提到的"performance database is the moat"。</p>
 
-  <h3>Workstream 3 — 长期：把你的 kernel 做成独立 wheel</h3>
+  <h3 lang="en">Workstream 3 — Long-term: ship kernels as a standalone wheel</h3>
+  <h3 lang="zh">工作线 3 — 长期： 把你的 kernel 做成独立 wheel</h3>
 
-  <p>如果 multi-agent kernel optimization 系统产出了若干"AMD 上更快的 kernel"，仿照 <code>sgl-kernel/</code> 把它们做成 <code>amd-kernels</code> wheel：</p>
+  <p lang="en">Once the multi-agent kernel optimization system produces faster AMD kernels, package them as an <code>amd-kernels</code> wheel modeled on <code>sgl-kernel/</code>:</p>
+  <p lang="zh">如果 multi-agent kernel optimization 系统产出了若干"AMD 上更快的 kernel"， 仿照 <code>sgl-kernel/</code> 把它们做成 <code>amd-kernels</code> wheel：</p>
 
-  <ul>
-    <li>独立 <code>pyproject.toml</code>，only ROCm platform tag</li>
+  <ul lang="en">
+    <li>Standalone <code>pyproject.toml</code> with a ROCm-only platform tag</li>
+    <li>CMake + hipcc build pipeline</li>
+    <li>Clean Python API callable directly from SGLang, vLLM, or any PyTorch program</li>
+    <li>Independent release cadence — kernel gains ship without waiting on an SGLang main release</li>
+  </ul>
+  <ul lang="zh">
+    <li>独立 <code>pyproject.toml</code>， 仅带 ROCm platform tag</li>
     <li>CMake + hipcc 构建管线</li>
     <li>暴露 Python API 给 SGLang / vLLM / 任何 PyTorch 程序直接调用</li>
-    <li>独立 release 节奏 — kernel 改进不用等 SGLang 主包发版</li>
+    <li>独立发布节奏 — kernel 改进不用等 SGLang 主包发版</li>
   </ul>
 
-  <p>这是把你的工作 leverage 出 AMD 团队、影响整个开源 ecosystem 的最直接路径。SGLang 的 <code>sgl-kernel</code>、vLLM 的 <code>vllm-flash-attn</code> 都是这种独立 kernel 包，已经形成工业惯例。</p>
+  <p lang="en">That is the cleanest way to carry your work beyond one AMD team and into the broader open-source ecosystem. SGLang's <code>sgl-kernel</code> and vLLM's <code>vllm-flash-attn</code> have already established standalone kernel wheels as the industry norm.</p>
+  <p lang="zh">这是把你的工作成果带出单个 AMD 团队、影响整个开源生态的最直接路径。 SGLang 的 <code>sgl-kernel</code>、vLLM 的 <code>vllm-flash-attn</code> 都是这种独立 kernel 包， 已经形成工业惯例。</p>
 </section>
 
 <section id="epilogue">
@@ -1883,15 +2262,25 @@ class AiterMultiStepDraftBackend:            # line 3146  ← speculative draft<
     <div class="line"></div>
   </div>
 
-  <h2><span class="num">§ Epilogue</span>What we found, and <em>what's next.</em></h2>
+  <h2 lang="en"><span class="num">§ Epilogue</span>What we found, and <em>what's next.</em></h2>
+  <h2 lang="zh"><span class="num">§ 结语</span>读到的本质， 以及<em>下一站。</em></h2>
 
-  <p>
-    SGLang 不是一个 fast LLM server — 它是一个<strong>用四进程 + ZMQ 总线 + 27 个 attention backend + RadixAttention 共同实现的 inference orchestration system</strong>。它的工程价值在三个层面：(1) 多进程 IPC 的精巧解耦，(2) 跨硬件 attention 多态的优雅抽象，(3) 把"用户 prompt prefix"这种应用层语义带进系统层做共享的洞察。
+  <p lang="en">
+    SGLang is not just a fast LLM server — it is an <strong>inference orchestration system built from four process groups, a ZMQ bus, 27 attention backends, and RadixAttention</strong>. Its engineering value rests on three pillars: (1) clean multiprocess IPC decoupling, (2) crisp cross-hardware polymorphism for attention kernels, and (3) pulling an application-layer concept — shared prompt prefixes — down into the systems layer for automatic cache reuse.
+  </p>
+  <p lang="zh">
+    SGLang 不只是一个快速的 LLM server — 它是一个<strong>用四进程 + ZMQ 总线 + 27 个 attention backend + RadixAttention 共同实现的推理编排系统</strong>。 它的工程价值在三个层面： (1) 多进程 IPC 的精巧解耦， (2) 跨硬件 attention 多态的优雅抽象， (3) 把"用户 prompt prefix"这种应用层语义带进系统层做共享的洞察。
   </p>
 
-  <p>下一份 File № 003 是 vLLM 的对应分析 — 它走的是不同路径（PagedAttention 而非 RadixCache、v1 重构后的 EngineCore vs Worker 拆分）。两份合起来看才能理解"现代 LLM serving 的设计空间"。</p>
+  <p lang="en">
+    The next file, File № 003, dissects vLLM along a different axis (PagedAttention instead of RadixCache, and the v1 EngineCore vs. Worker split). Reading both side by side maps out the design space of modern LLM serving.
+  </p>
+  <p lang="zh">
+    下一份档案 № 003 是 vLLM 的对应分析 — 它走的是不同路径（PagedAttention 而非 RadixCache、v1 重构后的 EngineCore 与 Worker 拆分）。 两份合起来看， 才能理解现代 LLM serving 的设计空间。
+  </p>
 
-  <p style="margin-top:32px;">— Fin.</p>
+  <p lang="en" style="margin-top:32px;">— Fin.</p>
+  <p lang="zh" style="margin-top:32px;">— 完。</p>
 </section>
 
 </main>
@@ -1900,31 +2289,63 @@ class AiterMultiStepDraftBackend:            # line 3146  ← speculative draft<
 <footer class="colophon">
   <div class="row">
     <div class="col">
-      <h5>Colophon</h5>
-      <p>Source: github.com/sgl-project/sglang</p>
-      <p>Branch: main · 2026-05-12</p>
-      <p>Reading: ~6 h across three sessions</p>
-      <p>Total lines surveyed: 728,969</p>
+      <h5 lang="en">Colophon</h5>
+      <h5 lang="zh">版本说明</h5>
+      <p lang="en">Source: github.com/sgl-project/sglang</p>
+      <p lang="zh">源码： github.com/sgl-project/sglang</p>
+      <p lang="en">Branch: main · 2026-05-12</p>
+      <p lang="zh">分支： main · 2026-05-12</p>
+      <p lang="en">Reading: ~6 h across three sessions</p>
+      <p lang="zh">精读： 约 6 小时， 分三次</p>
+      <p lang="en">Total lines surveyed: 728,969</p>
+      <p lang="zh">通览代码行数： 728,969</p>
     </div>
     <div class="col">
-      <h5>Typography</h5>
-      <p>Display — DM Serif Display, italic</p>
-      <p>Body — DM Sans</p>
-      <p>Mono — JetBrains Mono</p>
+      <h5 lang="en">Typography</h5>
+      <h5 lang="zh">字体</h5>
+      <p lang="en">Display — DM Serif Display, italic</p>
+      <p lang="zh">标题 — DM Serif Display， 斜体</p>
+      <p lang="en">Body — DM Sans</p>
+      <p lang="zh">正文 — DM Sans</p>
+      <p lang="en">Mono — JetBrains Mono</p>
+      <p lang="zh">等宽 — JetBrains Mono</p>
     </div>
     <div class="col">
-      <h5>Palette</h5>
+      <h5 lang="en">Palette</h5>
+      <h5 lang="zh">配色</h5>
       <p>paper · ink · cobalt · crimson · ochre · moss</p>
-      <p>after lab notebooks, ca. 1972</p>
+      <p lang="en">after lab notebooks, ca. 1972</p>
+      <p lang="zh">取自实验笔记本， 约 1972 年</p>
     </div>
     <div class="col">
-      <h5>Compiled for</h5>
-      <p>Jhin Pan · AMD Spring 2026 Intern</p>
-      <p>MAS for Kernel Optimization</p>
+      <h5 lang="en">Compiled for</h5>
+      <h5 lang="zh">编纂予</h5>
+      <p lang="en">Jhin Pan · AMD Spring 2026 Intern</p>
+      <p lang="zh">Jhin Pan · AMD 2026 春季实习生</p>
+      <p lang="en">MAS for Kernel Optimization</p>
+      <p lang="zh">面向 Kernel 优化的多智能体系统</p>
       <p>panjin1221@gmail.com</p>
     </div>
   </div>
 </footer>
+
+<script>
+(function() {
+  var KEY = 'jinnpan-source-lang', LEGACY_KEY = 'sglang-source-lang', body = document.body, stored = null;
+  try {
+    var primary = localStorage.getItem(KEY);
+    stored = (primary === 'en' || primary === 'zh') ? primary : localStorage.getItem(LEGACY_KEY);
+  } catch (e) {}
+  if (stored === 'en' || stored === 'zh') { body.setAttribute('data-lang', stored); }
+  else { var nav = (navigator.language || 'en').toLowerCase(); body.setAttribute('data-lang', nav.indexOf('zh') === 0 ? 'zh' : 'en'); }
+  document.querySelectorAll('.lang-toggle button[data-set]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var v = btn.getAttribute('data-set'); body.setAttribute('data-lang', v);
+      try { localStorage.setItem(KEY, v); } catch (e) {}
+    });
+  });
+})();
+</script>
 
 </body>
 </html>

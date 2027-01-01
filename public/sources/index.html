@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -43,6 +43,9 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  body[data-lang="en"] [lang="zh"]:not(html) { display: none !important; }
+  body[data-lang="zh"] [lang="en"]:not(html) { display: none !important; }
+
   a { color: inherit; }
   .shell {
     max-width: 1240px;
@@ -79,8 +82,40 @@
     color: var(--paper);
     font-weight: 700;
   }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
   .topbar nav a { margin-left: 14px; text-decoration: none; color: var(--muted); }
-  .topbar nav a:hover, .topbar nav a[aria-current] { color: var(--ink); }
+  .topbar nav a:first-child { margin-left: 0; }
+  .topbar nav a:hover, .topbar nav a[aria-current="page"] { color: var(--ink); }
+
+  .lang-toggle {
+    display: inline-flex;
+    border: 1.5px solid var(--dark);
+    background: var(--card);
+    box-shadow: 2px 2px 0 rgba(23, 23, 20, .14);
+  }
+  .lang-toggle button {
+    appearance: none;
+    border: none;
+    border-right: 1px solid var(--dark);
+    background: transparent;
+    color: var(--ink);
+    font: 600 11px var(--font-mono);
+    letter-spacing: .06em;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+  .lang-toggle button:last-child { border-right: none; }
+  .lang-toggle button:hover { background: rgba(34, 35, 31, .07); }
+  body[data-lang="en"] .lang-toggle button[data-set="en"],
+  body[data-lang="zh"] .lang-toggle button[data-set="zh"] {
+    background: var(--dark);
+    color: var(--paper);
+  }
 
   /* ---- hero ---- */
   .hero {
@@ -249,6 +284,7 @@
   .entry[data-kind="tutorial"] { --accent: var(--tut); }
   .entry[data-kind="blog"]     { --accent: var(--blog); }
   .entry[data-kind="experiments"] { --accent: var(--exp); }
+  .entry[data-kind="sync"]     { --accent: var(--sync); }
   .entry[hidden] { display: none; }
   .entry-top {
     display: flex;
@@ -262,7 +298,7 @@
   }
   .entry-kind { color: var(--accent); text-transform: uppercase; letter-spacing: .08em; }
   .entry-body { padding: 16px 16px 14px; flex: 1; }
-  .entry h3 { margin: 0; font-family: var(--font-serif); font-size: 25px; line-height: 1.07; }
+  .entry h3 { margin: 0; font-family: var(--font-serif); font-size: 23px; line-height: 1.15; }
   .entry p { margin: 11px 0 0; color: #404039; font-size: 14.5px; }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 15px; }
   .tag { border: 1px solid var(--line2); color: var(--muted); font: 11px var(--font-mono); padding: 3px 6px; }
@@ -315,51 +351,51 @@
   }
 </style>
 </head>
-<body>
+<body data-lang="en">
 <main class="shell">
   <nav class="topbar" aria-label="Page">
     <a class="home" href="/">
       <span class="home-mark">J</span>
       <span>jinnpan.com</span>
     </a>
-    <!-- Same sections, same order as src/components/Header.astro. -->
-    <nav aria-label="Site">
-      <a href="/en/projects">Work</a>
-      <a href="/sources/" aria-current="page">Library</a>
-      <a href="/en/prs">PRs</a>
-      <a href="/en/about">About</a>
-    </nav>
+    <div class="topbar-right">
+      <!-- Same sections, same order as src/components/Header.astro. -->
+      <nav aria-label="Site">
+        <a href="/en/projects" lang="en">Work</a><a href="/zh/projects" lang="zh">项目</a>
+        <a href="/sources/" aria-current="page"><span lang="en">Library</span><span lang="zh">文库</span></a>
+        <a href="/en/prs" lang="en">PRs</a><a href="/zh/prs" lang="zh">PRs</a>
+        <a href="/en/about" lang="en">About</a><a href="/zh/about" lang="zh">关于</a>
+      </nav>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button type="button" data-set="en" aria-label="English">EN</button>
+        <button type="button" data-set="zh" aria-label="中文">中文</button>
+      </div>
+    </div>
   </nav>
 
   <header class="hero">
     <div>
       <p class="kicker">The Library · 文库</p>
       <h1>The Library</h1>
-      <p class="lede">全站唯一的写作入口， 按六个栏目收齐了我写过的全部文章： <b>代码精读</b>、<b>论文精读</b>、<b>教程</b>、<b>博客</b>、<b>实验记录</b>和<b>日常同步</b>。 每一篇都是 /sources 下自成一体的中英双语 HTML， 带独立排版与图示， 不再保留重复的 Markdown 副本。</p>
+      <p class="lede" lang="en">The single index for everything written on jinnpan.com across six shelves: <b>Code</b>, <b>Paper</b>, <b>Tutorial</b>, <b>Blog</b>, <b>Experiments</b>, and <b>Sync</b>. Every entry is a self-contained bilingual HTML page under /sources with its own layout, diagrams, and EN / 中文 toggle.</p>
+      <p class="lede" lang="zh">全站唯一的写作入口， 按六个栏目收齐了我写过的全部文章： <b>代码精读</b>、<b>论文精读</b>、<b>教程</b>、<b>博客</b>、<b>实验记录</b>和<b>日常同步</b>。 每一篇都是 /sources 下自成一体的中英双语 HTML， 带独立排版、图示与 EN / 中文 切换。</p>
     </div>
     <figure class="shelf-plate" aria-label="A visual map of the five shelves in the library">
       <svg viewBox="0 0 320 288" role="img" aria-labelledby="plate-title plate-desc">
         <title id="plate-title">Five shelves</title>
         <desc id="plate-desc">A diagram of five labeled shelves — code, paper, tutorial, blog, and experiments — feeding into one index.</desc>
         <rect x="1" y="1" width="318" height="286" fill="#fffaf0" stroke="#22231f" stroke-width="2" />
-        <!-- index spine at top -->
         <path d="M40 40 H280" stroke="#a24036" stroke-width="2" stroke-dasharray="5 5" />
         <text x="40" y="30" fill="#171714" font-family="ui-monospace, monospace" font-size="13">/sources · the library</text>
-        <!-- four shelves -->
         <g stroke="#22231f" stroke-width="1.4">
-          <!-- shelf 1 code (teal) -->
           <line x1="30" y1="86" x2="290" y2="86" stroke="#22231f" stroke-width="3" />
           <rect x="40" y="58" width="14" height="28" fill="#126b68" /><rect x="58" y="54" width="16" height="32" fill="#126b68" /><rect x="78" y="60" width="13" height="26" fill="#126b68" /><rect x="95" y="52" width="17" height="34" fill="#126b68" /><rect x="116" y="60" width="14" height="26" fill="#126b68" /><rect x="134" y="56" width="15" height="30" fill="#126b68" /><rect x="153" y="62" width="13" height="24" fill="#126b68" /><rect x="170" y="54" width="16" height="32" fill="#126b68" /><rect x="190" y="58" width="14" height="28" fill="#126b68" /><rect x="208" y="52" width="16" height="34" fill="#126b68" />
-          <!-- shelf 2 paper (rust) -->
           <line x1="30" y1="134" x2="290" y2="134" stroke="#22231f" stroke-width="3" />
           <rect x="40" y="104" width="16" height="30" fill="#a24036" /><rect x="60" y="100" width="18" height="34" fill="#a24036" /><rect x="82" y="106" width="15" height="28" fill="#a24036" /><rect x="101" y="102" width="16" height="32" fill="#a24036" /><rect x="121" y="105" width="15" height="29" fill="#a24036" /><rect x="140" y="101" width="16" height="33" fill="#a24036" />
-          <!-- shelf 3 tutorial (cobalt) -->
           <line x1="30" y1="182" x2="290" y2="182" stroke="#22231f" stroke-width="3" />
           <rect x="40" y="152" width="16" height="30" fill="#315d92" /><rect x="60" y="148" width="15" height="34" fill="#315d92" /><rect x="79" y="154" width="17" height="28" fill="#315d92" /><rect x="100" y="150" width="14" height="32" fill="#315d92" /><rect x="118" y="156" width="16" height="26" fill="#315d92" /><rect x="138" y="150" width="15" height="32" fill="#315d92" /><rect x="157" y="153" width="16" height="29" fill="#315d92" /><rect x="177" y="149" width="15" height="33" fill="#315d92" />
-          <!-- shelf 4 blog (green) -->
           <line x1="30" y1="226" x2="290" y2="226" stroke="#22231f" stroke-width="3" />
           <rect x="40" y="198" width="15" height="28" fill="#4e744c" /><rect x="59" y="194" width="17" height="32" fill="#4e744c" /><rect x="80" y="200" width="14" height="26" fill="#4e744c" /><rect x="98" y="196" width="16" height="30" fill="#4e744c" /><rect x="118" y="200" width="15" height="26" fill="#4e744c" /><rect x="137" y="196" width="16" height="30" fill="#4e744c" /><rect x="157" y="199" width="15" height="27" fill="#4e744c" /><rect x="176" y="195" width="16" height="31" fill="#4e744c" /><rect x="196" y="197" width="14" height="29" fill="#4e744c" />
-          <!-- shelf 5 experiments (plum) -->
           <line x1="30" y1="274" x2="290" y2="274" stroke="#22231f" stroke-width="3" />
           <rect x="40" y="246" width="16" height="28" fill="#6d3f8c" /><rect x="60" y="242" width="15" height="32" fill="#6d3f8c" /><rect x="79" y="248" width="16" height="26" fill="#6d3f8c" /><rect x="99" y="244" width="15" height="30" fill="#6d3f8c" /><rect x="118" y="247" width="16" height="27" fill="#6d3f8c" /><rect x="138" y="243" width="15" height="31" fill="#6d3f8c" /><rect x="157" y="245" width="16" height="29" fill="#6d3f8c" /><rect x="177" y="243" width="15" height="31" fill="#6d3f8c" /><rect x="196" y="246" width="14" height="28" fill="#6d3f8c" />
         </g>
@@ -377,22 +413,22 @@
   <section class="controls" aria-label="Library controls">
     <input class="search" id="search" type="search" placeholder="Search title, topic, tag..." autocomplete="off" />
     <div class="filters" role="group" aria-label="Filter by category">
-      <button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>
-      <button class="filter" type="button" data-filter="code" aria-pressed="false">Code</button>
-      <button class="filter" type="button" data-filter="paper" aria-pressed="false">Paper</button>
-      <button class="filter" type="button" data-filter="tutorial" aria-pressed="false">Tutorial</button>
-      <button class="filter" type="button" data-filter="blog" aria-pressed="false">Blog</button>
-      <button class="filter" type="button" data-filter="experiments" aria-pressed="false">Experiments</button>
-      <button class="filter" type="button" data-filter="sync" aria-pressed="false">Sync</button>
+      <button class="filter" type="button" data-filter="all" aria-pressed="true"><span lang="en">All</span><span lang="zh">全部</span></button>
+      <button class="filter" type="button" data-filter="code" aria-pressed="false"><span lang="en">Code</span><span lang="zh">代码</span></button>
+      <button class="filter" type="button" data-filter="paper" aria-pressed="false"><span lang="en">Paper</span><span lang="zh">论文</span></button>
+      <button class="filter" type="button" data-filter="tutorial" aria-pressed="false"><span lang="en">Tutorial</span><span lang="zh">教程</span></button>
+      <button class="filter" type="button" data-filter="blog" aria-pressed="false"><span lang="en">Blog</span><span lang="zh">博客</span></button>
+      <button class="filter" type="button" data-filter="experiments" aria-pressed="false"><span lang="en">Experiments</span><span lang="zh">实验</span></button>
+      <button class="filter" type="button" data-filter="sync" aria-pressed="false"><span lang="en">Sync</span><span lang="zh">同步</span></button>
     </div>
   </section>
 
   <section class="stats" aria-label="Library statistics">
-    <div class="stat" data-c="code"><span class="num">13</span><span class="label">code readings</span></div>
-    <div class="stat" data-c="paper"><span class="num">6</span><span class="label">paper readings</span></div>
-    <div class="stat" data-c="tutorial"><span class="num">8</span><span class="label">tutorials</span></div>
-    <div class="stat" data-c="blog"><span class="num">9</span><span class="label">blog posts</span></div>
-    <div class="stat" data-c="experiments"><span class="num">9</span><span class="label">experiments</span></div>
+    <div class="stat" data-c="code"><span class="num">13</span><span class="label" lang="en">code readings</span><span class="label" lang="zh">篇代码精读</span></div>
+    <div class="stat" data-c="paper"><span class="num">6</span><span class="label" lang="en">paper readings</span><span class="label" lang="zh">篇论文精读</span></div>
+    <div class="stat" data-c="tutorial"><span class="num">8</span><span class="label" lang="en">tutorials</span><span class="label" lang="zh">篇系统教程</span></div>
+    <div class="stat" data-c="blog"><span class="num">9</span><span class="label" lang="en">blog posts</span><span class="label" lang="zh">篇原创博客</span></div>
+    <div class="stat" data-c="experiments"><span class="num">9</span><span class="label" lang="en">experiments</span><span class="label" lang="zh">份实验记录</span></div>
   </section>
 
   <!-- ============ CODE ============ -->
@@ -401,139 +437,152 @@
       <div class="shelf-chip">01</div>
       <div class="shelf-title">
         <h2>Code</h2>
-        <div class="sub"><span class="zh">代码精读</span> · source-level readings of real codebases — each a self-contained HTML deep dive</div>
+        <div class="sub"><span lang="en">source-level readings of real codebases — each a self-contained bilingual HTML deep dive</span><span lang="zh"><span class="zh">代码精读</span> · 真实代码库的源码级拆解， 自成一体的中英双语 HTML 深读</span></div>
       </div>
-      <div class="shelf-count">13 deep dives</div>
+      <div class="shelf-count"><span lang="en">13 deep dives</span><span lang="zh">13 篇精读</span></div>
     </div>
     <div class="grid">
-      <article class="entry" data-kind="code" data-search="source reading 001 skypilot cloud kubernetes infra optimizer managed spot provisioning orchestration">
+      <article class="entry" data-kind="code" data-search="source reading 001 skypilot cloud kubernetes infra optimizer managed spot provisioning orchestration 云编排 调度">
         <div class="entry-top"><span class="entry-kind">Source Reading</span><span>No. 001</span></div>
         <div class="entry-body">
           <h3>SkyPilot</h3>
-          <p>Cloud orchestration as an optimization problem: resources, regions, spot instances, Kubernetes, jobs, and the control loops that make them practical.</p>
+          <p lang="en">Cloud orchestration as an optimization problem: resources, regions, spot instances, Kubernetes, jobs, and the control loops that make them practical.</p>
+          <p lang="zh">把多云编排看成一个优化问题： 资源、地域、抢占实例、Kubernetes、作业生命周期， 以及让它们真正跑起来的控制循环。</p>
           <div class="tags"><span class="tag">cloud</span><span class="tag">infra</span><span class="tag">scheduler</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./skypilot.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./skypilot.html"><span lang="en">Deep dive →</span><span lang="zh">精读 →</span></a></div>
       </article>
 
-      <article class="entry" data-kind="code" data-search="source reading 002 sglang llm serving scheduler runtime radix cache router inference">
+      <article class="entry" data-kind="code" data-search="source reading 002 sglang llm serving scheduler runtime radix cache router inference 推理引擎">
         <div class="entry-top"><span class="entry-kind">Source Reading</span><span>No. 002</span></div>
         <div class="entry-body">
           <h3>SGLang</h3>
-          <p>A serving-system read focused on runtime structure, request scheduling, cache management, routing, and the boundary between Python control and fast inference paths.</p>
+          <p lang="en">A serving-system read focused on runtime structure, request scheduling, cache management, routing, and the boundary between Python control and fast inference paths.</p>
+          <p lang="zh">围绕运行时架构、请求调度、RadixCache 管理、路由， 以及 Python 控制面与高速推理路径之间的边界展开源码拆解。</p>
           <div class="tags"><span class="tag">LLM serving</span><span class="tag">runtime</span><span class="tag">cache</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./sglang.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./sglang.html"><span lang="en">Deep dive →</span><span lang="zh">精读 →</span></a></div>
       </article>
 
-      <article class="entry" data-kind="code" data-search="source reading 003 vllm pagedattention scheduler batching kv cache serving">
+      <article class="entry" data-kind="code" data-search="source reading 003 vllm pagedattention scheduler batching kv cache serving 推理引擎">
         <div class="entry-top"><span class="entry-kind">Source Reading</span><span>No. 003</span></div>
         <div class="entry-body">
           <h3>vLLM</h3>
-          <p>The wrap-up of the initial serving trilogy: scheduler pressure, PagedAttention, KV memory, batching, and how design choices compare against SGLang.</p>
+          <p lang="en">The wrap-up of the initial serving trilogy: scheduler pressure, PagedAttention, KV memory, batching, and how design choices compare against SGLang.</p>
+          <p lang="zh">推理引擎三部曲收官： 调度器压力、PagedAttention、KV 显存管理、批处理， 以及与 SGLang 的设计取舍对比。</p>
           <div class="tags"><span class="tag">PagedAttention</span><span class="tag">KV cache</span><span class="tag">scheduler</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./vllm.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./vllm.html"><span lang="en">Deep dive →</span><span lang="zh">精读 →</span></a></div>
       </article>
 
-      <article class="entry" data-kind="code" data-search="source reading 004 mini-sglang minimal implementation pedagogy llm serving learning teaching">
+      <article class="entry" data-kind="code" data-search="source reading 004 mini-sglang minimal implementation pedagogy llm serving learning teaching 极简教学实现">
         <div class="entry-top"><span class="entry-kind">Source Reading</span><span>No. 004</span></div>
         <div class="entry-body">
           <h3>mini-SGLang</h3>
-          <p>A smaller codebase read as a teaching artifact: what a minimal implementation makes explicit, what it hides, and how to learn from that compression.</p>
+          <p lang="en">A smaller codebase read as a teaching artifact: what a minimal implementation makes explicit, what it hides, and how to learn from that compression.</p>
+          <p lang="zh">把 5,000 行极简代码库当作教学样本来读： 它把哪些核心机制显式化了、又藏起了哪些复杂性， 以及怎么从这种压缩里学系统。</p>
           <div class="tags"><span class="tag">minimal</span><span class="tag">teaching</span><span class="tag">serving</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./mini-sglang.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./mini-sglang.html"><span lang="en">Deep dive →</span><span lang="zh">精读 →</span></a></div>
       </article>
 
-      <article class="entry" data-kind="code" data-search="source reading 005 gcnasm amd cdna3 assembly gpu kernel optimization occupancy">
+      <article class="entry" data-kind="code" data-search="source reading 005 gcnasm amd cdna3 assembly gpu kernel optimization occupancy 汇编">
         <div class="entry-top"><span class="entry-kind">Source Reading</span><span>No. 005</span></div>
         <div class="entry-body">
           <h3>GCNasm</h3>
-          <p>A descent into hand-written AMD GPU assembly: CDNA3 idioms, occupancy, memory movement, instruction selection, and the optimization patterns behind fast kernels.</p>
+          <p lang="en">A descent into hand-written AMD GPU assembly: CDNA3 idioms, occupancy, memory movement, instruction selection, and the optimization patterns behind fast kernels.</p>
+          <p lang="zh">下探手写 AMD GPU 汇编： CDNA3 习惯用法、occupancy、访存调度、指令选择， 以及高性能 kernel 背后的优化套路。</p>
           <div class="tags"><span class="tag">AMD</span><span class="tag">assembly</span><span class="tag">kernel</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./gcnasm.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./gcnasm.html"><span lang="en">Deep dive →</span><span lang="zh">精读 →</span></a></div>
       </article>
 
-      <article class="entry" data-kind="code" data-search="source reading 006 flydsl python dsl mlir layout algebra copy mma gpu kernels gemm">
+      <article class="entry" data-kind="code" data-search="source reading 006 flydsl python dsl mlir layout algebra copy mma gpu kernels gemm 布局代数">
         <div class="entry-top"><span class="entry-kind">Source Reading</span><span>No. 006</span></div>
         <div class="entry-body">
           <h3>FlyDSL</h3>
-          <p>A Python DSL with typed MLIR underneath: layout algebra, copy and MMA atoms, compiler boundaries, and what it takes to express production GEMM from Python.</p>
+          <p lang="en">A Python DSL with typed MLIR underneath: layout algebra, copy and MMA atoms, compiler boundaries, and what it takes to express production GEMM from Python.</p>
+          <p lang="zh">底层是强类型 MLIR 的 Python DSL： layout 代数、copy 与 MMA 原语、编译器边界， 以及如何用 Python 表达生产级 GEMM。</p>
           <div class="tags"><span class="tag">DSL</span><span class="tag">MLIR</span><span class="tag">layout</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./flydsl.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./flydsl.html"><span lang="en">Deep dive →</span><span lang="zh">精读 →</span></a></div>
       </article>
 
-      <article class="entry" data-kind="code" data-search="source reading 007 aiter moe tuner gemm autotuning amd rocm kernel">
+      <article class="entry" data-kind="code" data-search="source reading 007 aiter moe tuner gemm autotuning amd rocm kernel 调优器">
         <div class="entry-top"><span class="entry-kind">Source Reading</span><span>No. 007</span></div>
         <div class="entry-body">
           <h3>AITER MoE Tuner</h3>
-          <p>A tuner-first reading of MoE GEMM search: config space, benchmarking discipline, hardware assumptions, and why tuning code is often kernel knowledge in disguise.</p>
+          <p lang="en">A tuner-first reading of MoE GEMM search: config space, benchmarking discipline, hardware assumptions, and why tuning code is often kernel knowledge in disguise.</p>
+          <p lang="zh">从调优器切入 MoE GEMM 搜索： 配置空间、计时纪律、硬件假设， 以及为什么调优代码本质上往往是伪装起来的 kernel 知识。</p>
           <div class="tags"><span class="tag">MoE</span><span class="tag">GEMM</span><span class="tag">autotune</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./aiter.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./aiter.html"><span lang="en">Deep dive →</span><span lang="zh">精读 →</span></a></div>
       </article>
 
-      <article class="entry" data-kind="code" data-search="source reading 008 rocprof viewer rocprofv3 advanced thread trace att amd profiler gpu">
+      <article class="entry" data-kind="code" data-search="source reading 008 rocprof viewer rocprofv3 advanced thread trace att amd profiler gpu 性能剖析">
         <div class="entry-top"><span class="entry-kind">Source Reading</span><span>No. 008</span></div>
         <div class="entry-body">
           <h3>rocprof Viewer</h3>
-          <p>A field guide to AMD instruction-level profiling: rocprofv3 capture, Advanced Thread Trace, source mapping, and how to read the viewer panels without fooling yourself.</p>
+          <p lang="en">A field guide to AMD instruction-level profiling: rocprofv3 capture, Advanced Thread Trace, source mapping, and how to read the viewer panels without fooling yourself.</p>
+          <p lang="zh">AMD 指令级 profiling 实战指南： rocprofv3 抓取、ATT 线程追踪、源码映射， 以及怎样读懂面板而不被假象误导。</p>
           <div class="tags"><span class="tag">profiling</span><span class="tag">ATT</span><span class="tag">ROCm</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./rocprof-viewer.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./rocprof-viewer.html"><span lang="en">Deep dive →</span><span lang="zh">精读 →</span></a></div>
       </article>
 
-      <article class="entry" data-kind="code" data-search="codex goal mode source-level design reading state machine thread goal model tools runtime continuation budget openai">
+      <article class="entry" data-kind="code" data-search="codex goal mode source-level design reading state machine thread goal model tools runtime continuation budget openai 状态机">
         <div class="entry-top"><span class="entry-kind">Source Reading</span><span>No. 009</span></div>
         <div class="entry-body">
           <h3>Codex Goal Mode</h3>
-          <p>A source-level reading of goal mode as a thread-scoped state machine: persisted goals, model tools, runtime continuation, token budget accounting, and authority boundaries.</p>
+          <p lang="en">A source-level reading of goal mode as a thread-scoped state machine: persisted goals, model tools, runtime continuation, token budget accounting, and authority boundaries.</p>
+          <p lang="zh">把 Codex 的 goal mode 当作线程级状态机来读： 持久化目标、工具调用、运行时续跑、token 预算核算与权限边界。</p>
           <div class="tags"><span class="tag">Codex</span><span class="tag">state machine</span><span class="tag">runtime</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./codex-goal.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./codex-goal.html"><span lang="en">Deep dive →</span><span lang="zh">精读 →</span></a></div>
       </article>
 
-      <article class="entry" data-kind="code" data-search="source reading 010 aiter ci kernel test surface workflows shapes rocm amd triton moe mla gemm downstream">
+      <article class="entry" data-kind="code" data-search="source reading 010 aiter ci kernel test surface workflows shapes rocm amd triton moe mla gemm downstream 测试面">
         <div class="entry-top"><span class="entry-kind">Source Reading</span><span>No. 010</span></div>
         <div class="entry-body">
           <h3>AITER CI Kernel Surface</h3>
-          <p>A source-level map of AITER's active CI: workflow routing, kernel families, shape pressure points, and the downstream gates that turn kernel tests into system tests.</p>
+          <p lang="en">A source-level map of AITER's active CI: workflow routing, kernel families, shape pressure points, and the downstream gates that turn kernel tests into system tests.</p>
+          <p lang="zh">AITER 活跃 CI 的源码级地图： workflow 路由、算子家族、形状压力点， 以及把单算子测试变成系统关卡的下游门禁。</p>
           <div class="tags"><span class="tag">CI</span><span class="tag">kernel tests</span><span class="tag">ROCm</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./aiter-ci-kernel-audit.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./aiter-ci-kernel-audit.html"><span lang="en">Deep dive →</span><span lang="zh">精读 →</span></a></div>
       </article>
 
       <article class="entry" data-kind="code" data-search="source reading 011 humanize polyarch claude code plugin rlcr loop codex review hooks stop hook agent orchestration control loop circuit breaker bash shell">
         <div class="entry-top"><span class="entry-kind">Source Reading</span><span>No. 011</span></div>
         <div class="entry-body">
           <h3>Humanize</h3>
-          <p>A Claude Code plugin that wraps an agent in a shell-hook control loop with an independent Codex reviewer: the phase is a filename, a dozen cheap gates guard one expensive review, and a feedback controller trips circuit breakers when progress stalls.</p>
+          <p lang="en">A Claude Code plugin that wraps an agent in a shell-hook control loop with an independent Codex reviewer: the phase is a filename, a dozen cheap gates guard one expensive review, and a feedback controller trips circuit breakers when progress stalls.</p>
+          <p lang="zh">用 shell hook 控制循环把 agent 和独立 Codex 评审包起来的 Claude Code 插件： 用文件名表示阶段， 十几道低成本关卡守住昂贵评审， 卡死时由反馈控制器熔断。</p>
           <div class="tags"><span class="tag">agent loop</span><span class="tag">hooks</span><span class="tag">Codex review</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./humanize.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./humanize.html"><span lang="en">Deep dive →</span><span lang="zh">精读 →</span></a></div>
       </article>
 
-      <article class="entry" data-kind="code" data-search="source reading 012 flydsl compiler chain compiler in the loop 270 fences llvm mlir rocdl amdgpu backend scheduler sched_barrier fence waitcnt wait register allocation agpr sched_agpr inline asm autotune diagnostics inject_asm cake compiler agent co-design kernel evolution cuasmrl alphaevolve mlgo mi355x mi455x gfx950 gfx1250">
+      <article class="entry" data-kind="code" data-search="source reading 012 flydsl compiler chain compiler in the loop 270 fences llvm mlir rocdl amdgpu backend scheduler sched_barrier fence waitcnt wait register allocation agpr sched_agpr inline asm autotune diagnostics inject_asm cake compiler agent co-design kernel evolution cuasmrl alphaevolve mlgo mi355x mi455x gfx950 gfx1250 编译器">
         <div class="entry-top"><span class="entry-kind">Source Reading</span><span>No. 012</span></div>
         <div class="entry-body">
-          <h3>270 Fences: The Compiler in the FlyDSL Kernel Loop</h3>
-          <p>FlyDSL compiles MI355X and MI455X kernels with one in-process LLVM it can patch, yet 62 of its 180 kernel files override that compiler by hand. Where the optimization loop breaks, which layer of the compiler chain fixes each break, and a CAKE-style outer loop that turns overrides into compiler features.</p>
+          <h3><span lang="en">270 Fences: The Compiler in the FlyDSL Kernel Loop</span><span lang="zh">270 道 Fence： FlyDSL Kernel 循环里的编译器</span></h3>
+          <p lang="en">FlyDSL compiles MI355X and MI455X kernels with one in-process LLVM it can patch, yet 62 of its 180 kernel files override that compiler by hand. Where the optimization loop breaks, which layer of the compiler chain fixes each break, and a CAKE-style outer loop that turns overrides into compiler features.</p>
+          <p lang="zh">FlyDSL 用可打补丁的进程内 LLVM 编译 MI355X / MI455X kernel， 却仍有 62 / 180 个文件在手动绕过编译器。 拆解闭环在哪断掉、哪一层能修， 以及把手动覆写沉淀成编译器能力的外层循环。</p>
           <div class="tags"><span class="tag">compiler</span><span class="tag">FlyDSL</span><span class="tag">agents</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./flydsl-compiler-in-the-loop.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./flydsl-compiler-in-the-loop.html"><span lang="en">Deep dive →</span><span lang="zh">精读 →</span></a></div>
       </article>
 
-      <article class="entry" data-kind="code" data-search="source level issue radar kernel inference optimization aiter flydsl sglang vllm kimi deepseek qwen glm rocm amd moe mla attention serving e2e">
+      <article class="entry" data-kind="code" data-search="source level issue radar kernel inference optimization aiter flydsl sglang vllm kimi deepseek qwen glm rocm amd moe mla attention serving e2e 雷达">
         <div class="entry-top"><span class="entry-kind">Source-level</span><span>Live radar</span></div>
         <div class="entry-body">
-          <h3>Kernel &amp; Inference Optimization Radar</h3>
-          <p>A reviewable cross-repository backlog: 32 open issues, 18 overlapping PRs, four model families, and the integration routes that separate a kernel benchmark from a serving-system win.</p>
+          <h3><span lang="en">Kernel &amp; Inference Optimization Radar</span><span lang="zh">Kernel 与推理优化雷达</span></h3>
+          <p lang="en">A reviewable cross-repository backlog: 32 open issues, 18 overlapping PRs, four model families, and the integration routes that separate a kernel benchmark from a serving-system win.</p>
+          <p lang="zh">跨仓库可评审积压看板： 32 个未关闭 issue、18 个重叠 PR、四个模型家族， 以及把单算子提速变成真实 serving 收益的集成路径。</p>
           <div class="tags"><span class="tag">kernel</span><span class="tag">inference E2E</span><span class="tag">ROCm</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./kernel-inference-optimization-radar.html">Open radar →</a></div>
+        <div class="links"><a class="link primary" href="./kernel-inference-optimization-radar.html"><span lang="en">Open radar →</span><span lang="zh">打开雷达 →</span></a></div>
       </article>
     </div>
   </section>
@@ -544,68 +593,74 @@
       <div class="shelf-chip">02</div>
       <div class="shelf-title">
         <h2>Paper</h2>
-        <div class="sub"><span class="zh">论文精读</span> · close readings of research papers, rebuilt as HTML deep dives</div>
+        <div class="sub"><span lang="en">close readings of research papers, rebuilt as self-contained bilingual HTML deep dives</span><span lang="zh"><span class="zh">论文精读</span> · 重建为自包含中英双语 HTML 的研究论文深读</span></div>
       </div>
-      <div class="shelf-count">6 deep dives</div>
+      <div class="shelf-count"><span lang="en">6 deep dives</span><span lang="zh">6 篇精读</span></div>
     </div>
     <div class="grid">
       <article class="entry" data-kind="paper" data-search="paper reading 006 together compiler tkcc together ai continual compilation polymorphic inference agentic optimization persistent engine hot reload tiered measurement fidelity cost model parallelism megakernel cuda graphs pdl inductor torch compile inferencex agentx mi355x mi455x flydsl glm-5.3 kimi k3 deepseek minimax monokernel aiter rccl">
         <div class="entry-top"><span class="entry-kind">Paper Reading</span><span>No. 006</span></div>
         <div class="entry-body">
           <h3>Together Compiler</h3>
-          <p>Together AI recasts inference optimization as agent search and spends its engineering on making each experiment fast and faithful: a persistent engine that hot-reloads forward passes, two measurement tiers, and a cost model. Why CUDA Graphs + PDL recover 98% of a megakernel, what the agents found on MI355X, and how to apply it to MI355X, MI455X and FlyDSL.</p>
+          <p lang="en">Together AI recasts inference optimization as agent search and spends its engineering on making each experiment fast and faithful: a persistent engine that hot-reloads forward passes, two measurement tiers, and a cost model. Why CUDA Graphs + PDL recover 98% of a megakernel, what the agents found on MI355X, and how to apply it to MI355X, MI455X and FlyDSL.</p>
+          <p lang="zh">Together AI 把推理优化重构为 agent 搜索， 把工程重注压在“让每次实验既快又保真”上： 热重载前向的常驻引擎、两档测量与成本模型， 以及它在 MI355X / MI455X / FlyDSL 上的落地方案。</p>
           <div class="tags"><span class="tag">agentic compiler</span><span class="tag">inference</span><span class="tag">MI355X / FlyDSL</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./together-compiler.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./together-compiler.html"><span lang="en">Deep dive →</span><span lang="zh">精读 →</span></a></div>
       </article>
-      <article class="entry" data-kind="paper" data-search="paper reading 005 draft-opd on-policy distillation speculative decoding draft model acceptance length eagle3 dflash qwen3 sglang exposure bias forward reverse kl error position replay anchor thinking mode reasoning">
+      <article class="entry" data-kind="paper" data-search="paper reading 005 draft-opd on-policy distillation speculative decoding draft model acceptance length eagle3 dflash qwen3 sglang exposure bias forward reverse kl error position replay anchor thinking mode reasoning 投机解码">
         <div class="entry-top"><span class="entry-kind">Paper Reading</span><span>No. 005</span></div>
         <div class="entry-body">
           <h3>Draft-OPD</h3>
-          <p>A speculative-decoding draft model trained by plain SFT plateaus — it never sees its own mistakes. Draft-OPD teaches it from its rejected guesses: target-assisted rollout, error-position replay, and an acceptance-aware forward/reverse-KL objective. +23% over EAGLE-3, +13% over DFlash, with every number checked against the source.</p>
+          <p lang="en">A speculative-decoding draft model trained by plain SFT plateaus — it never sees its own mistakes. Draft-OPD teaches it from its rejected guesses: target-assisted rollout, error-position replay, and an acceptance-aware forward/reverse-KL objective. +23% over EAGLE-3, +13% over DFlash, with every number checked against the source.</p>
+          <p lang="zh">纯 SFT 训练的投机解码草稿模型会撞上高原， 因为它从未见过自己的错误。 Draft-OPD 用被拒绝的猜测做在线蒸馏， 相比 EAGLE-3 提速 +23%、DFlash +13%， 全部数字对照原文核验。</p>
           <div class="tags"><span class="tag">speculative decoding</span><span class="tag">on-policy distillation</span><span class="tag">EAGLE-3 / DFlash</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./draft-opd.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./draft-opd.html"><span lang="en">Deep dive →</span><span lang="zh">精读 →</span></a></div>
       </article>
 
-      <article class="entry" data-kind="paper" data-search="paper reading 004 chunked pipeline parallelism sglang long context million token prefill tensor context parallel bubble dynamic chunking ttft pd disaggregation hicache deepseek qwen lmsys">
+      <article class="entry" data-kind="paper" data-search="paper reading 004 chunked pipeline parallelism sglang long context million token prefill tensor context parallel bubble dynamic chunking ttft pd disaggregation hicache deepseek qwen lmsys 流水线并行">
         <div class="entry-top"><span class="entry-kind">Paper Reading</span><span>No. 004</span></div>
         <div class="entry-body">
           <h3>The Chunked Pipeline</h3>
-          <p>How SGLang serves million-token prompts with pipeline parallelism: the communication-volume math, the bubble ratio, async P2P, and the dynamic chunking that equalizes per-stage time. A first-principles rebuild of the LMSYS post.</p>
+          <p lang="en">How SGLang serves million-token prompts with pipeline parallelism: the communication-volume math, the bubble ratio, async P2P, and the dynamic chunking that equalizes per-stage time. A first-principles rebuild of the LMSYS post.</p>
+          <p lang="zh">SGLang 如何用流水线并行服务百万 token 上下文： 通信量推导、气泡比例、异步 P2P， 以及均衡各阶段耗时的动态分块。</p>
           <div class="tags"><span class="tag">pipeline parallel</span><span class="tag">long context</span><span class="tag">SGLang</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./chunked-pipeline.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./chunked-pipeline.html"><span lang="en">Deep dive →</span><span lang="zh">精读 →</span></a></div>
       </article>
 
-      <article class="entry" data-kind="paper" data-search="paper reading 001 polar agentic rl proxy llm api harness swe-bench training">
+      <article class="entry" data-kind="paper" data-search="paper reading 001 polar agentic rl proxy llm api harness swe-bench training 强化学习">
         <div class="entry-top"><span class="entry-kind">Paper Reading</span><span>No. 001</span></div>
         <div class="entry-body">
           <h3>Polar</h3>
-          <p>Agentic RL without rewriting the harness: proxying LLM API calls, asynchronous staging, prefix merging, and what SWE-Bench tells us about scalable agent training.</p>
+          <p lang="en">Agentic RL without rewriting the harness: proxying LLM API calls, asynchronous staging, prefix merging, and what SWE-Bench tells us about scalable agent training.</p>
+          <p lang="zh">不重写 harness 就能做 Agentic RL： 代理 LLM API 调用、异步调度、前缀合并， 以及 SWE-Bench 对可扩展 agent 训练的启示。</p>
           <div class="tags"><span class="tag">agent RL</span><span class="tag">proxy</span><span class="tag">SWE-Bench</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./polar.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./polar.html"><span lang="en">Deep dive →</span><span lang="zh">精读 →</span></a></div>
       </article>
 
       <article class="entry" data-kind="paper" data-search="paper reading 002 kernel design agents agentic loops gpu kernels ncu kernelwiki humanize autotune">
         <div class="entry-top"><span class="entry-kind">Paper Reading</span><span>No. 002</span></div>
         <div class="entry-body">
           <h3>Kernel Design Agents</h3>
-          <p>A close read of agentic GPU kernel development: plan-execute-verify loops, KernelWiki, ncu-guided debugging, autotuning, and reward-hacking failure modes.</p>
+          <p lang="en">A close read of agentic GPU kernel development: plan-execute-verify loops, KernelWiki, ncu-guided debugging, autotuning, and reward-hacking failure modes.</p>
+          <p lang="zh">Agentic GPU kernel 开发精读： 规划-执行-验证闭环、KernelWiki、ncu 驱动调试、自动调优与 reward hacking 失效模式。</p>
           <div class="tags"><span class="tag">agents</span><span class="tag">GPU kernels</span><span class="tag">autotune</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./kernel-design-agents.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./kernel-design-agents.html"><span lang="en">Deep dive →</span><span lang="zh">精读 →</span></a></div>
       </article>
 
-      <article class="entry" data-kind="paper" data-search="paper reading 003 linear layouts f2 tensor layout code generation triton matrix gf2 swizzle">
+      <article class="entry" data-kind="paper" data-search="paper reading 003 linear layouts f2 tensor layout code generation triton matrix gf2 swizzle 线性布局">
         <div class="entry-top"><span class="entry-kind">Paper Reading</span><span>No. 003</span></div>
         <div class="entry-body">
           <h3>Linear Layouts</h3>
-          <p>One binary matrix over GF(2) as the organizing principle for tensor layouts: conversion, broadcast, swizzling, slicing, and robust code generation.</p>
+          <p lang="en">One binary matrix over GF(2) as the organizing principle for tensor layouts: conversion, broadcast, swizzling, slicing, and robust code generation.</p>
+          <p lang="zh">用 GF(2) 上的二元矩阵统一张量布局： 转换、广播、swizzle、切片， 以及健壮的代码生成。</p>
           <div class="tags"><span class="tag">compiler</span><span class="tag">layout</span><span class="tag">GF(2)</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./linear-layouts.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./linear-layouts.html"><span lang="en">Deep dive →</span><span lang="zh">精读 →</span></a></div>
       </article>
     </div>
   </section>
@@ -616,95 +671,103 @@
       <div class="shelf-chip">03</div>
       <div class="shelf-title">
         <h2>Tutorial</h2>
-        <div class="sub"><span class="zh">教程</span> · first-principles primers and guides — self-contained bilingual HTML with diagrams and math</div>
+        <div class="sub"><span lang="en">first-principles primers and guides — self-contained bilingual HTML with diagrams and math</span><span lang="zh"><span class="zh">教程</span> · 从第一性原理出发的体系化指南， 配图示与完整公式的中英双语 HTML</span></div>
       </div>
-      <div class="shelf-count">8 pieces</div>
+      <div class="shelf-count"><span lang="en">8 pieces</span><span lang="zh">8 篇教程</span></div>
     </div>
     <div class="grid">
-      <article class="entry" data-kind="tutorial" data-search="unit test passes model fails end to end kernel validation correctness hang multi-gpu graph capture race 32-bit offset overflow contract tuning fallback gfx1250 mi450 wave32 wmma tdm wait counter barrier llvm prologue flydsl v0.3 v0.4 aiter atom sglang">
+      <article class="entry" data-kind="tutorial" data-search="unit test passes model fails end to end kernel validation correctness hang multi-gpu graph capture race 32-bit offset overflow contract tuning fallback gfx1250 mi450 wave32 wmma tdm wait counter barrier llvm prologue flydsl v0.3 v0.4 aiter atom sglang 单测通过 模型出错">
         <div class="entry-top"><span class="entry-kind">Guide</span><span>kernel validation</span></div>
         <div class="entry-body">
-          <h3>Green Test, Red Model</h3>
-          <p>Why a GPU kernel can pass every unit test and still break an end-to-end model run: seven gaps between a test and a model, traced through public bugs from the gfx1250 bring-up and from FlyDSL v0.3 to v0.4, and a validation ladder that closes them.</p>
+          <h3><span lang="en">Green Test, Red Model</span><span lang="zh">单测通过， 模型出错</span></h3>
+          <p lang="en">Why a GPU kernel can pass every unit test and still break an end-to-end model run: seven gaps between a test and a model, traced through public bugs from the gfx1250 bring-up and from FlyDSL v0.3 to v0.4, and a validation ladder that closes them.</p>
+          <p lang="zh">为什么 GPU kernel 能过所有单测却在真实模型里出错： 用 gfx1250 上线和 FlyDSL v0.3→v0.4 的 32 个公开 bug 拆解七道缺口与逐级验证阶梯。</p>
           <div class="tags"><span class="tag">validation</span><span class="tag">gfx1250</span><span class="tag">FlyDSL</span></div>
         </div>
         <div class="links">
-          <a class="link primary" href="./unit-pass-model-fail.html">Read →</a>
+          <a class="link primary" href="./unit-pass-model-fail.html"><span lang="en">Read →</span><span lang="zh">阅读 →</span></a>
         </div>
       </article>
 
-      <article class="entry" data-kind="tutorial" data-search="autotune end to end triton quack cutedsl aiter sglang flydsl kernel tuning cache key restore_value heuristics offline online config gemm rmsnorm">
+      <article class="entry" data-kind="tutorial" data-search="autotune end to end triton quack cutedsl aiter sglang flydsl kernel tuning cache key restore_value heuristics offline online config gemm rmsnorm 自动调优">
         <div class="entry-top"><span class="entry-kind">Guide</span><span>kernel autotune</span></div>
         <div class="entry-body">
-          <h3>Autotune, End to End</h3>
-          <p>How kernel autotuning is designed in Triton, used in aiter / quack / CuteDSL, and consumed by engines like SGLang — and from all of it, how to design FlyDSL's autotune, with a concrete implementation guide.</p>
+          <h3><span lang="en">Autotune, End to End</span><span lang="zh">Autotune 全流程 · 从 Triton 到 FlyDSL</span></h3>
+          <p lang="en">How kernel autotuning is designed in Triton, used in aiter / quack / CuteDSL, and consumed by engines like SGLang — and from all of it, how to design FlyDSL's autotune, with a concrete implementation guide.</p>
+          <p lang="zh">kernel autotune 在 Triton 中如何设计、在 aiter / quack / CuteDSL 里怎么用、如何被 SGLang 消费， 以及给 FlyDSL 设计的落地路径。</p>
           <div class="tags"><span class="tag">autotune</span><span class="tag">Triton</span><span class="tag">FlyDSL</span></div>
         </div>
         <div class="links">
-          <a class="link primary" href="./autotune-end-to-end.html">Read →</a>
+          <a class="link primary" href="./autotune-end-to-end.html"><span lang="en">Read →</span><span lang="zh">阅读 →</span></a>
         </div>
       </article>
 
-      <article class="entry" data-kind="tutorial" data-search="primer from python to silicon gpu compiler stack ir mlir llvm isa ffi runtime dispatch">
+      <article class="entry" data-kind="tutorial" data-search="primer from python to silicon gpu compiler stack ir mlir llvm isa ffi runtime dispatch 从 Python 到硅片 编译器">
         <div class="entry-top"><span class="entry-kind">Primer</span><span>compiler stack</span></div>
         <div class="entry-body">
-          <h3>From Python to Silicon</h3>
-          <p>A systems primer for the path from Python to GPU execution: compiler layers, kernel boundaries, IR, runtime dispatch, and what each layer is responsible for.</p>
+          <h3><span lang="en">From Python to Silicon</span><span lang="zh">从 Python 到硅片</span></h3>
+          <p lang="en">A systems primer for the path from Python to GPU execution: compiler layers, kernel boundaries, IR, runtime dispatch, and what each layer is responsible for.</p>
+          <p lang="zh">写给 ML 工程师的编译器与体系结构小科普： 从 Python 到芯片执行之间的 IR、MLIR、LLVM、ISA 与 FFI 分工。</p>
           <div class="tags"><span class="tag">compiler</span><span class="tag">MLIR/LLVM</span><span class="tag">ISA</span></div>
         </div>
         <div class="links">
-          <a class="link primary" href="./from-python-to-silicon.html">Read →</a>
+          <a class="link primary" href="./from-python-to-silicon.html"><span lang="en">Read →</span><span lang="zh">阅读 →</span></a>
         </div>
       </article>
 
-      <article class="entry" data-kind="tutorial" data-search="attention mechanisms full sparse linear nsa gla deepseek gated kernel complexity">
+      <article class="entry" data-kind="tutorial" data-search="attention mechanisms full sparse linear nsa gla deepseek gated kernel complexity 注意力机制">
         <div class="entry-top"><span class="entry-kind">Primer</span><span>attention</span></div>
         <div class="entry-body">
-          <h3>Attention Mechanisms</h3>
-          <p>Full, Sparse, and Linear attention from first principles — up through DeepSeek NSA and Gated Linear Attention, with the tradeoffs that decide each one.</p>
+          <h3><span lang="en">Attention Mechanisms</span><span lang="zh">注意力机制详解</span></h3>
+          <p lang="en">Full, Sparse, and Linear attention from first principles — up through DeepSeek NSA and Gated Linear Attention, with the tradeoffs that decide each one.</p>
+          <p lang="zh">从 Full Attention 出发， 拆解 Sparse 和 Linear 两条演进路线， 一路走到 DeepSeek NSA 与 Gated Linear Attention。</p>
           <div class="tags"><span class="tag">attention</span><span class="tag">sparse</span><span class="tag">linear</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./attention-mechanisms.html">Read →</a></div>
+        <div class="links"><a class="link primary" href="./attention-mechanisms.html"><span lang="en">Read →</span><span lang="zh">阅读 →</span></a></div>
       </article>
 
-      <article class="entry" data-kind="tutorial" data-search="kv cache model weights inference llm sizing optimization memory">
+      <article class="entry" data-kind="tutorial" data-search="kv cache model weights inference llm sizing optimization memory 显存 权重">
         <div class="entry-top"><span class="entry-kind">Primer</span><span>inference</span></div>
         <div class="entry-body">
-          <h3>KV Cache &amp; Model Weights</h3>
-          <p>The first thing to understand before optimizing inference: what KV cache is, how it differs from model weights, and how each scales with sequence and batch.</p>
+          <h3><span lang="en">KV Cache &amp; Model Weights</span><span lang="zh">KV Cache 与模型权重</span></h3>
+          <p lang="en">The first thing to understand before optimizing inference: what KV cache is, how it differs from model weights, and how each scales with sequence and batch.</p>
+          <p lang="zh">大模型推理优化的第一步： 讲清 KV Cache 与模型权重的区别、关联， 以及它们如何随序列长度与并发规模扩张。</p>
           <div class="tags"><span class="tag">inference</span><span class="tag">KV cache</span><span class="tag">LLM</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./kv-cache-model-weights.html">Read →</a></div>
+        <div class="links"><a class="link primary" href="./kv-cache-model-weights.html"><span lang="en">Read →</span><span lang="zh">阅读 →</span></a></div>
       </article>
 
-      <article class="entry" data-kind="tutorial" data-search="memory calculation llm gpu dp tp pp ep zero parallelism h100 training inference">
+      <article class="entry" data-kind="tutorial" data-search="memory calculation llm gpu dp tp pp ep zero parallelism h100 training inference 显存计算">
         <div class="entry-top"><span class="entry-kind">Primer</span><span>GPU memory</span></div>
         <div class="entry-body">
-          <h3>LLM GPU Memory Calculation</h3>
-          <p>How to actually compute LLM memory on a GPU — the components, worked 7B/70B examples, and how DP / TP / PP / EP and ZeRO change the arithmetic.</p>
+          <h3><span lang="en">LLM GPU Memory Calculation</span><span lang="zh">LLM 在 GPU 上的显存计算</span></h3>
+          <p lang="en">How to actually compute LLM memory on a GPU — the components, worked 7B/70B examples, and how DP / TP / PP / EP and ZeRO change the arithmetic.</p>
+          <p lang="zh">详解 LLM 训练和推理的显存组成、7B / 70B 手算实例， 以及 DP / TP / PP / EP 和 ZeRO 如何改变显存分摊。</p>
           <div class="tags"><span class="tag">GPU</span><span class="tag">memory</span><span class="tag">parallelism</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./llm-gpu-memory-calculation.html">Read →</a></div>
+        <div class="links"><a class="link primary" href="./llm-gpu-memory-calculation.html"><span lang="en">Read →</span><span lang="zh">阅读 →</span></a></div>
       </article>
 
-      <article class="entry" data-kind="tutorial" data-search="sft rl training guide rlhf loss label masking dataset hyperparameters pitfalls post-training">
+      <article class="entry" data-kind="tutorial" data-search="sft rl training guide rlhf loss label masking dataset hyperparameters pitfalls post-training 后训练指南">
         <div class="entry-top"><span class="entry-kind">Guide</span><span>post-training</span></div>
         <div class="entry-body">
-          <h3>SFT &amp; RL Training Guide</h3>
-          <p>A first-principles guide to SFT and RL post-training: loss and label masking, dataset construction, hyperparameters, RLHF, and the common pitfalls.</p>
+          <h3><span lang="en">SFT &amp; RL Training Guide</span><span lang="zh">SFT 与 RL 训练指南</span></h3>
+          <p lang="en">A first-principles guide to SFT and RL post-training: loss and label masking, dataset construction, hyperparameters, RLHF, and the common pitfalls.</p>
+          <p lang="zh">SFT 与 RL 后训练实战指南： 核心区别、loss 与 label masking、数据构建、超参选择， 以及 RLHF 的常见坑。</p>
           <div class="tags"><span class="tag">SFT</span><span class="tag">RL</span><span class="tag">RLHF</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./sft-rl-training-guide.html">Read →</a></div>
+        <div class="links"><a class="link primary" href="./sft-rl-training-guide.html"><span lang="en">Read →</span><span lang="zh">阅读 →</span></a></div>
       </article>
 
-      <article class="entry" data-kind="tutorial" data-search="transformer deep dive math code self-attention layernorm mlp pytorch architecture">
+      <article class="entry" data-kind="tutorial" data-search="transformer deep dive math code self-attention layernorm mlp pytorch architecture 数学 代码">
         <div class="entry-top"><span class="entry-kind">Primer</span><span>transformer</span></div>
         <div class="entry-body">
-          <h3>Transformer Deep Dive</h3>
-          <p>The Transformer rebuilt from three angles at once — the math, runnable PyTorch, and the design rationale behind self-attention, LayerNorm, and the MLP.</p>
+          <h3><span lang="en">Transformer Deep Dive</span><span lang="zh">Transformer 详解（数学 + 代码）</span></h3>
+          <p lang="en">The Transformer rebuilt from three angles at once — the math, runnable PyTorch, and the design rationale behind self-attention, LayerNorm, and the MLP.</p>
+          <p lang="zh">从数学原理、可运行 PyTorch 代码和设计逻辑三个维度， 彻底拆解 Self-Attention、LayerNorm 与 MLP。</p>
           <div class="tags"><span class="tag">transformer</span><span class="tag">math</span><span class="tag">code</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./transformer-math-code.html">Read →</a></div>
+        <div class="links"><a class="link primary" href="./transformer-math-code.html"><span lang="en">Read →</span><span lang="zh">阅读 →</span></a></div>
       </article>
     </div>
   </section>
@@ -715,97 +778,106 @@
       <div class="shelf-chip">04</div>
       <div class="shelf-title">
         <h2>Blog</h2>
-        <div class="sub"><span class="zh">博客</span> · original writing — essays, benchmarks, framework comparisons, and project notes</div>
+        <div class="sub"><span lang="en">original writing — essays, benchmarks, framework comparisons, and project notes</span><span lang="zh"><span class="zh">博客</span> · 原创随笔、实测评测、框架对比与项目笔记</span></div>
       </div>
-      <div class="shelf-count">9 posts</div>
+      <div class="shelf-count"><span lang="en">9 posts</span><span lang="zh">9 篇文章</span></div>
     </div>
     <div class="grid">
-      <article class="entry" data-kind="blog" data-search="2026 year in review personal reflection madison bay area amd flydsl sglang kernels agents live events graduation">
+      <article class="entry" data-kind="blog" data-search="2026 year in review personal reflection madison bay area amd flydsl sglang kernels agents live events graduation 年终总结 麦迪逊 湾区">
         <div class="entry-top"><span class="entry-kind">Personal</span><span>2026 · year in review</span></div>
         <div class="entry-body">
-          <h3>2026: Things That Feel Years Ago Were Only Months Ago</h3>
-          <p>Graduating from Madison, moving to the Bay Area, finding real footing between AI agents and GPU kernels, and the live moments that pulled me back into life.</p>
+          <h3><span lang="en">2026: Things That Feel Years Ago Were Only Months Ago</span><span lang="zh">2026： 很多事像是很久以前， 其实才过去几个月</span></h3>
+          <p lang="en">Graduating from Madison, moving to the Bay Area, finding real footing between AI agents and GPU kernels, and the live moments that pulled me back into life.</p>
+          <p lang="zh">从麦迪逊毕业搬到湾区， 写了一年 agent 和 GPU kernel， 也记下这一年里那些让我回到生活本身的现场。</p>
           <div class="tags"><span class="tag">year-in-review</span><span class="tag">personal</span><span class="tag">2026</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./2026-in-review.html">Read →</a></div>
+        <div class="links"><a class="link primary" href="./2026-in-review.html"><span lang="en">Read →</span><span lang="zh">阅读 →</span></a></div>
       </article>
-      <article class="entry" data-kind="blog" data-search="formal verification gpu kernel proof lean rocq z3 smt tensorlean kcert tilecert revolta volta sentryward lkv txverify megaverify tensorrace kernelarmor mirage veritile rj_waitcheck flydsl mi355x gfx950 cdna4 lds bank conflict swizzle s_waitcnt s_barrier staggered barrier data race optimization">
+      <article class="entry" data-kind="blog" data-search="formal verification gpu kernel proof lean rocq z3 smt tensorlean kcert tilecert revolta volta sentryward lkv txverify megaverify tensorrace kernelarmor mirage veritile rj_waitcheck flydsl mi355x gfx950 cdna4 lds bank conflict swizzle s_waitcnt s_barrier staggered barrier data race optimization 形式化验证">
         <div class="entry-top"><span class="entry-kind">Survey &amp; Design</span><span>verification · kernels</span></div>
         <div class="entry-body">
-          <h3>Formal Verification for GPU Kernels</h3>
-          <p>Why formal proofs finally work on production GPU kernels (five reductions), how NVIDIA tools turn proofs into speedups, and a four-layer verification architecture with ROI and iteration plan for FlyDSL on MI355X.</p>
+          <h3><span lang="en">Formal Verification for GPU Kernels</span><span lang="zh">GPU Kernel 形式化证明</span></h3>
+          <p lang="en">Why formal proofs finally work on production GPU kernels (five reductions), how NVIDIA tools turn proofs into speedups, and a four-layer verification architecture with ROI and iteration plan for FlyDSL on MI355X.</p>
+          <p lang="zh">形式化证明为什么终于能跑进生产级 GPU kernel（五个归约）、NVIDIA 生态如何把证明转化为加速， 以及 FlyDSL + MI355X 的四层落地方案。</p>
           <div class="tags"><span class="tag">formal verification</span><span class="tag">FlyDSL</span><span class="tag">MI355X</span></div>
         </div>
         <div class="links">
-          <a class="link primary" href="./gpu-kernel-formal-verification.html">Read →</a>
+          <a class="link primary" href="./gpu-kernel-formal-verification.html"><span lang="en">Read →</span><span lang="zh">阅读 →</span></a>
         </div>
       </article>
-      <article class="entry" data-kind="blog" data-search="claude opus 5.5 gemini 4 neon gemini-4-neon coding agents agent trajectory kernel optimization flydsl fp8 gemm row-scale mi355x claude code antigravity cli harness token budget holdout screen xcd remap tile split-k stream-k model comparison analysis">
+      <article class="entry" data-kind="blog" data-search="claude opus 5.5 gemini 4 neon gemini-4-neon coding agents agent trajectory kernel optimization flydsl fp8 gemm row-scale mi355x claude code antigravity cli harness token budget holdout screen xcd remap tile split-k stream-k model comparison analysis 先测量还是先建模">
         <div class="entry-top"><span class="entry-kind">Analysis</span><span>agents · kernels</span></div>
         <div class="entry-body">
-          <h3>Measure First or Model First</h3>
-          <p>Claude Opus 5.5 and Gemini 4 Neon on one FlyDSL FP8 GEMM task on MI355X, read request by request: the same first fix, the same headroom, and a different habit of when to measure and when to keep a result.</p>
+          <h3><span lang="en">Measure First or Model First</span><span lang="zh">先测量还是先建模</span></h3>
+          <p lang="en">Claude Opus 5.5 and Gemini 4 Neon on one FlyDSL FP8 GEMM task on MI355X, read request by request: the same first fix, the same headroom, and a different habit of when to measure and when to keep a result.</p>
+          <p lang="zh">逐个请求拆解 Opus 5.5 与 Gemini 4 Neon 做同一个 FlyDSL FP8 GEMM 任务的轨迹： 相同的首要修正与余量， 不同的测量与封存习惯。</p>
           <div class="tags"><span class="tag">coding agents</span><span class="tag">FlyDSL</span><span class="tag">MI355X</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./neon-vs-opus-kernel-trajectories.html">Read →</a></div>
+        <div class="links"><a class="link primary" href="./neon-vs-opus-kernel-trajectories.html"><span lang="en">Read →</span><span lang="zh">阅读 →</span></a></div>
       </article>
       <article class="entry" data-kind="blog" data-search="kimi k3 dspark speculative decoding launch parameter search benchmark mi355x rocm sglang accept length verify window block size mem fraction mamba ssm state hybrid concurrency scaling knee accuracy gate aime25 gsm8k tuning">
         <div class="entry-top"><span class="entry-kind">Benchmark</span><span>launch tuning</span></div>
         <div class="entry-body">
           <h3>Kimi-K3 × DSpark on MI355X</h3>
-          <p>A 450-minute launch-parameter search plus an 18-point characterisation of the winning recipe — why every throughput decision reduces to accepted tokens over step latency.</p>
+          <p lang="en">A 450-minute launch-parameter search plus an 18-point characterisation of the winning recipe — why every throughput decision reduces to accepted tokens over step latency.</p>
+          <p lang="zh">450 分钟启动参数搜索与 18 点画像实测： 为什么一切吞吐决策归根结底都落在“每步接受 token 数 / 单步延迟”。</p>
           <div class="tags"><span class="tag">spec decoding</span><span class="tag">benchmark</span><span class="tag">MI355X</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./kimi-k3-tuning.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./kimi-k3-tuning.html"><span lang="en">Deep dive →</span><span lang="zh">精读 →</span></a></div>
       </article>
-      <article class="entry" data-kind="blog" data-search="benchmark qwen3 coder eagle3 speculative decoding sglang code generation speedup">
+      <article class="entry" data-kind="blog" data-search="benchmark qwen3 coder eagle3 speculative decoding sglang code generation speedup 投机解码">
         <div class="entry-top"><span class="entry-kind">Benchmark</span><span>spec decoding</span></div>
         <div class="entry-body">
           <h3>Qwen3-Coder × EAGLE3</h3>
-          <p>A measured benchmark of EAGLE3 speculative decoding on Qwen3-Coder-30B-A3B — where the 1.87× speedup comes from and why code generation benefits most.</p>
+          <p lang="en">A measured benchmark of EAGLE3 speculative decoding on Qwen3-Coder-30B-A3B — where the 1.87× speedup comes from and why code generation benefits most.</p>
+          <p lang="zh">EAGLE3 投机解码在 Qwen3-Coder-30B-A3B 上的实测评测： 1.87× 加速从何而来， 以及为什么代码生成收益最大。</p>
           <div class="tags"><span class="tag">spec decoding</span><span class="tag">benchmark</span><span class="tag">SGLang</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./eagle3-qwen3-benchmark.html">Read →</a></div>
+        <div class="links"><a class="link primary" href="./eagle3-qwen3-benchmark.html"><span lang="en">Read →</span><span lang="zh">阅读 →</span></a></div>
       </article>
 
-      <article class="entry" data-kind="blog" data-search="nemo-rl vs slime rl training framework comparison moe rocm megatron algorithms">
+      <article class="entry" data-kind="blog" data-search="nemo-rl vs slime rl training framework comparison moe rocm megatron algorithms 训练框架对比">
         <div class="entry-top"><span class="entry-kind">Comparison</span><span>RL frameworks</span></div>
         <div class="entry-body">
           <h3>NeMo-RL vs slime</h3>
-          <p>A working comparison of two RL post-training frameworks — algorithms, engineering quality, MoE support, and ROCm fit — with a reasoned pick for MI300X / MI355X.</p>
+          <p lang="en">A working comparison of two RL post-training frameworks — algorithms, engineering quality, MoE support, and ROCm fit — with a reasoned pick for MI300X / MI355X.</p>
+          <p lang="zh">两套主流 RL 后训练框架的工程横评： 算法、代码质量、MoE 支持与 ROCm 契合度， 以及在 MI300X / MI355X 上的选型建议。</p>
           <div class="tags"><span class="tag">RL</span><span class="tag">training</span><span class="tag">framework</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./nemo-rl-vs-slime.html">Read →</a></div>
+        <div class="links"><a class="link primary" href="./nemo-rl-vs-slime.html"><span lang="en">Read →</span><span lang="zh">阅读 →</span></a></div>
       </article>
 
-      <article class="entry" data-kind="blog" data-search="tritonforge server based multi-turn rl triton kernel generation slime megatron nvidia amd sft">
+      <article class="entry" data-kind="blog" data-search="tritonforge server based multi-turn rl triton kernel generation slime megatron nvidia amd sft 多轮强化学习">
         <div class="entry-top"><span class="entry-kind">Project</span><span>RL · kernels</span></div>
         <div class="entry-body">
           <h3>TritonForge</h3>
-          <p>Building a server-based, multi-turn RL system that generates Triton kernels across NVIDIA and AMD — architecture, SFT+RL methodology, results, and roadmap.</p>
+          <p lang="en">Building a server-based, multi-turn RL system that generates Triton kernels across NVIDIA and AMD — architecture, SFT+RL methodology, results, and roadmap.</p>
+          <p lang="zh">基于 slime + Megatron 搭建跨 NVIDIA / AMD 的 Server-based 多轮 RL Triton 内核生成闭环： 架构、方法、结果与路线图。</p>
           <div class="tags"><span class="tag">RL</span><span class="tag">Triton</span><span class="tag">kernel</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./tritonforge.html">Read →</a></div>
+        <div class="links"><a class="link primary" href="./tritonforge.html"><span lang="en">Read →</span><span lang="zh">阅读 →</span></a></div>
       </article>
 
-      <article class="entry" data-kind="blog" data-search="flydsl notes basisattr fly_basis layer beneath layout mlir amd kernel optimization">
+      <article class="entry" data-kind="blog" data-search="flydsl notes basisattr fly_basis layer beneath layout mlir amd kernel optimization 笔记">
         <div class="entry-top"><span class="entry-kind">Note</span><span>FlyDSL</span></div>
         <div class="entry-body">
-          <h3>BasisAttr · beneath Layout</h3>
-          <p>A follow-up note beneath the FlyDSL layout algebra: what BasisAttr and Fly_Basis are, why layouts need them, and where to start completing the surface.</p>
+          <h3><span lang="en">BasisAttr · beneath Layout</span><span lang="zh">FlyDSL 笔记 · Layout 之下的 BasisAttr</span></h3>
+          <p lang="en">A follow-up note beneath the FlyDSL layout algebra: what BasisAttr and Fly_Basis are, why layouts need them, and where to start completing the surface.</p>
+          <p lang="zh">FlyDSL layout 代数之下的补丁笔记： BasisAttr 与 Fly_Basis 是什么、为什么需要它， 以及从哪条线补全最干净。</p>
           <div class="tags"><span class="tag">FlyDSL</span><span class="tag">MLIR</span><span class="tag">layout</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./flydsl-layout-basis.html">Read →</a></div>
+        <div class="links"><a class="link primary" href="./flydsl-layout-basis.html"><span lang="en">Read →</span><span lang="zh">阅读 →</span></a></div>
       </article>
 
-      <article class="entry" data-kind="blog" data-search="long sequence moe rl training 128k context qwen3.5 35b path a path b recompute activation linear cross entropy fused liger cut cross-entropy fsdp2 dtensor devicemesh chunked expert parallel ep all-to-all overlap rccl nccl context parallel cp roofline mfu tflops mi300x mi355x h100 yan bai iseekyan slime megatron">
+      <article class="entry" data-kind="blog" data-search="long sequence moe rl training 128k context qwen3.5 35b path a path b recompute activation linear cross entropy fused liger cut cross-entropy fsdp2 dtensor devicemesh chunked expert parallel ep all-to-all overlap rccl nccl context parallel cp roofline mfu tflops mi300x mi355x h100 yan bai iseekyan slime megatron 长序列">
         <div class="entry-top"><span class="entry-kind">Analysis</span><span>MoE RL · long-context</span></div>
         <div class="entry-body">
-          <h3>Long-Sequence MoE RL</h3>
-          <p>A first-principles read of Yan Bai's 128K-context MoE RL recipe — Path B recompute, linear cross-entropy, FSDP2, chunked EP overlap — re-derived, fact-checked, and mapped onto MI300X / MI355X.</p>
+          <h3><span lang="en">Long-Sequence MoE RL</span><span lang="zh">长序列 MoE RL 训练</span></h3>
+          <p lang="en">A first-principles read of Yan Bai's 128K-context MoE RL recipe — Path B recompute, linear cross-entropy, FSDP2, chunked EP overlap — re-derived, fact-checked, and mapped onto MI300X / MI355X.</p>
+          <p lang="zh">从第一性原理重推 128K 上下文 MoE RL 配方（Path B 重计算、linear cross-entropy、FSDP2、分块 EP 重叠）并映射到 MI300X / MI355X。</p>
           <div class="tags"><span class="tag">RL</span><span class="tag">MoE</span><span class="tag">AMD</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./long-sequence-moe-rl.html">Read →</a></div>
+        <div class="links"><a class="link primary" href="./long-sequence-moe-rl.html"><span lang="en">Read →</span><span lang="zh">阅读 →</span></a></div>
       </article>
     </div>
   </section>
@@ -816,91 +888,100 @@
       <div class="shelf-chip">05</div>
       <div class="shelf-title">
         <h2>Experiments</h2>
-        <div class="sub"><span class="zh">实验记录</span> · reproducible kernel and system measurements — raw data archived alongside the write-up</div>
+        <div class="sub"><span lang="en">reproducible kernel and system measurements — raw data archived alongside the write-up</span><span lang="zh"><span class="zh">实验记录</span> · 可复现的 kernel 与系统实测， 原始 CSV / trace / 命令随文存档</span></div>
       </div>
-      <div class="shelf-count">9 records</div>
+      <div class="shelf-count"><span lang="en">9 records</span><span lang="zh">9 份记录</span></div>
     </div>
     <div class="grid">
-      <article class="entry" data-kind="experiments" data-search="experiment 009 sparse attention dsa deepseek v4.1 flash glm-5.3 glm53 primus-turbo flydsl triton mi355x gfx950 training kernel backward cosine fp32 oracle rope tail topk indices slot order window pooled rows cudnn gb300 agent gemini neon">
+      <article class="entry" data-kind="experiments" data-search="experiment 009 sparse attention dsa deepseek v4.1 flash glm-5.3 glm53 primus-turbo flydsl triton mi355x gfx950 training kernel backward cosine fp32 oracle rope tail topk indices slot order window pooled rows cudnn gb300 agent gemini neon 稀疏注意力">
         <div class="entry-top"><span class="entry-kind">Experiment</span><span>No. 009</span></div>
         <div class="entry-body">
-          <h3>Right kernel, wrong shapes: sparse attention for DeepSeek-V4.1 Flash and GLM-5.3</h3>
-          <p>We had tuned the sparse attention training kernel on a benchmark's shapes, not on those of the two target models. On DeepSeek-V4.1 Flash's own layer mix, two open PRs are 1.17x to 1.26x faster than main, and window-only layers return 127 wrong rows of dkv for the reference model's index order. GLM-5.3 needed a kernel that scores a RoPE tail; an agent wrote it, and its forward is 2.3x faster than Triton. No GB300 number exists yet.</p>
+          <h3><span lang="en">Right kernel, wrong shapes: sparse attention for DeepSeek-V4.1 Flash and GLM-5.3</span><span lang="zh">算子对了， 形状错了： DeepSeek-V4.1 Flash 与 GLM-5.3 的稀疏注意力</span></h3>
+          <p lang="en">We had tuned the sparse attention training kernel on a benchmark's shapes, not on those of the two target models. On DeepSeek-V4.1 Flash's own layer mix, two open PRs are 1.17x to 1.26x faster than main, and window-only layers return 127 wrong rows of dkv for the reference model's index order. GLM-5.3 needed a kernel that scores a RoPE tail; an agent wrote it, and its forward is 2.3x faster than Triton. No GB300 number exists yet.</p>
+          <p lang="zh">先前在 benchmark 形状上调优的稀疏注意力核并不匹配两个目标模型的真实层分布。 回到真实形状后， 两条 PR 提速 1.17×–1.26× 并挖出 127 行 dkv 错位； GLM-5.3 需对 RoPE 尾部打分， 由 agent 写出的前向比 Triton 快 2.3×。</p>
           <div class="tags"><span class="tag">sparse attention</span><span class="tag">Primus-Turbo</span><span class="tag">FlyDSL</span><span class="tag">MI355X</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./sparse-attention-v41flash-glm53.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./sparse-attention-v41flash-glm53.html"><span lang="en">Deep dive →</span><span lang="zh">实验详情 →</span></a></div>
       </article>
-      <article class="entry" data-kind="experiments" data-search="experiment 008 flydsl compiler redesign plain language glossary first principles mlir llvm amdgpu scheduler machine scheduler post-ra register allocation agpr accumulator pinning s_setprio sched_barrier sched_group_barrier waitcnt race correctness fence ablation headroom amdgpu-sched-strategy max-ilp flybench overlay amd pilot mi355x gfx950 agent kernel dsl kir isa compile time trace jit cache">
+      <article class="entry" data-kind="experiments" data-search="experiment 008 flydsl compiler redesign plain language glossary first principles mlir llvm amdgpu scheduler machine scheduler post-ra register allocation agpr accumulator pinning s_setprio sched_barrier sched_group_barrier waitcnt race correctness fence ablation headroom amdgpu-sched-strategy max-ilp flybench overlay amd pilot mi355x gfx950 agent kernel dsl kir isa compile time trace jit cache 编译器重构">
         <div class="entry-top"><span class="entry-kind">Experiment</span><span>No. 008</span></div>
         <div class="entry-body">
-          <h3>One decision, one decider: redesigning the FlyDSL compiler for agents</h3>
-          <p>In FlyDSL, two parties decide register use and instruction order: the kernel author and LLVM. We tested what this costs with 29 experiments on MI355X GPUs. When LLVM made one of these decisions instead of the author, six kernels became 5–16% slower, and two kernels gave wrong results. The post explains each term for readers without a compiler background, and proposes one decider for each decision.</p>
+          <h3><span lang="en">One decision, one decider: redesigning the FlyDSL compiler for agents</span><span lang="zh">一个决策， 一个决定者： 面向 agent 重构 FlyDSL 编译器</span></h3>
+          <p lang="en">In FlyDSL, two parties decide register use and instruction order: the kernel author and LLVM. We tested what this costs with 29 experiments on MI355X GPUs. When LLVM made one of these decisions instead of the author, six kernels became 5–16% slower, and two kernels gave wrong results. The post explains each term for readers without a compiler background, and proposes one decider for each decision.</p>
+          <p lang="zh">FlyDSL 里 kernel 作者和 LLVM 同时争夺寄存器与指令顺序决策权。 MI355X 上 29 组实验表明： 把决策交回 LLVM 后， 6 个 kernel 变慢 5–16%， 2 个算错结果。 本文提出“一个决策只留一个决定者”。</p>
           <div class="tags"><span class="tag">FlyDSL</span><span class="tag">compiler design</span><span class="tag">MI355X</span><span class="tag">FlyBench</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./flydsl-compiler-redesign.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./flydsl-compiler-redesign.html"><span lang="en">Deep dive →</span><span lang="zh">实验详情 →</span></a></div>
       </article>
-      <article class="entry" data-kind="experiments" data-search="experiment 007 glm-5.3 glm53 pd disaggregation prefill decode 1p1d mori rdma roce mi355x gfx950 rocm sglang sgl-amd-mono monokernel decode radix cache router cache_aware health check iso-hardware two nodes replicas inferencex agentx e2e normalized interactivity p90 tilert pareto coverage width 12 rows lds moe gsm8k mcnemar">
+      <article class="entry" data-kind="experiments" data-search="experiment 007 glm-5.3 glm53 pd disaggregation prefill decode 1p1d mori rdma roce mi355x gfx950 rocm sglang sgl-amd-mono monokernel decode radix cache router cache_aware health check iso-hardware two nodes replicas inferencex agentx e2e normalized interactivity p90 tilert pareto coverage width 12 rows lds moe gsm8k mcnemar PD分离">
         <div class="entry-top"><span class="entry-kind">Experiment</span><span>No. 007</span></div>
         <div class="entry-body">
           <h3>PD × monokernel: GLM-5.3 on MI355X</h3>
-          <p>AMD monokernels on a MoRI PD decode server lift per-user decode from 213 to 474 tok/s at concurrency 1, with GSM8K unchanged. On the same 16 GPUs, two plain replicas still beat 1P1D on AgentX: 95% prefix-cache hits leave the prefill node idle. The lever is monokernel coverage, 35% of decode steps at concurrency 10; widening the kernel to 12 rows is blocked at the MoE down stage.</p>
+          <p lang="en">AMD monokernels on a MoRI PD decode server lift per-user decode from 213 to 474 tok/s at concurrency 1, with GSM8K unchanged. On the same 16 GPUs, two plain replicas still beat 1P1D on AgentX: 95% prefix-cache hits leave the prefill node idle. The lever is monokernel coverage, 35% of decode steps at concurrency 10; widening the kernel to 12 rows is blocked at the MoE down stage.</p>
+          <p lang="zh">在 MoRI PD decode 服务上开启 AMD monokernel 把单用户速度从 213 提到 474 tok/s 且 GSM8K 不变， 但在相同 16 卡上两份普通副本仍在 AgentX 胜出； 真正的杠杆是 monokernel 宽度覆盖率。</p>
           <div class="tags"><span class="tag">GLM-5.3</span><span class="tag">PD disaggregation</span><span class="tag">monokernel</span><span class="tag">InferenceX AgentX</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./glm53-pd-monokernel-mi355x.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./glm53-pd-monokernel-mi355x.html"><span lang="en">Deep dive →</span><span lang="zh">实验详情 →</span></a></div>
       </article>
       <article class="entry" data-kind="experiments" data-search="experiment 006 retrospective ablation pr ladder context length model hill-climbing hill-climb hillclimb glm-5.3 glm53 mi355x gfx950 rocm sglang sgl-amd-mono monokernel decode kernel fp8 e4m3 kv cache bf16 dsa tilelang prefill ttft itl inferencex agentx aiperf 3600 interactivity pareto gsm8k mcnemar eagle mtp cookbook pin bump">
         <div class="entry-top"><span class="entry-kind">Experiment</span><span>No. 006</span></div>
         <div class="entry-body">
-          <h3>GLM-5.3 monokernel hill-climbing on MI355X: a retrospective</h3>
-          <p>Five sgl-amd-mono PRs built the glm53 monokernel. An ablation on InferenceX AgentX shows what each one added: #15 alone was slower above 192k tokens, #24 and #42 cut ITL by about 30% at all context lengths, and #60 turned that into a score gain on the FP8 recipe. Final: +15–19% throughput at concurrency 1–4 over 3600 s.</p>
+          <h3><span lang="en">GLM-5.3 monokernel hill-climbing on MI355X: a retrospective</span><span lang="zh">GLM-5.3 monokernel 在 MI355X 上的逐 PR 爬坡复盘</span></h3>
+          <p lang="en">Five sgl-amd-mono PRs built the glm53 monokernel. An ablation on InferenceX AgentX shows what each one added: #15 alone was slower above 192k tokens, #24 and #42 cut ITL by about 30% at all context lengths, and #60 turned that into a score gain on the FP8 recipe. Final: +15–19% throughput at concurrency 1–4 over 3600 s.</p>
+          <p lang="zh">逐个消融构成 GLM-5.3 monokernel 的五条 sgl-amd-mono PR， 拆清每一步在 InferenceX AgentX 上带来的真实收益， 最终在 3600s 压测下把 c1–c4 吞吐提升 +15–19%。</p>
           <div class="tags"><span class="tag">GLM-5.3</span><span class="tag">MI355X</span><span class="tag">monokernel</span><span class="tag">InferenceX AgentX</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./glm53-agentx-hillclimb-mi355x.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./glm53-agentx-hillclimb-mi355x.html"><span lang="en">Deep dive →</span><span lang="zh">实验详情 →</span></a></div>
       </article>
       <article class="entry" data-kind="experiments" data-search="experiment 005 deepseek v4.1 flash dsv41 dspark speculative decoding verify cycle gb300 blackwell ultra sm103 grace nvl72 mi355x gfx950 rocm sglang bs1 batch 1 numa placement cpu affinity sys_nice sglang_set_cpu_affinity nsys attribution mhc moe attention stream concurrency multi-stream serialized streams cuda graph hip graph graph floor packet capture real text acceptance simulated acceptance calibration bbuf">
         <div class="entry-top"><span class="entry-kind">Experiment</span><span>No. 005</span></div>
         <div class="entry-body">
-          <h3>GB300 vs MI355X, one token at a time</h3>
-          <p>DeepSeek-V4.1 Flash at BS=1 on SGLang: a 4.61 ms GB300 verify cycle against 9.15 ms on MI355X. Turning off GB300's side streams takes it to 7.34 ms, so 60% of the gap is stream concurrency that HIP graphs make expensive; most of the rest is MoE and attention kernel time, and a 30% swing on GB300 turned out to be CPU placement.</p>
+          <h3><span lang="en">GB300 vs MI355X, one token at a time</span><span lang="zh">GB300 vs MI355X： 逐 token 拆解单步延迟</span></h3>
+          <p lang="en">DeepSeek-V4.1 Flash at BS=1 on SGLang: a 4.61 ms GB300 verify cycle against 9.15 ms on MI355X. Turning off GB300's side streams takes it to 7.34 ms, so 60% of the gap is stream concurrency that HIP graphs make expensive; most of the rest is MoE and attention kernel time, and a 30% swing on GB300 turned out to be CPU placement.</p>
+          <p lang="zh">DeepSeek-V4.1 Flash BS=1 验证周期： GB300 4.61 ms 对 MI355X 9.15 ms。 关闭 GB300 旁路 stream 后升至 7.34 ms， 说明 60% 的差距来自 stream 并发而非单算子速度。</p>
           <div class="tags"><span class="tag">DeepSeek-V4.1</span><span class="tag">GB300 / MI355X</span><span class="tag">stream concurrency</span><span class="tag">NUMA placement</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./dsv41-gb300-vs-mi355x.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./dsv41-gb300-vs-mi355x.html"><span lang="en">Deep dive →</span><span lang="zh">实验详情 →</span></a></div>
       </article>
-      <article class="entry" data-kind="experiments" data-search="experiment 004 glm-5.3 glm53 mxfp4 fp8 quantization onenexus zai sglang mi355x gfx950 rocm accuracy recovery mcnemar gsm8k mmlu gpqa diamond truncation throughput tpot canary quark loader active weight stream kda split grid interim stop gate threshold terminal-bench 4.0 live dashboard harbor claude code block fp8 743b full glm-5.3 concurrency">
+      <article class="entry" data-kind="experiments" data-search="experiment 004 glm-5.3 glm53 mxfp4 fp8 quantization onenexus zai sglang mi355x gfx950 rocm accuracy recovery mcnemar gsm8k mmlu gpqa diamond truncation throughput tpot canary quark loader active weight stream kda split grid interim stop gate threshold terminal-bench 4.0 live dashboard harbor claude code block fp8 743b full glm-5.3 concurrency 量化">
         <div class="entry-top"><span class="entry-kind">Experiment</span><span>No. 004</span></div>
         <div class="entry-body">
-          <h3>GLM-5.3 MXFP4: one gate missed by 0.0202 pp</h3>
-          <p>A gated FP8 / MXFP4 A/B on 8x MI355X, stopped at a case boundary with one half finished. Flash MXFP4 returns 99.53% of the correct answers at 92% of the throughput, and breaches the truncation ceiling by one part in a hundred — on a 198-row set whose measurable grid cannot express that ceiling at all.</p>
+          <h3><span lang="en">GLM-5.3 MXFP4: one gate missed by 0.0202 pp</span><span lang="zh">GLM-5.3 MXFP4： 差 0.0202 个百分点未过门禁</span></h3>
+          <p lang="en">A gated FP8 / MXFP4 A/B on 8x MI355X, stopped at a case boundary with one half finished. Flash MXFP4 returns 99.53% of the correct answers at 92% of the throughput, and breaches the truncation ceiling by one part in a hundred — on a 198-row set whose measurable grid cannot express that ceiling at all.</p>
+          <p lang="zh">8× MI355X 上的 FP8 / MXFP4 门控 A/B 对照： Flash MXFP4 保留了 99.53% 的正确率与 92% 的吞吐， 却在 198 题样本上以百分之一之差触碰了离散粒度根本无法表达的截断阈值。</p>
           <div class="tags"><span class="tag">GLM-5.3</span><span class="tag">MXFP4</span><span class="tag">MI355X</span><span class="tag">quantization A/B</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./glm53-mxfp4-mi355x.html">Deep dive →</a><a class="link" href="./glm53-fp8-tb4-live.html">FP8 TB4 live →</a><a class="link" href="./glm53-mxfp4-tb4-live.html">MXFP4 TB4 →</a></div>
+        <div class="links"><a class="link primary" href="./glm53-mxfp4-mi355x.html"><span lang="en">Deep dive →</span><span lang="zh">实验详情 →</span></a><a class="link" href="./glm53-fp8-tb4-live.html">FP8 TB4 live →</a><a class="link" href="./glm53-mxfp4-tb4-live.html">MXFP4 TB4 →</a></div>
       </article>
       <article class="entry" data-kind="experiments" data-search="experiment 003 tokenspeed lightseek sglang kimi k3 mi355x gfx950 gluon aiter situ moe routing top-k mla decode kernel comparison rocm triton profiler chrome trace flatkv scheduler wedge throughput concurrency ep8 tp8 mxfp4 benchmark">
         <div class="entry-top"><span class="entry-kind">Experiment</span><span>No. 003</span></div>
         <div class="entry-body">
-          <h3>Faster kernels, slower engine: TokenSpeed vs SGLang on Kimi-K3</h3>
-          <p>TokenSpeed uses 17.6% less non-collective device time in graph-off traces, yet is 1.14x slower in graph-on batch-1 serving and about 3.7x slower at concurrency 8/32. Pinned code links and three follow-up experiments separate what the data proves from the leading host, scheduler and FlatKV hypotheses.</p>
+          <h3><span lang="en">Faster kernels, slower engine: TokenSpeed vs SGLang on Kimi-K3</span><span lang="zh">算子更快， 引擎更慢： Kimi-K3 上 TokenSpeed 对比 SGLang</span></h3>
+          <p lang="en">TokenSpeed uses 17.6% less non-collective device time in graph-off traces, yet is 1.14x slower in graph-on batch-1 serving and about 3.7x slower at concurrency 8/32. Pinned code links and three follow-up experiments separate what the data proves from the leading host, scheduler and FlatKV hypotheses.</p>
+          <p lang="zh">关闭 graph 时 TokenSpeed 的非通信 GPU 时间少 17.6%， 但开 graph 的 bs=1 反而慢 1.14×， 并发 8 / 32 慢约 3.7×。 用锁定的代码引用与三组追击实验把实证与猜想剥离。</p>
           <div class="tags"><span class="tag">TokenSpeed</span><span class="tag">Gluon vs AITER</span><span class="tag">MI355X</span><span class="tag">kernel trace</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./tokenspeed-vs-sglang-kimi-k3.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./tokenspeed-vs-sglang-kimi-k3.html"><span lang="en">Deep dive →</span><span lang="zh">实验详情 →</span></a></div>
       </article>
-      <article class="entry" data-kind="experiments" data-search="experiment 002 kimi k3 kda kimi delta attention linear attention mla full attention moe mi355x gfx950 sglang decode prefill time attribution kernel profiling rocprofv3 att thread trace rcv rocprof compute viewer kv cache bandwidth roofline tp8 mxfp4 context length 1m">
+      <article class="entry" data-kind="experiments" data-search="experiment 002 kimi k3 kda kimi delta attention linear attention mla full attention moe mi355x gfx950 sglang decode prefill time attribution kernel profiling rocprofv3 att thread trace rcv rocprof compute viewer kv cache bandwidth roofline tp8 mxfp4 context length 1m 线性注意力">
         <div class="entry-top"><span class="entry-kind">Experiment</span><span>No. 002</span></div>
         <div class="entry-body">
-          <h3>Kimi-K3: three of every four layers are linear</h3>
-          <p>Attributing decode and prefill GPU time to KDA, full attention and MoE across 1K–1M context on 8x MI355X — 74% of the layers turn out to cost 9–24% of the time, and a KDA layer is only the cheaper of the two above ~4K decode / ~8K prefill.</p>
+          <h3><span lang="en">Kimi-K3: three of every four layers are linear</span><span lang="zh">Kimi-K3： 每四层里有三层是线性注意力</span></h3>
+          <p lang="en">Attributing decode and prefill GPU time to KDA, full attention and MoE across 1K–1M context on 8x MI355X — 74% of the layers turn out to cost 9–24% of the time, and a KDA layer is only the cheaper of the two above ~4K decode / ~8K prefill.</p>
+          <p lang="zh">在 8× MI355X 上跨 1K–1M 上下文归因 KDA、全注意力与 MoE 耗时： 占层数 74% 的线性层只花掉 9–24% 的时间， 且直到 ~4K decode / ~8K prefill 以上才比全注意力便宜。</p>
           <div class="tags"><span class="tag">Kimi-K3</span><span class="tag">linear attention</span><span class="tag">MI355X</span><span class="tag">thread trace</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./kimi-k3-kda-time-share.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./kimi-k3-kda-time-share.html"><span lang="en">Deep dive →</span><span lang="zh">实验详情 →</span></a></div>
       </article>
       <article class="entry" data-kind="experiments" data-search="experiment 001 quack rmsnorm cute dsl h100 h200 hopper sm90 autotune analytical heuristic forward backward kernel bandwidth roofline tma smem stages baseline mi355x reference cutlass">
         <div class="entry-top"><span class="entry-kind">Experiment</span><span>No. 001</span></div>
         <div class="entry-body">
           <h3>Quack RMSNorm on H100 &amp; H200</h3>
-          <p>A tuned and un-tuned sweep of Quack's CuTe DSL RMSNorm forward and backward kernels across 90 cells on two idle Hopper GPUs — and why the analytical config ladder gives up 17% on the widest backward row.</p>
+          <p lang="en">A tuned and un-tuned sweep of Quack's CuTe DSL RMSNorm forward and backward kernels across 90 cells on two idle Hopper GPUs — and why the analytical config ladder gives up 17% on the widest backward row.</p>
+          <p lang="zh">在两张空闲 Hopper GPU 上对 Quack CuTe DSL 的 RMSNorm 前反向做 90 格扫描， 解释为什么解析启发式阶梯在最宽反向行上丢掉了 17% 带宽。</p>
           <div class="tags"><span class="tag">CuTe DSL</span><span class="tag">RMSNorm</span><span class="tag">H100 / H200</span><span class="tag">autotune</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./quack-rmsnorm-hopper.html">Deep dive →</a></div>
+        <div class="links"><a class="link primary" href="./quack-rmsnorm-hopper.html"><span lang="en">Deep dive →</span><span lang="zh">实验详情 →</span></a></div>
       </article>
     </div>
   </section>
@@ -911,34 +992,62 @@
       <div class="shelf-chip">06</div>
       <div class="shelf-title">
         <h2>Sync</h2>
-        <div class="sub"><span class="zh">日常同步</span> · numbered result-driven status entries — merged work, blockers, and open questions, counted from live GitHub data</div>
+        <div class="sub"><span lang="en">numbered result-driven status entries — merged work, blockers, and open questions, counted from live GitHub data</span><span lang="zh"><span class="zh">日常同步</span> · 按期编号的结果看板， 实时拉取 GitHub 合并状态、阻塞项与待决问题</span></div>
       </div>
-      <div class="shelf-count">1 entry</div>
+      <div class="shelf-count"><span lang="en">1 entry</span><span lang="zh">1 期记录</span></div>
     </div>
     <div class="grid">
-      <article class="entry" data-kind="sync" data-search="open source pr tracker daily sync-up 001 status board pull requests authored reviewed merged in flight blocked decide threads rocm flydsl aiter tokenspeed quack miles amdpilot softmax autotune exp2 gfx950 mi355x review harness kimi-k3 dspark lora blockers questions ideas github live data">
+      <article class="entry" data-kind="sync" data-search="open source pr tracker daily sync-up 001 status board pull requests authored reviewed merged in flight blocked decide threads rocm flydsl aiter tokenspeed quack miles amdpilot softmax autotune exp2 gfx950 mi355x review harness kimi-k3 dspark lora blockers questions ideas github live data 开源看板">
         <div class="entry-top"><span class="entry-kind">PR Tracker</span><span>Entry 001</span></div>
         <div class="entry-body">
-          <h3>Open Source PR Tracker · Aug 19 → 26, 2026</h3>
-          <p>Fifty pull requests across thirteen repositories on one board — landed, in flight, blocked, parked for a decision — grouped by the thread each advances, with why it exists and the single next step. The Softmax family on gfx950 is complete; the review harness found real bugs in four repos; eleven PRs wait mostly on people, not code. State and numbers refresh from GitHub nightly.</p>
+          <h3><span lang="en">Open Source PR Tracker · Aug 19 → 26, 2026</span><span lang="zh">开源 PR 追踪板 · 2026 年 8 月 19 日 → 26 日</span></h3>
+          <p lang="en">Fifty pull requests across thirteen repositories on one board — landed, in flight, blocked, parked for a decision — grouped by the thread each advances, with why it exists and the single next step. The Softmax family on gfx950 is complete; the review harness found real bugs in four repos; eleven PRs wait mostly on people, not code. State and numbers refresh from GitHub nightly.</p>
+          <p lang="zh">跨 13 个仓库的 50 条 PR 收在同一张看板上： 已合并、进行中、被阻塞与待决定按工作线分组。 gfx950 Softmax 家族收齐， 评审 harness 在四个仓库挖出真实 bug， 数据每晚自动从 GitHub 刷新。</p>
           <div class="tags"><span class="tag">status board</span><span class="tag">13 repos</span><span class="tag">live GitHub data</span></div>
         </div>
-        <div class="links"><a class="link primary" href="./daily-sync/">Open the log →</a></div>
+        <div class="links"><a class="link primary" href="./daily-sync/"><span lang="en">Open the log →</span><span lang="zh">打开看板 →</span></a></div>
       </article>
     </div>
   </section>
 
-  <div class="empty" id="empty" aria-hidden="true">No matching entry.</div>
-  <p class="note">Every entry across all six shelves opens as a self-contained HTML page under /sources (each carries its own EN / ZH toggle). Search across everything, or filter by shelf. Try: MLIR, ATT, MoE, PagedAttention, agent RL, GF(2), RLHF, Codex, RMSNorm, 2026.</p>
+  <div class="empty" id="empty" aria-hidden="true"><span lang="en">No matching entry.</span><span lang="zh">没有匹配的条目。</span></div>
+  <p class="note" lang="en">Every entry across all six shelves opens as a self-contained bilingual HTML page under /sources (each carries its own EN / 中文 toggle and shares your language preference). Search across everything, or filter by shelf. Try: MLIR, ATT, MoE, PagedAttention, agent RL, GF(2), RLHF, Codex, RMSNorm, 2026.</p>
+  <p class="note" lang="zh">六个栏目里的每一篇都是 /sources 下自成一体的中英双语 HTML， 全部内置 EN / 中文 切换并跨页记住你的语言偏好。 支持中英文关键词检索与按栏目筛选， 可以试试： MLIR、ATT、MoE、PagedAttention、agent RL、GF(2)、RLHF、Codex、RMSNorm、2026。</p>
 </main>
 
 <script>
+  const LANG_KEY = "jinnpan-source-lang";
+  const body = document.body;
   const search = document.querySelector("#search");
   const filters = Array.from(document.querySelectorAll(".filter"));
-  const entries = Array.from(document.querySelectorAll(".entry"));
   const shelves = Array.from(document.querySelectorAll(".shelf"));
   const empty = document.querySelector("#empty");
   let activeFilter = "all";
+
+  function setLang(lang) {
+    body.setAttribute("data-lang", lang);
+    document.documentElement.setAttribute("lang", lang === "zh" ? "zh-CN" : "en");
+    search.placeholder = lang === "zh"
+      ? "搜索标题、主题、标签..."
+      : "Search title, topic, tag...";
+  }
+
+  let storedLang = null;
+  try { storedLang = localStorage.getItem(LANG_KEY); } catch (e) {}
+  if (storedLang === "en" || storedLang === "zh") {
+    setLang(storedLang);
+  } else {
+    const nav = (navigator.language || "en").toLowerCase();
+    setLang(nav.indexOf("zh") === 0 ? "zh" : "en");
+  }
+
+  document.querySelectorAll(".lang-toggle button[data-set]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const v = btn.getAttribute("data-set");
+      setLang(v);
+      try { localStorage.setItem(LANG_KEY, v); } catch (e) {}
+    });
+  });
 
   const normalize = (v) => v.trim().toLowerCase();
 

@@ -4501,11 +4501,11 @@
         document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
         document.querySelectorAll("[data-en][data-zh]").forEach((node) => { node.textContent = node.dataset[lang]; });
         richNodes.forEach(({ node, pair }) => { node.innerHTML = inline(pick(pair, lang)); });
-        try { localStorage.setItem("daily-sync-lang", lang); } catch { /* private mode */ }
+        try { localStorage.setItem("jinnpan-source-lang", lang); } catch { /* private mode */ }
       };
       document.querySelectorAll("[data-set-lang]").forEach((btn) => btn.addEventListener("click", () => applyLang(btn.dataset.setLang)));
       let initial = "en";
-      try { initial = localStorage.getItem("daily-sync-lang") || "en"; } catch { /* ignore */ }
+      try { initial = localStorage.getItem("jinnpan-source-lang") || "en"; } catch { /* ignore */ }
       applyLang(initial === "zh" ? "zh" : "en");
       applyFilter();
 
