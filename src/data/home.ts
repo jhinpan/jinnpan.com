@@ -220,11 +220,11 @@ export const LATEST: LatestItem[] = [
     label: "Blog",
     date: "2027-01-01",
     title: {
-      en: "2026: Things That Feel Years Ago Were Only Months Ago",
-      zh: "2026： 很多事像是很久以前， 其实才过去几个月",
+      en: "2026: From the Lake to the Sea",
+      zh: "2026： 从湖边到海边",
     },
     description:
-      "Graduating from Madison, moving to the Bay Area, finding real footing between AI agents and GPU kernels, and the live moments that pulled me back into life.",
+      "From Madison's lake to the Bay Area's coast: everyday moments, hard lessons across AI agents and GPU kernels, moving out of student life, and the live rooms that kept me grounded.",
     href: "/sources/2026-in-review.html",
   },
   {
