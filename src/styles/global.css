@@ -171,10 +171,23 @@
 }
 
 .site-mark {
-  @apply grid size-6 place-items-center rounded-xs font-serif text-[13px] font-bold leading-none;
-  background-color: var(--color-ink);
-  color: var(--color-bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  transition: transform 0.2s var(--ease-out);
 }
+.site-brand:hover .site-mark {
+  transform: rotate(-3deg) scale(1.04);
+}
+.site-mark .seal-bg { fill: #b8422a; }
+.site-mark .seal-frame,
+.site-mark .seal-ink { stroke: #f6f3ea; }
+html.dark .site-mark .seal-bg { fill: #c85a3e; }
+html.dark .site-mark .seal-frame,
+html.dark .site-mark .seal-ink { stroke: #faf5ea; }
 
 .site-nav {
   @apply ml-auto flex items-center gap-x-6 font-mono text-[13px];
