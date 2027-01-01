@@ -5,10 +5,10 @@ type Text = Record<Lang, string>;
 
 // The two Library counts are a snapshot of the cards in public/sources/index.html, taken
 // on this date. Pull request counts come from pr-board.json, which refreshes every night.
-export const AS_OF = "2026-12-19";
+export const AS_OF = "2027-01-01";
 
 export const STATS: { value: number; label: Text }[] = [
-  { value: 46, label: { en: "entries in the Library", zh: "Library 条目" } },
+  { value: 47, label: { en: "entries in the Library", zh: "Library 条目" } },
   {
     value: 9,
     label: { en: "experiments, raw data committed", zh: "个实验， 原始数据随文提交" },
@@ -211,6 +211,7 @@ export type LatestItem =
   | { kind: "post"; shelf: Shelf; label: string; slug: string };
 
 export const LATEST: LatestItem[] = [
+  { kind: "post", shelf: "blog", label: "Blog", slug: "2026-in-review" },
   { kind: "post", shelf: "blog", label: "Blog", slug: "gpu-kernel-formal-verification" },
   {
     kind: "source",
@@ -246,14 +247,6 @@ export const LATEST: LatestItem[] = [
     href: "/sources/together-compiler.html",
   },
   { kind: "post", shelf: "blog", label: "Blog", slug: "glm53-pd-monokernel" },
-  {
-    kind: "source",
-    shelf: "experiments",
-    label: "Experiment 006",
-    date: "2026-10-26",
-    title: "GLM-5.3 monokernel hill-climbing on MI355X: a retrospective",
-    href: "/sources/glm53-agentx-hillclimb-mi355x.html",
-  },
 ];
 
 // Start year of each stage; degree names follow the About page.
