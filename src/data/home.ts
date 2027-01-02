@@ -8,7 +8,7 @@ type Text = Record<Lang, string>;
 export const AS_OF = "2027-01-01";
 
 export const STATS: { value: number; label: Text }[] = [
-  { value: 46, label: { en: "entries in the Library", zh: "Library 条目" } },
+  { value: 47, label: { en: "entries in the Library", zh: "Library 条目" } },
   {
     value: 9,
     label: { en: "experiments, raw data committed", zh: "个实验， 原始数据随文提交" },
@@ -215,6 +215,18 @@ export type LatestItem = {
 };
 
 export const LATEST: LatestItem[] = [
+  {
+    shelf: "blog",
+    label: "Blog",
+    date: "2027-01-01",
+    title: {
+      en: "Why Compilers and DSLs Still Matter When Agents Can Write Assembly",
+      zh: "当 Agent 已经能写汇编， 为什么 DSL 与编译器依然不可或缺",
+    },
+    description:
+      "Across 11 MI355X production kernels and 5 roofline archetypes, where FlyDSL LLT wins 1.2–1.98x, where raw .s beats hand-written ASM, and why LLVM fixes compound.",
+    href: "/sources/dsl-llvm-vs-asm-mi355x.html",
+  },
   {
     shelf: "blog",
     label: "Blog",

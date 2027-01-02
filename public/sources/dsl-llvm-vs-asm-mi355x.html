@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Why Compilers and DSLs Still Matter When Agents Can Write Assembly · jinnpan.com</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<meta name="description" content="An empirical MI355X (gfx950) study across 11 production kernels and 5 GPU roofline archetypes — where FlyDSL LLT wins 1.2–1.98x, where raw .s assembly beats everything, and why fixing LLVM beats patching ISA one shape at a time." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&family=Fira+Code:wght@400;500;600&family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --vellum: #f5f2eb;
+    --vellum2: #ebe6da;
+    --card: #fdfbf6;
+    --ink: #13233a;
+    --ink-soft: #2e4057;
+    --muted: #616d7e;
+    --line: #cfc8b8;
+    --line-strong: #13233a;
+    --dsl: #146c6a;
+    --dsl-soft: rgba(20, 108, 106, 0.11);
+    --asm: #b84426;
+    --asm-soft: rgba(184, 68, 38, 0.11);
+    --llvm: #5a428f;
+    --llvm-soft: rgba(90, 66, 143, 0.11);
+    --amber: #9e6514;
+    --amber-soft: rgba(158, 101, 20, 0.11);
+    --font-display: "Syne", "Noto Sans SC", sans-serif;
+    --font-body: "Source Serif 4", "Noto Serif SC", Georgia, serif;
+    --font-mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      linear-gradient(90deg, rgba(19, 35, 58, 0.036) 1px, transparent 1px),
+      linear-gradient(rgba(19, 35, 58, 0.032) 1px, transparent 1px),
+      var(--vellum);
+    background-size: 32px 32px, 32px 32px;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 17.5px;
+    line-height: 1.72;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body[data-lang="en"] [lang="zh"]:not(html) { display: none !important; }
+  body[data-lang="zh"] [lang="en"]:not(html) { display: none !important; }
+
+  .lang-toggle {
+    position: fixed;
+    top: 18px;
+    right: 22px;
+    z-index: 60;
+    display: inline-flex;
+    background: var(--card);
+    border: 1.5px solid var(--line-strong);
+    box-shadow: 3px 3px 0 rgba(19, 35, 58, 0.14);
+  }
+  .lang-toggle button {
+    appearance: none;
+    border: none;
+    border-right: 1px solid var(--line-strong);
+    background: transparent;
+    color: var(--ink);
+    font: 600 11.5px var(--font-mono);
+    letter-spacing: 0.06em;
+    padding: 6px 11px;
+    cursor: pointer;
+  }
+  .lang-toggle button:last-child { border-right: none; }
+  .lang-toggle button:hover { background: var(--vellum2); }
+  body[data-lang="en"] .lang-toggle button[data-set="en"],
+  body[data-lang="zh"] .lang-toggle button[data-set="zh"] {
+    background: var(--ink);
+    color: var(--vellum);
+  }
+
+  .page {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 24px 96px;
+    gap: 48px;
+  }
+
+  .rail {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    padding: 28px 18px 28px 0;
+    border-right: 1px solid var(--line);
+    min-height: 100vh;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .rail-back {
+    display: inline-block;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    padding: 5px 9px;
+    border: 1.5px solid var(--line-strong);
+    background: var(--card);
+    box-shadow: 2px 2px 0 rgba(19, 35, 58, 0.12);
+    margin-bottom: 26px;
+  }
+  .rail-back:hover { background: var(--ink); color: var(--vellum); }
+  .rail-head {
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
+  .rail ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .rail li { margin: 0 0 9px; }
+  .rail a.toc-link {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 6px;
+    text-decoration: none;
+    color: var(--ink-soft);
+    line-height: 1.4;
+    padding: 3px 0;
+  }
+  .rail a.toc-link:hover { color: var(--asm); }
+  .rail .num { color: var(--muted); font-size: 11px; }
+
+  .rail-meta {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--line);
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  .rail-meta b { color: var(--ink); }
+
+  .main-col { min-width: 0; padding-top: 32px; }
+  .masthead {
+    border-top: 3px solid var(--line-strong);
+    border-bottom: 1.5px solid var(--line-strong);
+    padding: 26px 0 24px;
+    margin-bottom: 42px;
+    max-width: 860px;
+  }
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dsl);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .masthead h1 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(30px, 4.1vw, 46px);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    margin: 0 0 16px;
+    color: var(--ink);
+  }
+  .subtitle {
+    font-size: 19px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    margin: 0 0 22px;
+    max-width: 740px;
+  }
+  .spec-sheet {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+  }
+  .spec {
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 9px 11px;
+  }
+  .spec .sk {
+    display: block;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .spec .sv { color: var(--ink); font-weight: 600; }
+
+  .article { max-width: 740px; }
+  .article section { margin-bottom: 56px; scroll-margin-top: 28px; }
+  .sec-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .article h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(23px, 2.5vw, 29px);
+    line-height: 1.22;
+    letter-spacing: -0.015em;
+    margin: 0 0 18px;
+    padding-bottom: 8px;
+    border-bottom: 1.5px solid var(--line);
+    color: var(--ink);
+  }
+  .article p { margin: 0 0 16px; }
+  .article ul, .article ol { margin: 0 0 18px; padding-left: 22px; }
+  .article li { margin-bottom: 8px; }
+
+  a {
+    color: var(--dsl);
+    text-decoration: underline;
+    text-decoration-thickness: 1.2px;
+    text-underline-offset: 2.5px;
+  }
+  a:hover { color: var(--asm); }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background: var(--vellum2);
+    border: 1px solid #dbd4c3;
+    padding: 1px 5px;
+    border-radius: 2px;
+    color: var(--ink);
+  }
+
+  .callout {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--dsl);
+    padding: 16px 18px;
+    margin: 22px 0;
+  }
+  .callout.asm { border-left-color: var(--asm); }
+  .callout.llvm { border-left-color: var(--llvm); }
+  .callout.amber { border-left-color: var(--amber); }
+  .callout-title {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 7px;
+    color: var(--dsl);
+  }
+  .callout.asm .callout-title { color: var(--asm); }
+  .callout.llvm .callout-title { color: var(--llvm); }
+  .callout.amber .callout-title { color: var(--amber); }
+  .callout p:last-child { margin-bottom: 0; }
+
+  .plate {
+    margin: 28px 0 32px;
+    background: var(--card);
+    border: 1.5px solid var(--line-strong);
+    box-shadow: 4px 4px 0 rgba(19, 35, 58, 0.09);
+    padding: 16px 18px 14px;
+  }
+  .plate.wide {
+    width: min(940px, calc(100vw - 310px));
+    max-width: 940px;
+  }
+  .plate-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .plate-meta b { color: var(--ink); }
+  .plate svg { display: block; width: 100%; height: auto; }
+  .caption {
+    font-size: 14px;
+    font-style: italic;
+    color: var(--muted);
+    margin: 12px 0 0;
+    line-height: 1.55;
+  }
+
+  .diag-title { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; fill: #13233a; }
+  .diag-sub { font-family: var(--font-mono); font-size: 10px; fill: #616d7e; }
+  .diag-lbl { font-family: var(--font-mono); font-size: 10.5px; fill: #13233a; }
+  .diag-val { font-family: var(--font-mono); font-size: 10px; font-weight: 600; }
+  .zone-box { fill: #f5f2eb; stroke: #cfc8b8; stroke-width: 1.2; stroke-dasharray: 4 3; }
+  .diag-node { fill: #fdfbf6; stroke: #13233a; stroke-width: 1.4; }
+  .diag-edge { fill: none; stroke: #13233a; stroke-width: 1.4; }
+
+  .table-wrap {
+    margin: 22px 0 28px;
+    overflow-x: auto;
+    border: 1.5px solid var(--line-strong);
+    background: var(--card);
+    width: min(940px, calc(100vw - 310px));
+    max-width: 940px;
+  }
+  .table-wrap.narrow { width: 100%; max-width: 740px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    line-height: 1.48;
+  }
+  th {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    text-align: left;
+    background: var(--ink);
+    color: var(--vellum);
+    padding: 10px 11px;
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  th:last-child { border-right: none; }
+  td {
+    padding: 9px 11px;
+    border-top: 1px solid var(--line);
+    border-right: 1px solid #e6e0d2;
+    vertical-align: top;
+  }
+  td:last-child { border-right: none; }
+  tr.hl td { background: rgba(20, 108, 106, 0.055); }
+  tr.hl-asm td { background: rgba(184, 68, 38, 0.06); }
+  .pill {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .pill.dsl { background: var(--dsl-soft); color: var(--dsl); }
+  .pill.asm { background: var(--asm-soft); color: var(--asm); }
+  .pill.llvm { background: var(--llvm-soft); color: var(--llvm); }
+  .pill.amber { background: var(--amber-soft); color: var(--amber); }
+
+  .grid2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 22px 0;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--ink);
+    padding: 16px 17px;
+  }
+  .card.dsl { border-top-color: var(--dsl); }
+  .card.asm { border-top-color: var(--asm); }
+  .card h4 {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin: 0 0 10px;
+    color: var(--ink);
+  }
+  .card p { font-size: 15px; line-height: 1.6; margin: 0; }
+
+  .colophon {
+    margin-top: 64px;
+    padding-top: 20px;
+    border-top: 2px solid var(--line-strong);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    max-width: 860px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 24px;
+  }
+  .colophon b { color: var(--ink); }
+
+  @media (max-width: 1060px) {
+    .page { grid-template-columns: 1fr; gap: 0; padding: 0 18px 72px; }
+    .rail {
+      position: static;
+      min-height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+      padding: 18px 0 14px;
+    }
+    .rail ol { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+    .rail-meta { display: none; }
+    .plate.wide, .table-wrap { width: 100%; max-width: 100%; }
+    .spec-sheet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid2, .colophon { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body data-lang="en">
+
+<div class="lang-toggle" role="group" aria-label="Language">
+  <button type="button" data-set="en" aria-label="English">EN</button>
+  <button type="button" data-set="zh" aria-label="中文">中文</button>
+</div>
+
+<div class="page">
+  <nav class="rail" aria-label="Table of contents">
+    <a class="rail-back" href="/sources/">
+      <span lang="en">← The Library</span>
+      <span lang="zh">← 返回文库</span>
+    </a>
+    <p class="rail-head">
+      <span lang="en">Contents</span>
+      <span lang="zh">目录</span>
+    </p>
+    <ol>
+      <li><a class="toc-link" href="#prologue"><span class="num">01</span><span lang="en">The Assembly Provocation</span><span lang="zh">直写汇编的拷问</span></a></li>
+      <li><a class="toc-link" href="#taxonomy"><span class="num">02</span><span lang="en">11 Kernels Across 5 Archetypes</span><span lang="zh">11 个算子 × 5 类范式</span></a></li>
+      <li><a class="toc-link" href="#search-geometry"><span class="num">03</span><span lang="en">Search-Space Geometry</span><span lang="zh">搜索空间的几何约束</span></a></li>
+      <li><a class="toc-link" href="#where-asm-wins"><span class="num">04</span><span lang="en">Where Raw .s Beats LLVM</span><span lang="zh">纯 .s 汇编何时反超</span></a></li>
+      <li><a class="toc-link" href="#why-llvm-and-llt"><span class="num">05</span><span lang="en">Why LLT + LLVM Compound</span><span lang="zh">为什么 LLT 与修 LLVM 有复利</span></a></li>
+      <li><a class="toc-link" href="#e2e-split"><span class="num">06</span><span lang="en">The FlyDSL vs AITER Split</span><span lang="zh">单核到端到端的树割裂</span></a></li>
+      <li><a class="toc-link" href="#flywheel"><span class="num">07</span><span lang="en">The Two-Layer Flywheel</span><span lang="zh">双层飞轮： 汇编做探针</span></a></li>
+    </ol>
+    <div class="rail-meta">
+      <div><b>Arch:</b> MI355X (<code>gfx950</code>)</div>
+      <div><b>Scope:</b> 25 audited · 11 frontier</div>
+      <div><b>PRs:</b> 15 FlyDSL · 3 AITER</div>
+      <div><b>Date:</b> 2027-01-01</div>
+    </div>
+  </nav>
+
+  <div class="main-col">
+    <header class="masthead">
+      <div class="kicker">
+        <span lang="en">Blog · Architecture &amp; Empirical Study · 2027-01-01</span>
+        <span lang="zh">博客 · 架构实证与第一性原理 · 2027-01-01</span>
+      </div>
+      <h1>
+        <span lang="en">Why Compilers and DSLs Still Matter When Agents Can Write Assembly</span>
+        <span lang="zh">当 Agent 已经能写汇编， 为什么 DSL 与编译器依然不可或缺</span>
+      </h1>
+      <p class="subtitle" lang="en">An empirical MI355X (<code>gfx950</code>) study across 11 production kernels and 5 GPU roofline archetypes — where FlyDSL LLT wins 1.2–1.98×, where raw <code>.s</code> assembly beats everything, and why fixing LLVM beats patching ISA one shape at a time.</p>
+      <p class="subtitle" lang="zh">基于 MI355X（<code>gfx950</code>）上 11 个生产算子 × 5 类 GPU Roofline 范式的实证： FlyDSL LLT 凭什么在 4 类算子上拿到 1.2–1.98×、 纯 <code>.s</code> 汇编究竟在哪 1 类算子上反超手写库， 以及为什么“把汇编当探针、 把修复沉淀进编译器”才是最优工程解。</p>
+      <div class="spec-sheet">
+        <div class="spec">
+          <span class="sk"><span lang="en">Hardware</span><span lang="zh">验证硬件</span></span>
+          <span class="sv">MI355X (gfx950 · CDNA4)</span>
+        </div>
+        <div class="spec">
+          <span class="sk"><span lang="en">Repo Coverage</span><span lang="zh">实验覆盖</span></span>
+          <span class="sv">25 audited · 11 kernels · 19 runs</span>
+        </div>
+        <div class="spec">
+          <span class="sk"><span lang="en">Upstream PRs</span><span lang="zh">上游落地</span></span>
+          <span class="sv">15 FlyDSL · 3 AITER · 1 LLVM</span>
+        </div>
+        <div class="spec">
+          <span class="sk"><span lang="en">ASM Safety</span><span lang="zh">汇编防挂卡</span></span>
+          <span class="sv">120+ .s edits · 0 GPU hangs</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="article">
+
+      <section id="prologue">
+        <div class="sec-kicker">01 · <span lang="en">First Principles</span><span lang="zh">第一性原理</span></div>
+        <h2>
+          <span lang="en">The Assembly Provocation</span>
+          <span lang="zh">一个直击本质的拷问： 既然 Agent 能写汇编， 还要 DSL 和 LLVM 干嘛？</span>
+        </h2>
+
+        <p lang="en">A sharp engineering challenge keeps coming up in GPU kernel circles: if coding agents become strong enough to emit raw AMDGPU assembly (<code>.s</code>) or hand-tuned SP3 kernels directly, why keep a Python DSL or LLVM in the loop at all? Every compiled <code>.co</code> binary that LLVM produces is itself an assembly program. By set inclusion alone, the hardware ceiling of raw ISA is always at least as high as any DSL + compiler stack on a single fixed shape:</p>
+        <p lang="zh">在 GPU kernel 圈子里， 一个越来越锋利的问题反复被提出来： 如果 Coding Agent 的能力已经足够强， 能够直接改写 AMDGPU <code>.s</code> 汇编甚至手写 SP3 kernel， 我们为什么还要维护 Python DSL 和 LLVM 编译器？ 从纯数学集合关系看， LLVM 编译出的每一个 <code>.co</code> 二进制本来就是一段汇编程序。 因此在单个固定 shape 上， 原始 ISA 的性能上界永远不低于任何 DSL + 编译器栈：</p>
+
+        <div class="callout amber">
+          <div class="callout-title">
+            <span lang="en">The True Half of the Assembly Premise</span>
+            <span lang="zh">“纯汇编论”中绝对正确的另一半</span>
+          </div>
+          <p lang="en">For any single frozen tuple <code>(kernel, shape, dtype, arch)</code> under unbounded search budget, <code>max<sub>ISA</sub> Perf(P) &ge; max<sub>DSL+LLVM</sub> Perf(P)</code> holds unconditionally. Our own MI355X experiments confirmed this: on BF16 FlashAttention, raw <code>.s</code> assembly cut GPU cycles by <b>-12.0%</b> and beat hand-written <code>aiter_asm</code> by <b>+7.7%</b>.</p>
+          <p lang="zh">对于任意一个冻结的点 <code>(kernel, shape, dtype, arch)</code>， 在算力与搜索预算无限的前提下， <code>max<sub>ISA</sub> Perf(P) &ge; max<sub>DSL+LLVM</sub> Perf(P)</code> 必然成立。 我们在 MI355X 上的实测也亲手验证了这一点： 在 BF16 FlashAttention 上， 纯 <code>.s</code> 汇编直接把 GPU 周期砍掉了 <b>-12.0%</b>， 甚至反超手写 <code>aiter_asm</code> <b>+7.7%</b>。</p>
+        </div>
+
+        <p lang="en">Yet when we put that hypothesis to a controlled test across the entire <a href="https://github.com/ROCm/FlyDSL"><code>ROCm/FlyDSL</code></a> repository on an idle MI355X — giving autonomous frontier agents both a low-level DSL arm (<b>Arm A: FlyDSL LLT + task-specific DSL variants</b>) and a guarded post-codegen assembly arm (<b>Arm B: raw <code>.s</code> editing via <code>asm_guard.py</code></b>) — the empirical result was lopsided in the opposite direction. Across all 5 GPU roofline archetypes, <b>FlyDSL LLT + fixing compiler/kernel bugs dominated 4 out of 5 archetypes</b>, and pure <code>.s</code> assembly beat FlyDSL decisively on only <b>1</b>.</p>
+        <p lang="zh">然而， 当我们在单卡清场的 MI355X 上， 对整个 <a href="https://github.com/ROCm/FlyDSL"><code>ROCm/FlyDSL</code></a> 仓库做严格对照实验——同时给自主 Frontier Agent 两条路， <b>Arm A（FlyDSL LLT 底层原语 + 任务专用 DSL 变体）</b> 对比 <b>Arm B（带 <code>asm_guard.py</code> 安全网的纯 <code>.s</code> 汇编改写）</b>——实测结果却大幅倒向另一侧： 在全部 5 类 GPU Roofline 范式中， <b>FlyDSL LLT + 修复编译器与算子缺陷在 4 类上全面主导</b>， 纯 <code>.s</code> 汇编只在 <b>1 类</b>上取得压倒性胜利。</p>
+
+        <p lang="en">Why? Not because today's agents are "too weak at assembly." Even with a vastly stronger agent, four physical and structural constraints — <b>search-space geometry</b>, <b>combinatorial serving matrices</b>, <b>the 95/5 codegen split</b>, and <b>compiler amortization</b> — keep DSLs, low-level primitives, and LLVM fixes load-bearing. This essay unpacks the data first, then builds those four reasons from first principles.</p>
+        <p lang="zh">为什么会这样？ 原因绝不只是“今天的 Agent 写汇编还不够熟”。 即便未来 Agent 强十倍， 仍有四个结构性物理约束——<b>搜索空间几何</b>、 <b>高并发 serving 的组合爆炸</b>、 <b>95 / 5 代码生成分工</b> 以及 <b>编译器修复的复利杠杆</b>——决定了 DSL、 底层原语（LLT）与 LLVM 补丁依然不可替代。 下文先摆全仓实测证据， 再从第一性原理拆透这四个根因。</p>
+      </section>
+
+      <section id="taxonomy">
+        <div class="sec-kicker">02 · <span lang="en">Empirical Map</span><span lang="zh">全仓实测版图</span></div>
+        <h2>
+          <span lang="en">11 Production Kernels Across All 5 GPU Roofline Archetypes</span>
+          <span lang="zh">全仓 11 个生产算子 × 5 大 Roofline 范式对照</span>
+        </h2>
+
+        <p lang="en">Every number below was measured on a single verified-idle MI355X (<code>gfx950</code>, 256 CUs, 512 unified VGPR+AGPR per SIMD, 160 KB LDS/CU, 8 TB/s HBM3e peak) with <code>HIP_VISIBLE_DEVICES</code> pinning, zero co-located traffic, and full numerical verification. We audited 25 repository targets first, then ran 19 controlled frontier optimization arms across 11 production kernels spanning every bottleneck regime.</p>
+        <p lang="zh">下表每一组数据均在严格单卡清场的 MI355X（<code>gfx950</code>， 256 CU， 每 SIMD 512 统一 VGPR+AGPR， 160 KB LDS/CU， 8 TB/s HBM3e 峰值）上测得， 全程独占且逐项做全量精度回归。 我们先审计了仓库 25 个 <code>gfx950</code> 目标， 再在覆盖全部 5 类瓶颈的 11 个生产算子上跑完 19 路独立 Frontier 对照。</p>
+
+        <figure class="plate wide">
+          <div class="plate-meta">
+            <span><b>Plate I</b> · <span lang="en">Arm A (FlyDSL LLT) vs Arm B1 (Pure .s ASM) Speedup over Baseline</span><span lang="zh">Arm A（FlyDSL LLT） vs Arm B1（纯 .s 汇编）相对基线加速比</span></span>
+            <span>MI355X · gfx950 · 11 Kernels</span>
+          </div>
+          <svg viewBox="0 0 880 390" role="img" aria-label="Grouped bar chart comparing FlyDSL LLT vs raw .s ASM speedups across 11 MI355X kernels">
+            <defs>
+              <pattern id="stripe-llvm" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="6" height="6" fill="#5a428f" fill-opacity="0.18"/>
+                <line x1="0" y1="0" x2="0" y2="6" stroke="#5a428f" stroke-width="2"/>
+              </pattern>
+            </defs>
+            <rect x="210" y="10" width="13" height="11" fill="#146c6a"/>
+            <text x="228" y="19" class="diag-lbl">Arm A · FlyDSL LLT + DSL Variant</text>
+            <rect x="465" y="10" width="13" height="11" fill="#b84426"/>
+            <text x="483" y="19" class="diag-lbl">Arm B1 · Pure Post-Codegen .s ASM</text>
+            <rect x="720" y="10" width="13" height="11" fill="url(#stripe-llvm)" stroke="#5a428f" stroke-width="1"/>
+            <text x="738" y="19" class="diag-lbl">B2 Residual</text>
+
+            <line x1="210" y1="36" x2="210" y2="352" stroke="#13233a" stroke-width="1.2"/>
+            <line x1="358" y1="36" x2="358" y2="352" stroke="#e2dccd" stroke-width="1"/>
+            <line x1="505" y1="36" x2="505" y2="352" stroke="#13233a" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <line x1="653" y1="36" x2="653" y2="352" stroke="#e2dccd" stroke-width="1"/>
+            <line x1="800" y1="36" x2="800" y2="352" stroke="#e2dccd" stroke-width="1"/>
+            <text x="210" y="368" text-anchor="middle" class="diag-sub">0.0×</text>
+            <text x="358" y="368" text-anchor="middle" class="diag-sub">0.5×</text>
+            <text x="505" y="368" text-anchor="middle" class="diag-title">1.0× (baseline)</text>
+            <text x="653" y="368" text-anchor="middle" class="diag-sub">1.5×</text>
+            <text x="800" y="368" text-anchor="middle" class="diag-sub">2.0×</text>
+
+            <rect x="6" y="38" width="868" height="106" fill="#146c6a" fill-opacity="0.04"/>
+            <text x="12" y="51" class="diag-sub" fill="#146c6a">L2-BOUND MoE</text>
+            <rect x="6" y="148" width="868" height="104" fill="#b84426" fill-opacity="0.045"/>
+            <text x="12" y="161" class="diag-sub" fill="#b84426">FUSED ATTN</text>
+            <rect x="6" y="256" width="868" height="54" fill="#5a428f" fill-opacity="0.04"/>
+            <text x="12" y="269" class="diag-sub" fill="#5a428f">HBM-BW</text>
+            <rect x="6" y="314" width="868" height="36" fill="#9e6514" fill-opacity="0.04"/>
+            <text x="12" y="327" class="diag-sub" fill="#9e6514">DENSE GEMM</text>
+
+            <text x="202" y="61" text-anchor="end" class="diag-lbl">moe_gemm1 (FP8)</text>
+            <rect x="210" y="48" width="384" height="9" fill="#146c6a"/>
+            <rect x="594" y="48" width="12" height="9" fill="url(#stripe-llvm)" stroke="#5a428f" stroke-width="0.9"/>
+            <text x="611" y="56" class="diag-val" fill="#146c6a">1.30× (+5.5% B2 → 1.34×)</text>
+            <rect x="210" y="59" width="310" height="8" fill="#b84426"/>
+            <text x="525" y="66" class="diag-sub">1.05×</text>
+
+            <text x="202" y="88" text-anchor="end" class="diag-lbl">moe_gemm2 (FP8)</text>
+            <rect x="210" y="75" width="365" height="9" fill="#146c6a"/>
+            <rect x="575" y="75" width="4" height="9" fill="url(#stripe-llvm)" stroke="#5a428f" stroke-width="0.8"/>
+            <text x="584" y="83" class="diag-val" fill="#146c6a">1.24× (+1.2% B2)</text>
+            <rect x="210" y="86" width="328" height="8" fill="#b84426"/>
+            <text x="543" y="93" class="diag-sub">1.11×</text>
+
+            <text x="202" y="115" text-anchor="end" class="diag-lbl">mxfp_moe S2 (FP4)</text>
+            <rect x="210" y="102" width="441" height="9" fill="#146c6a"/>
+            <text x="656" y="110" class="diag-val" fill="#146c6a">1.49× (8K: 1.66×)</text>
+            <rect x="210" y="113" width="438" height="8" fill="#b84426"/>
+            <text x="653" y="120" class="diag-sub">1.48×</text>
+
+            <text x="202" y="138" text-anchor="end" class="diag-lbl">mxfp_moe S1 (FP4)</text>
+            <rect x="210" y="127" width="321" height="7" fill="#146c6a"/>
+            <text x="536" y="133" class="diag-val" fill="#146c6a">1.09× (8K: 1.14×)</text>
+            <rect x="210" y="135" width="307" height="6" fill="#b84426"/>
+
+            <text x="202" y="176" text-anchor="end" class="diag-lbl" font-weight="600">BF16 FlashAttn [ASM]</text>
+            <rect x="210" y="164" width="298" height="8" fill="#146c6a"/>
+            <text x="513" y="171" class="diag-sub">1.01× (LLVM #1723: 1.03×)</text>
+            <rect x="210" y="174" width="314" height="9" fill="#b84426"/>
+            <text x="529" y="182" class="diag-val" fill="#b84426">1.06× wall · -12.0% cyc (+7.7% vs aiter_asm)</text>
+
+            <text x="202" y="203" text-anchor="end" class="diag-lbl" font-weight="600">DSA Backward [ASM]</text>
+            <rect x="210" y="191" width="304" height="8" fill="#146c6a"/>
+            <rect x="210" y="201" width="313" height="9" fill="#b84426"/>
+            <text x="528" y="209" class="diag-val" fill="#b84426">1.06× overall · dq 1.12× (AGPR ring)</text>
+
+            <text x="202" y="232" text-anchor="end" class="diag-lbl">FP8 FA / SWA</text>
+            <rect x="210" y="220" width="336" height="9" fill="#146c6a"/>
+            <text x="551" y="228" class="diag-val" fill="#146c6a">1.12× FP8 FA (+6.9% vs aiter) · 1.14–1.42× SWA</text>
+            <rect x="210" y="231" width="327" height="8" fill="#b84426"/>
+            <text x="542" y="238" class="diag-sub">1.11× SWA</text>
+
+            <text x="202" y="276" text-anchor="end" class="diag-lbl">softmax_bwd</text>
+            <rect x="210" y="264" width="583" height="9" fill="#146c6a"/>
+            <rect x="210" y="275" width="595" height="8" fill="#b84426"/>
+            <text x="810" y="274" class="diag-val" fill="#146c6a">1.98×</text>
+            <text x="810" y="284" class="diag-val" fill="#b84426">2.01×</text>
+
+            <text x="202" y="302" text-anchor="end" class="diag-lbl">pa_decode (FP8)</text>
+            <rect x="210" y="290" width="422" height="9" fill="#146c6a"/>
+            <text x="637" y="298" class="diag-val" fill="#146c6a">1.43× (6.41 TB/s · B32 +63%)</text>
+            <rect x="210" y="301" width="398" height="7" fill="#b84426"/>
+            <text x="613" y="307" class="diag-sub">1.35×</text>
+
+            <text x="202" y="339" text-anchor="end" class="diag-lbl">FP8 / FP4 GEMMs</text>
+            <rect x="210" y="328" width="327" height="9" fill="#146c6a"/>
+            <text x="542" y="336" class="diag-val" fill="#146c6a">1.07–1.11× (0 spill · TDP wall 82–94% MFMA)</text>
+            <rect x="210" y="339" width="304" height="7" fill="#b84426"/>
+            <text x="519" y="346" class="diag-sub">parity at TDP</text>
+          </svg>
+          <p class="caption" lang="en">Plate I. Speedup over stock MI355X baselines across 11 kernels. Rows marked [ASM] represent the one archetype — register- and issue-walled fused attention — where raw <code>.s</code> assembly beats FlyDSL LLT outright.</p>
+          <p class="caption" lang="zh">图 I. 11 个 MI355X 生产算子相对基线的加速比对照。 标注 [ASM] 的行代表唯一由纯 <code>.s</code> 汇编直接反超 FlyDSL LLT 的范式： 寄存器与发射双受限的复杂融合注意力。</p>
+        </figure>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th><span lang="en">Archetype</span><span lang="zh">范式</span></th>
+                <th><span lang="en">Kernel &amp; Upstream PR</span><span lang="zh">算子与上游 PR</span></th>
+                <th><span lang="en">Arm A (FlyDSL LLT)</span><span lang="zh">Arm A（FlyDSL）</span></th>
+                <th><span lang="en">Arm B (Raw .s ASM)</span><span lang="zh">Arm B（纯 .s）</span></th>
+                <th><span lang="en">Causal Takeaway</span><span lang="zh">根因结论</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="hl">
+                <td><span class="pill dsl">L2 MoE · FP8</span></td>
+                <td><code>moe_gemm1</code> (<a href="https://github.com/ROCm/FlyDSL/pull/1696">#1696</a>, <a href="https://github.com/ROCm/FlyDSL/pull/1708">#1708</a>)<br/><code>moe_gemm2</code> (<a href="https://github.com/ROCm/FlyDSL/pull/1695">#1695</a>, <a href="https://github.com/ROCm/FlyDSL/pull/1707">#1707</a>)</td>
+                <td><b>+30.2%</b> (2,184 TF)<br/><b>+23.5%</b> (0 LDS BC)</td>
+                <td>B1: +4.9% / +11.1%<br/>B2: <b>+5.5%</b> / +1.2%</td>
+                <td><span lang="en"><code>2×M / 3×M</code> AGPR super-blocks beat fixed-tile ASM by 3–6×; tight <code>64V+192A</code> leaves ~5.5% LLVM residual.</span><span lang="zh"><code>2×M / 3×M</code> AGPR super-block 完胜固定 tile 汇编； 仅 <code>64V+192A</code> 墙残留 ~5.5% LLVM 损失。</span></td>
+              </tr>
+              <tr class="hl">
+                <td><span class="pill dsl">L2 MoE · FP4</span></td>
+                <td><code>mxfp_moe</code> (<a href="https://github.com/ROCm/FlyDSL/pull/1720">#1720</a>)<br/><code>mixed_moe</code> (<a href="https://github.com/ROCm/aiter/pull/10548">aiter#10548</a>)</td>
+                <td><b>+49–66%</b> (S2)<br/><b>+9–14%</b> (S1)</td>
+                <td>B1: +48.3% (S2)<br/>B1: +4.1% (S1)</td>
+                <td><span lang="en">Removing hardcoded <code>use_nt=True</code> cut HBM reads 2.98×; <code>aiter#10548</code> fixed 5 corrupted <code>s_waitcnt</code> stalls.</span><span lang="zh">去掉写死的 <code>use_nt=True</code> 让 HBM 读取降 2.98×； <code>aiter#10548</code> 修复 5 条损坏 <code>s_waitcnt</code> 全停顿。</span></td>
+              </tr>
+              <tr class="hl-asm">
+                <td><span class="pill asm">Fused Attn</span></td>
+                <td>BF16 FA (<a href="https://github.com/ROCm/FlyDSL/pull/1723">LLVM #1723</a>)<br/>DSA bwd · FP8 FA (<a href="https://github.com/ROCm/FlyDSL/pull/1722">#1722</a>) · SWA (<a href="https://github.com/ROCm/FlyDSL/pull/1715">#1715</a>)</td>
+                <td>BF16 FA: +0.8%<br/>FP8 FA: <b>+11.6%</b><br/>SWA: <b>+14–42%</b></td>
+                <td><b>BF16 FA: -12.0% cyc</b><br/><b>DSA dq: +12%</b><br/>(beats <code>aiter_asm</code>)</td>
+                <td><span lang="en"><code>v_pk_*_f32</code> blocks <code>v_mfma</code> co-exec on CDNA4; unused AGPRs stage rings without VGPR spill.</span><span lang="zh">CDNA4 上 <code>v_pk_*_f32</code> 阻塞 <code>v_mfma</code> 并发； 空闲 AGPR 充当无 spill 软件流水环。</span></td>
+              </tr>
+              <tr class="hl">
+                <td><span class="pill llvm">HBM-BW</span></td>
+                <td><code>softmax_bwd</code> (<a href="https://github.com/ROCm/FlyDSL/pull/1714">#1714</a>)<br/><code>pa_decode</code> (<a href="https://github.com/ROCm/FlyDSL/pull/1717">#1717</a>)</td>
+                <td><b>6.63 TB/s (+98%)</b><br/><b>6.41 TB/s (+43–65%)</b></td>
+                <td>6.75 TB/s (+101%)<br/>6.03 TB/s (+35%)</td>
+                <td><span lang="en">Fixing cross-barrier <code>bf16→f32</code> CSE bloat and missing MALL <code>nt</code> bypass hits the HBM3e roof directly.</span><span lang="zh">修掉跨 barrier <code>bf16→f32</code> CSE 膨胀与 MALL <code>nt</code> 缺失即直冲 HBM3e 屋顶。</span></td>
+              </tr>
+              <tr>
+                <td><span class="pill amber">Dense GEMM</span></td>
+                <td><code>preshuffle</code> (<a href="https://github.com/ROCm/FlyDSL/pull/1716">#1716</a>, <a href="https://github.com/ROCm/aiter/pull/10547">aiter#10547</a>)<br/><code>fp8_8wave</code> (<a href="https://github.com/ROCm/FlyDSL/pull/1719">#1719</a>, <a href="https://github.com/ROCm/aiter/pull/10546">aiter#10546</a>)<br/><code>fp4_4wave</code> (<a href="https://github.com/ROCm/FlyDSL/pull/1721">#1721</a>)</td>
+                <td><b>+10.7%</b> (8K³ AITER)<br/><b>+7.8%</b> (16K AITER)<br/>0B spill · ISA -83%</td>
+                <td>Parity at TDP wall<br/>(82–94% MFMA)</td>
+                <td><span lang="en">Rolling K-loops, removing 16–20B spills, and 128b <code>nt</code> epilogues saturate silicon clocks; ASM has nothing left to squeeze.</span><span lang="zh">卷回 K-loop、 清零 16–20B spill 与 128b <code>nt</code> 写回后撞上 TDP 频率墙， 汇编已无额外余量。</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="search-geometry">
+        <div class="sec-kicker">03 · <span lang="en">Mechanism One</span><span lang="zh">第一性根因（一）</span></div>
+        <h2>
+          <span lang="en">Search-Space Geometry: Why DSL Beats Assembly on Structural Edits</span>
+          <span lang="zh">搜索空间的几何形态： 为什么“结构级改写”永远属于 DSL</span>
+        </h2>
+
+        <p lang="en">Look at the two biggest wins in the table above: <code>moe_gemm1</code> jumped <b>+30.2%</b> and <code>mxfp_moe</code> Stage 2 jumped <b>+49–66%</b>. Neither gain came from moving instructions two cycles earlier. Both came from <b>structural algorithm changes</b>: pairing 2 or 3 M-blocks inside one workgroup so each W1/W2 weight tile loaded from HBM is reused across <code>2×M</code> or <code>3×M</code> tokens in AGPR accumulators, redesigning the XOR LDS swizzle to eliminate bank conflicts, remapping tiles across MI355X's 8 XCDs, and rewriting the epilogue into a bank-conflict-free LDS C-shuffle.</p>
+        <p lang="zh">先看上面涨幅最大的两个算子： <code>moe_gemm1</code> 提速 <b>+30.2%</b>， <code>mxfp_moe</code> Stage 2 提速 <b>+49–66%</b>。 这两个增益都不是靠把几条指令往前挪两个周期抠出来的， 而是来自<b>结构级算法重构</b>： 在一个 workgroup 内把 2 或 3 个 M-block 打包成 super-block， 让从 HBM 读进来的权重 tile 在 AGPR 累加器里复用 <code>2×M / 3×M</code> 次； 重写 XOR LDS swizzle 清零 bank conflict； 重排 MI355X 的 8-XCD 网格映射； 把 epilogue 改造成无冲突的 LDS C-shuffle。</p>
+
+        <p lang="en">Now ask what happens to the optimization landscape when you express that change in a DSL versus raw <code>.s</code> / SP3 assembly:</p>
+        <p lang="zh">现在从搜索空间的角度对比： 同一个结构改动， 放在 DSL 里做 vs 放在原始 <code>.s</code> / SP3 汇编里做， 发生了什么本质变化？</p>
+
+        <figure class="plate wide">
+          <div class="plate-meta">
+            <span><b>Plate II</b> · <span lang="en">Latent Structural Manifold (DSL) vs Coupled Register Graph (Raw .s / SP3)</span><span lang="zh">潜空间结构流形（DSL） vs 紧耦合寄存器图（原始 .s / SP3）</span></span>
+            <span>Search-Space Geometry</span>
+          </div>
+          <svg viewBox="0 0 880 258" role="img" aria-label="Diagram contrasting compact structural edits in FlyDSL with coupled global rewrites required in raw assembly">
+            <defs>
+              <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#146c6a"/>
+              </marker>
+              <marker id="arr-asm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#b84426"/>
+              </marker>
+            </defs>
+
+            <rect x="14" y="14" width="414" height="230" class="zone-box" stroke="#146c6a"/>
+            <text x="26" y="34" class="diag-title" fill="#146c6a">A · FlyDSL + LLVM (Factorized Action Space)</text>
+            <text x="26" y="49" class="diag-sub">5-line structural edit → compiler re-derives all 2,000 instructions</text>
+
+            <rect x="28" y="66" width="144" height="58" class="diag-node" stroke="#146c6a"/>
+            <text x="100" y="86" text-anchor="middle" class="diag-title">Agent Edit (5 lines)</text>
+            <text x="100" y="102" text-anchor="middle" class="diag-sub">M_REPEAT = 1 → 3</text>
+            <text x="100" y="116" text-anchor="middle" class="diag-sub">Swizzle(3,4,4) · AGPR32</text>
+
+            <line x1="172" y1="95" x2="210" y2="95" stroke="#146c6a" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+            <rect x="212" y="60" width="200" height="72" class="diag-node" stroke="#5a428f"/>
+            <text x="312" y="80" text-anchor="middle" class="diag-title" fill="#5a428f">MLIR + LLVM Lowering</text>
+            <text x="312" y="96" text-anchor="middle" class="diag-sub">• Recomputes 500 SSA live ranges</text>
+            <text x="312" y="110" text-anchor="middle" class="diag-sub">• Graph-colors 64V + 192A + 80S</text>
+            <text x="312" y="124" text-anchor="middle" class="diag-sub">• Emits valid tail peel + ABI</text>
+
+            <rect x="28" y="154" width="384" height="74" fill="#146c6a" fill-opacity="0.09" stroke="#146c6a" stroke-width="1.2"/>
+            <text x="40" y="175" class="diag-title" fill="#146c6a">Empirical Outcome (moe_gemm1)</text>
+            <text x="40" y="193" class="diag-lbl">1 valid jump across tiles: 563.5 us → 432.6 us (+30.2%)</text>
+            <text x="40" y="211" class="diag-sub">Automatically generates 40+ (BM × BN × BK × dtype) variants cleanly</text>
+
+            <rect x="452" y="14" width="414" height="230" class="zone-box" stroke="#b84426"/>
+            <text x="464" y="34" class="diag-title" fill="#b84426">B · Raw .s / SP3 Assembly (Coupled Register Mesh)</text>
+            <text x="464" y="49" class="diag-sub">Physical reg numbers hard-wired into 2,500 instructions</text>
+
+            <rect x="466" y="66" width="174" height="62" class="diag-node" stroke="#b84426"/>
+            <text x="553" y="85" text-anchor="middle" class="diag-title">Fixed 1×M .s Binary</text>
+            <text x="553" y="101" text-anchor="middle" class="diag-sub">v[0:63], a[0:63], s[0:79]</text>
+            <text x="553" y="115" text-anchor="middle" class="diag-sub">baked into every imm &amp; op</text>
+
+            <line x1="640" y1="97" x2="676" y2="97" stroke="#b84426" stroke-width="1.8" marker-end="url(#arr-asm)"/>
+
+            <rect x="678" y="60" width="174" height="72" class="diag-node" stroke="#b84426"/>
+            <text x="765" y="79" text-anchor="middle" class="diag-title" fill="#b84426">Local Basin Only</text>
+            <text x="765" y="95" text-anchor="middle" class="diag-sub">• Reorder MFMAs / DMAs</text>
+            <text x="765" y="109" text-anchor="middle" class="diag-sub">• Trim s_nop / s_waitcnt</text>
+            <text x="765" y="123" text-anchor="middle" class="diag-sub">• Structural hop = full rewrite</text>
+
+            <rect x="466" y="154" width="386" height="74" fill="#b84426" fill-opacity="0.09" stroke="#b84426" stroke-width="1.2"/>
+            <text x="478" y="175" class="diag-title" fill="#b84426">Empirical Outcome (moe_gemm1 Arm B1)</text>
+            <text x="478" y="193" class="diag-lbl">Stuck on 1×M tile: 563.5 us → 537.3 us (+4.9%)</text>
+            <text x="478" y="211" class="diag-sub">1 off-by-one VGPR clobber or missed vmcnt → silent NaN or GPU hang</text>
+          </svg>
+          <p class="caption" lang="en">Plate II. Why a DSL is a compressed, valid-by-construction action space for agents. Asking an agent to discover a <code>3×M</code> super-block by editing raw <code>.s</code> is like running gradient descent on raw PNG pixels instead of latent coordinates.</p>
+          <p class="caption" lang="zh">图 II. 为什么 DSL 本质上是面向 Agent 的“压缩且天然合法的动作空间”。 让 Agent 直接改原始 <code>.s</code> 去探索 <code>3×M</code> super-block， 就像在原始 PNG 像素上做梯度下降， 而不是在潜空间坐标上搜索。</p>
+        </figure>
+
+        <p lang="en">Why can't an agent simply "get better at assembly" and jump from <code>1×M</code> to <code>3×M</code> in raw <code>.s</code>? Because in assembly, <b>register identity and control flow are globally coupled</b>. Changing accumulator footprint from 64 to 192 AGPRs forces renaming hundreds of physical registers, rewriting every LDS offset, re-deriving loop-carried live ranges across prologue/main/epilogue, and recomputing every <code>vmcnt</code> / <code>lgkmcnt</code> depth. That is not a local edit — it is synthesizing a brand-new 2,500-instruction machine program from scratch, where a single register collision produces silent numeric drift or wedges the GPU.</p>
+        <p lang="zh">为什么不是“等 Agent 汇编能力更强就能轻松从 <code>1×M</code> 跳到 <code>3×M</code>”？ 因为在汇编层， <b>物理寄存器编号与控制流是全局强耦合的</b>。 累加器从 64 个 AGPR 涨到 192 个， 会迫使你同时重命名几百个物理寄存器、 重算全部 LDS 字节偏移、 重建 prologue / main / epilogue 的跨循环活跃区间， 并逐条重推 <code>vmcnt / lgkmcnt</code> 深度。 这已经不是“优化改写”， 而是从零手写一个 2,500 行机器码程序——只要错一个寄存器号， 轻则数值静默漂移， 重则直接把共享节点打挂。</p>
+
+        <p lang="en">A DSL separates <b>algorithmic intent</b> (what the agent should explore: tile geometry, swizzle algebra, reuse factor, cache policy) from <b>mechanical lowering</b> (what a deterministic compiler solves in milliseconds: SSA register allocation, constant propagation, instruction encoding, tail masking). Even for a superhuman agent, searching inside a factorized, invariant-preserving action space beats searching on a measure-zero cliff manifold by orders of magnitude.</p>
+        <p lang="zh">DSL 做的真正功劳， 是把<b>算法意图</b>（Agent 最擅长探索的 tile 几何、 swizzle 代数、 复用倍数、 cache 策略）与<b>机械降维</b>（确定性编译器毫秒级求解的 SSA 寄存器分配、 常量折叠、 指令编码、 边界掩码）彻底解耦。 哪怕给一个超人级 Agent， 在保合法性的压缩动作空间里搜索， 效率也比在测度为零的悬崖流形上搜汇编高几个数量级。</p>
+      </section>
+
+      <section id="where-asm-wins">
+        <div class="sec-kicker">04 · <span lang="en">Where Raw .s Truly Wins</span><span lang="zh">纯 .s 汇编真正反超的唯一领地</span></div>
+        <h2>
+          <span lang="en">Where Assembly Beats Both FlyDSL and Hand-Written Libraries</span>
+          <span lang="zh">为什么在复杂融合注意力上， 纯 <code>.s</code> 汇编反超了 FlyDSL 与手写 <code>aiter_asm</code>？</span>
+        </h2>
+
+        <p lang="en">To keep this analysis honest, we have to look closely at the <b>one archetype where raw <code>.s</code> assembly won outright</b>: register- and issue-walled fused attention (BF16 FlashAttention and GLM-5.3 DSA Backward), plus the tight-register tail of <code>moe_gemm1 triple_3</code>. What happened there that neither Python DSL nor LLVM could express?</p>
+        <p lang="zh">为了不给编译器唱赞歌， 我们必须把显微镜对准<b>纯 <code>.s</code> 汇编真正大胜的唯一范式</b>： 寄存器与发射双受限的复杂融合注意力（BF16 FlashAttention、 GLM-5.3 DSA Backward）， 以及紧卡 <code>64V+192A</code> 边界的 <code>moe_gemm1 triple_3</code>。 在那里究竟发生了什么 DSL 和 LLVM 都搞不定的事？</p>
+
+        <figure class="plate wide">
+          <div class="plate-meta">
+            <span><b>Plate III</b> · <span lang="en">CDNA4 Hardware Mechanisms Exposed Only at the ISA Level</span><span lang="zh">只在 ISA 层面暴露的 CDNA4 微架构机制</span></span>
+            <span>rocprofv3 Verified · gfx950</span>
+          </div>
+          <svg viewBox="0 0 880 250" role="img" aria-label="Pipeline diagram showing v_pk_add_f32 stalling v_mfma co-execution vs unpacked scalar v_add_f32 co-executing freely on CDNA4">
+            <text x="16" y="24" class="diag-title" fill="#b84426">1 · Stock LLVM Output on BF16 FlashAttention (SLP Vectorizer packs softmax FP32)</text>
+            <text x="16" y="48" class="diag-sub">MFMA Pipe</text>
+            <text x="16" y="76" class="diag-sub">VALU Pipe</text>
+
+            <rect x="92" y="34" width="90" height="20" fill="#146c6a" fill-opacity="0.85"/>
+            <text x="137" y="48" text-anchor="middle" font-family="Fira Code, monospace" font-size="10" fill="#fdfbf6">v_mfma</text>
+
+            <rect x="184" y="34" width="96" height="20" fill="#b84426" fill-opacity="0.14" stroke="#b84426" stroke-dasharray="3 2"/>
+            <text x="232" y="48" text-anchor="middle" class="diag-val" fill="#b84426">ISSUE STALL</text>
+            <rect x="184" y="62" width="96" height="20" fill="#b84426"/>
+            <text x="232" y="76" text-anchor="middle" font-family="Fira Code, monospace" font-size="9.5" fill="#fdfbf6">v_pk_add_f32</text>
+
+            <rect x="282" y="34" width="90" height="20" fill="#146c6a" fill-opacity="0.85"/>
+            <text x="327" y="48" text-anchor="middle" font-family="Fira Code, monospace" font-size="10" fill="#fdfbf6">v_mfma</text>
+
+            <rect x="374" y="34" width="96" height="20" fill="#b84426" fill-opacity="0.14" stroke="#b84426" stroke-dasharray="3 2"/>
+            <text x="422" y="48" text-anchor="middle" class="diag-val" fill="#b84426">ISSUE STALL</text>
+            <rect x="374" y="62" width="96" height="20" fill="#b84426"/>
+            <text x="422" y="76" text-anchor="middle" font-family="Fira Code, monospace" font-size="9.5" fill="#fdfbf6">v_pk_mul_f32</text>
+
+            <rect x="472" y="34" width="90" height="20" fill="#146c6a" fill-opacity="0.85"/>
+            <text x="517" y="48" text-anchor="middle" font-family="Fira Code, monospace" font-size="10" fill="#fdfbf6">v_mfma</text>
+
+            <text x="582" y="54" class="diag-lbl" fill="#b84426">MFMA util: 68.75%</text>
+            <text x="582" y="72" class="diag-sub">87 packed FP32 ops serialize matrix pipe</text>
+
+            <line x1="16" y1="100" x2="864" y2="100" stroke="#cfc8b8" stroke-width="1"/>
+
+            <text x="16" y="122" class="diag-title" fill="#146c6a">2 · Unpacked Scalar FP32 in MFMA Shadow (Raw .s: -12.0% cycles · LLVM PR #1723: +3.24% zero-edit)</text>
+            <text x="16" y="146" class="diag-sub">MFMA Pipe</text>
+            <text x="16" y="174" class="diag-sub">VALU Pipe</text>
+
+            <rect x="92" y="132" width="90" height="20" fill="#146c6a"/>
+            <text x="137" y="146" text-anchor="middle" font-family="Fira Code, monospace" font-size="10" fill="#fdfbf6">v_mfma</text>
+            <rect x="184" y="132" width="90" height="20" fill="#146c6a"/>
+            <text x="229" y="146" text-anchor="middle" font-family="Fira Code, monospace" font-size="10" fill="#fdfbf6">v_mfma</text>
+            <rect x="276" y="132" width="90" height="20" fill="#146c6a"/>
+            <text x="321" y="146" text-anchor="middle" font-family="Fira Code, monospace" font-size="10" fill="#fdfbf6">v_mfma</text>
+            <rect x="368" y="132" width="90" height="20" fill="#146c6a"/>
+            <text x="413" y="146" text-anchor="middle" font-family="Fira Code, monospace" font-size="10" fill="#fdfbf6">v_mfma</text>
+
+            <rect x="102" y="160" width="76" height="20" fill="#5a428f"/>
+            <text x="140" y="174" text-anchor="middle" font-family="Fira Code, monospace" font-size="9.5" fill="#fdfbf6">v_add_f32</text>
+            <rect x="194" y="160" width="76" height="20" fill="#5a428f"/>
+            <text x="232" y="174" text-anchor="middle" font-family="Fira Code, monospace" font-size="9.5" fill="#fdfbf6">v_add_f32</text>
+            <rect x="286" y="160" width="76" height="20" fill="#5a428f"/>
+            <text x="324" y="174" text-anchor="middle" font-family="Fira Code, monospace" font-size="9.5" fill="#fdfbf6">v_mul_f32</text>
+            <rect x="378" y="160" width="76" height="20" fill="#5a428f"/>
+            <text x="416" y="174" text-anchor="middle" font-family="Fira Code, monospace" font-size="9.5" fill="#fdfbf6">v_mul_f32</text>
+
+            <text x="486" y="150" class="diag-title" fill="#146c6a">MFMA util: 78.17% (+9.4 pp)</text>
+            <text x="486" y="168" class="diag-lbl" fill="#5a428f">SQ_VALU_MFMA_COEXEC: +20.97%</text>
+            <text x="486" y="184" class="diag-sub">GRBM_GUI_ACTIVE: -12.04% · 1,085 TF</text>
+
+            <rect x="16" y="204" width="848" height="34" fill="#13233a" fill-opacity="0.06" stroke="#13233a" stroke-width="1"/>
+            <text x="28" y="225" class="diag-lbl">Safe ASM loop: asm_guard.py L0 byte-exact roundtrip → L1 CPU hazard audit (&lt;120ms) → L2 RUN_ONLY + probe → 120+ edits, 0 hangs.</text>
+          </svg>
+          <p class="caption" lang="en">Plate III. On CDNA4, packed FP32 instructions share the matrix-adjacent issue slot and block <code>v_mfma</code> co-execution. Scalar <code>v_add_f32</code> / <code>v_mul_f32</code> co-executes freely inside the MFMA shadow — a micro-architectural fact LLVM's cost model did not know.</p>
+          <p class="caption" lang="zh">图 III. 在 CDNA4 上， 打包指令 <code>v_pk_*_f32</code> 会占用与矩阵流水线冲突的发射路径， 阻塞 <code>v_mfma</code> 并发； 拆回标量 <code>v_add_f32 / v_mul_f32</code> 后即可在 MFMA 阴影中自由并发——这是 LLVM 成本模型完全不知情的硬件微架构细节。</p>
+        </figure>
+
+        <p lang="en">Four concrete compiler blind spots accounted for almost the entire gap where raw <code>.s</code> won:</p>
+        <p lang="zh">几乎所有纯 <code>.s</code> 反超的地方， 都精准指向了 4 个具体的编译器盲区：</p>
+
+        <ol>
+          <li><span lang="en"><b>CDNA4 packed-FP32 vs MFMA co-execution conflict:</b> LLVM's SLP vectorizer eagerly fuses pairs of softmax FP32 ops into <code>v_pk_add_f32</code> / <code>v_pk_mul_f32</code>, inadvertently stalling the matrix pipe. Unpacking 87 ops in BF16 FlashAttention lifted <code>SQ_VALU_MFMA_COEXEC_CYCLES</code> by <b>+20.97%</b> and cut GPU cycles by <b>-12.04%</b>.</span><span lang="zh"><b>CDNA4 打包 FP32 与 MFMA 并发冲突：</b> LLVM 的 SLP 向量化器把 softmax 的 FP32 算术积极打包成 <code>v_pk_add_f32 / v_pk_mul_f32</code>， 无意中卡死了矩阵流水线。 在 BF16 FlashAttention 里拆回 87 条标量指令后， <code>SQ_VALU_MFMA_COEXEC_CYCLES</code> 暴涨 <b>+20.97%</b>， GPU 周期下降 <b>-12.04%</b>。</span></li>
+          <li><span lang="en"><b>Unused AGPRs stranded by register-class rigidity:</b> In GLM-5.3 DSA Backward (<code>_bwd_dq_ds_p</code>), 112 AGPRs sat idle while VGPRs hit their occupancy wall. Moving 4-stage <code>S/dP</code> and 6-stage <code>dQ</code> rings directly into <code>a[144:199]</code> cut <code>s_waitcnt</code> from <code>236 → 79</code> and accelerated <code>dq</code> by <b>1.07–1.12×</b>.</span><span lang="zh"><b>空闲 AGPR 无法充当软件流水缓冲：</b> 在 GLM-5.3 DSA Backward（<code>_bwd_dq_ds_p</code>）里， 112 个 AGPR 闲着， VGPR 却撞墙 spill。 在 <code>.s</code> 里直接把 4 级 <code>S/dP</code> 与 6 级 <code>dQ</code> 流水环搬进 <code>a[144:199]</code> 后， <code>s_waitcnt</code> 从 <code>236 → 79</code>， <code>dq</code> 提速 <b>1.07–1.12×</b>。</span></li>
+          <li><span lang="en"><b>VGPR 4-tuple fragmentation at exact occupancy boundaries:</b> On <code>moe_gemm1 triple_3</code> (<code>64 VGPR + 192 AGPR = 256</code>), LLVM left two split 4-VGPR holes around <code>v[15:19]</code>, blocking an 8-VGPR ping-pong A-fragment and serializing <code>ds_read_b128</code> with <code>lgkmcnt(0)</code>. Moving 5 scalar VGPRs flipped <code>lgkmcnt(0): 69 → 47</code> with zero extra registers.</span><span lang="zh"><b>紧 occupancy 边界上的 VGPR 4-tuple 碎片化：</b> 在 <code>moe_gemm1 triple_3</code>（刚好卡在 <code>64V + 192A = 256</code> 2w/SIMD 线上）， LLVM 在 <code>v[15:19]</code> 两侧留下两块碎裂的 4-VGPR 空洞， 放不下第二组 8-VGPR A-fragment， 导致 24 对 <code>ds_read_b128</code> 被 <code>lgkmcnt(0)</code> 串行化。 挪动 5 个标量 VGPR 后， 零新增寄存器就把 <code>lgkmcnt(0)</code> 从 <code>69 → 47</code>。</span></li>
+          <li><span lang="en"><b>DMA <code>m0</code> hazard bursts and reverse wave priority:</b> Across 8 of 11 kernels, LLVM clustered <code>s_mov_b32 m0 → s_nop 0 → buffer_load...lds</code> right after <code>s_barrier</code>; hoisting <code>m0</code> cut <code>s_nop</code> by 74–100%. Meanwhile, setting <code>s_setprio 1</code> on MFMA <em>regressed</em> cycles by +4–15%, whereas <b>reverse priority</b> (<code>prio=1</code> only around VMEM/DMA issue) cut cycles by -2–9%.</span><span lang="zh"><b>异步 DMA <code>m0</code> 冲突风暴与反向 wave 优先级：</b> 在 11 个算子的 8 个里， LLVM 在 <code>s_barrier</code> 后扎堆发射 <code>s_mov_b32 m0 → s_nop 0 → buffer_load...lds</code>， 把 <code>m0</code> 提前一条指令就把 <code>s_nop</code> 砍掉 74–100%。 同时把 <code>s_setprio 1</code> 设在 MFMA 上反而让周期<b>退化 +4–15%</b>， <b>反向优先级</b>（只在 VMEM / DMA 发射窗口设 <code>prio=1</code>）才砍掉 -2–9% 周期。</span></li>
+        </ol>
+
+        <p lang="en">Notice the punchline: <b>every single one of those four wins is a general, cross-kernel compiler rule</b>, not an idiosyncratic trick specific to one matrix dimension. Which brings us to why fixing LLVM and adding low-level DSL primitives beats shipping raw SP3.</p>
+        <p lang="zh">看懂这里的反转了吗？ <b>上面这四个原本靠手改 <code>.s</code> 挖出来的收益， 每一条都是跨算子通用的编译器规则</b>， 而不是只对某一个矩阵维度成立的特例技巧。 这正是为什么“修 LLVM + 补 LLT 原语”在长期工程上完胜直接交付 SP3 汇编。</p>
+      </section>
+
+      <section id="why-llvm-and-llt">
+        <div class="sec-kicker">05 · <span lang="en">Mechanisms Two, Three &amp; Four</span><span lang="zh">第一性根因（二、三、四）</span></div>
+        <h2>
+          <span lang="en">Why Low-Level Primitives (LLT) and LLVM Fixes Compound Exponentially</span>
+          <span lang="zh">为什么底层 DSL 原语（LLT）与修 LLVM 拥有指数级复利？</span>
+        </h2>
+
+        <p lang="en">Once you see what actually separates FlyDSL from raw assembly, three more structural constraints lock in the answer — and none of them vanish as agents get smarter.</p>
+        <p lang="zh">看清 FlyDSL 与纯汇编的真实分界后， 另外三条硬件与系统级约束彻底把结论钉死——而且哪怕 Agent 能力再强十倍， 这三条约束都不会消失。</p>
+
+        <figure class="plate wide">
+          <div class="plate-meta">
+            <span><b>Plate IV</b> · <span lang="en">The 95 / 5 Codegen Division &amp; Engineering Amortization</span><span lang="zh">95 / 5 代码生成分工与工程复利对比</span></span>
+            <span>Economics of Compilers</span>
+          </div>
+          <svg viewBox="0 0 880 232" role="img" aria-label="Diagram comparing the 95/5 split of LLVM mechanical lowering vs LLT micro-architectural levers and amortization across 400+ kernels and 3 GPU architectures">
+            <text x="16" y="24" class="diag-title">1 · The 95 / 5 Codegen Split (Why LLT + LLVM hits 95–100% of SP3)</text>
+            <rect x="16" y="38" width="660" height="44" fill="#5a428f" fill-opacity="0.14" stroke="#5a428f" stroke-width="1.4"/>
+            <text x="346" y="56" text-anchor="middle" class="diag-title" fill="#5a428f">~95% Mechanical Correctness &amp; Parameterization → Owned by LLVM / MLIR</text>
+            <text x="346" y="73" text-anchor="middle" class="diag-sub">SSA live ranges · 512-reg graph coloring · loop bounds · constant folding · kernarg ABI · multi-arch ISel</text>
+
+            <rect x="680" y="38" width="184" height="44" fill="#146c6a" fill-opacity="0.18" stroke="#146c6a" stroke-width="1.6"/>
+            <text x="772" y="56" text-anchor="middle" class="diag-title" fill="#146c6a">~5% Levers → LLT</text>
+            <text x="772" y="73" text-anchor="middle" class="diag-sub">AGPR32 · nt · asyncmark · prio</text>
+
+            <text x="16" y="114" class="diag-title">2 · Combinatorial Serving Matrix (Shape × Dtype × Fusion × Arch)</text>
+
+            <rect x="16" y="128" width="414" height="90" class="diag-node" stroke="#b84426"/>
+            <text x="30" y="148" class="diag-title" fill="#b84426">Raw .s / SP3 Maintenance Cost = O(N × M × A)</text>
+            <text x="30" y="167" class="diag-lbl">1 SP3 kernel = 1 point in a 10,000-point matrix</text>
+            <text x="30" y="185" class="diag-sub">• One real TP8 MoE model compiles 408 distinct kernels alone</text>
+            <text x="30" y="201" class="diag-sub">• gfx950 (MFMA wave64) → gfx1250 (WMMA wave32 + TDM) = 0% reuse</text>
+
+            <rect x="450" y="128" width="414" height="90" class="diag-node" stroke="#5a428f"/>
+            <text x="464" y="148" class="diag-title" fill="#5a428f">LLVM Pass + LLT Cost = O(1) Fix × O(N) Kernels</text>
+            <text x="464" y="167" class="diag-lbl">PR #1723 (~80 lines C++ LLVM) → every MFMA+VALU kernel</text>
+            <text x="464" y="185" class="diag-sub">• Unmodified BF16 FA +3.24%, FP8 FA +2.05% (zero kernel edits)</text>
+            <text x="464" y="201" class="diag-sub">• Cross-barrier CSE fix (#1712) protects every future norm/softmax op</text>
+          </svg>
+          <p class="caption" lang="en">Plate IV. Low-level DSL features (LLT) expose only the ~5% micro-architectural levers LLVM gets wrong, while preserving LLVM's 95% mechanical lowering across hundreds of shapes and across CDNA3 / CDNA4 / gfx1250.</p>
+          <p class="caption" lang="zh">图 IV. 底层 DSL 原语（LLT）只暴露 LLVM 容易做错的那 ~5% 微架构旋钮， 同时完整保留 LLVM 跨数百种 shape 与跨代架构（CDNA3 / CDNA4 / gfx1250）的 95% 机械降维红利。</p>
+        </figure>
+
+        <div class="grid2">
+          <div class="card dsl">
+            <h4><span lang="en">The 95 / 5 Escape Hatch (Why LLT Works)</span><span lang="zh">95 / 5 逃生舱（为什么 LLT 管用）</span></h4>
+            <p lang="en">Pure high-level DSLs fail to match SP3 because they hide hardware intent (register class, cache policy, async mark boundaries). Pure assembly fails at scale because it forces the author — human or agent — to manually re-solve the 95% boring bookkeeping LLVM already nails. FlyDSL LLT exposes surgical control over just the 5% that matter: <code>AGPR32</code> placement, <code>BufferCopy128b(2)</code> non-temporal bypass, <code>asyncmark / wait_asyncmark</code>, and explicit <code>sched_barrier</code> groups.</p>
+            <p lang="zh">纯高层 DSL 追不上 SP3， 是因为它藏掉了硬件意图（寄存器类、 cache 策略、 异步屏障边界）。 纯汇编在规模化上失败， 是因为它逼着人或 Agent 反复手工求解 LLVM 早已做对的 95% 机械账目。 FlyDSL LLT 只把关键的 5% 旋钮做成显式原语： <code>AGPR32</code> 指定、 <code>BufferCopy128b(2)</code> <code>nt</code> 旁路、 <code>asyncmark / wait_asyncmark</code> 和显式 <code>sched_barrier</code>。</p>
+          </div>
+          <div class="card asm">
+            <h4><span lang="en">The 408-Kernel Serving Matrix</span><span lang="zh">408 个生产核的组合爆炸</span></h4>
+            <p lang="en">A single 1.3 TB MoE serving server we profiled compiled <b>408 distinct FlyDSL kernels</b> across decode batch sizes 1–64, prefill chunks 256–4096, and hybrid attention / MoE shapes. Across an entire serving stack (multiple models, FP8 / MXFP8 / MXFP4 / A8W4, epilogue fusions, and MI300X → MI355X → MI455X <code>gfx1250</code> where <code>MFMA</code> wave64 flips to <code>WMMA</code> wave32 + TDM), raw SP3 kernels rot at every model or chip generation.</p>
+            <p lang="zh">我们实测单台 1.3 TB MoE 推理服务启动时， 仅一个模型就 JIT 编译了 <b>408 个不同的 FlyDSL kernel</b>（覆盖 bs=1–64 decode、 256–4096 prefill 与混合注意力 / MoE）。 放到整个推理栈（多模型 × FP8 / MXFP8 / MXFP4 / A8W4 × 融合激活 × MI300X → MI355X → MI455X <code>gfx1250</code> 换代， 指令直接从 wave64 <code>MFMA</code> 变成 wave32 <code>WMMA</code> + TDM）， 手写 SP3 在每一代模型和芯片上都会瞬间折旧归零。</p>
+          </div>
+        </div>
+
+        <p lang="en">And look at the <b>compound interest of fixing LLVM</b>: turning our BF16 FlashAttention <code>.s</code> discovery into an 80-line C++ LLVM backend pass (<a href="https://github.com/ROCm/FlyDSL/pull/1723"><code>ROCm/FlyDSL#1723</code></a>, CI 27/27 green) immediately sped up <em>unmodified</em> BF16 FlashAttention (<b>+3.24%</b>, co-exec +19.5%) and <em>unmodified</em> FP8 FlashAttention (<b>+2.05%</b>), plus every future MFMA+VALU kernel anyone writes in FlyDSL, Triton, or HIP. By contrast, a raw <code>.s</code> patch fixes one binary once and forces you to pay the full agent search and verification bill again on kernel #2 through #500.</p>
+        <p lang="zh">再看<b>修 LLVM 的复利效应</b>： 我们把 BF16 FlashAttention 里靠 <code>.s</code> 发现的规律做成了一个 ~80 行 C++ 的 LLVM 后端补丁（<a href="https://github.com/ROCm/FlyDSL/pull/1723"><code>ROCm/FlyDSL#1723</code></a>， 官方 CI 27/27 全绿）， <b>零修改算子源码</b>就让现网 BF16 FA 自动提速 <b>+3.24%</b>（co-exec +19.5%）、 FP8 FA 自动提速 <b>+2.05%</b>， 而且以后无论谁用 FlyDSL、 Triton 或 HIP 写新核， 全都免费吃到这个红利。 相反， 直接打 <code>.s</code> 补丁只能修一个二进制， 遇到第 2 个到第 500 个算子， 你得把整套 Agent 搜索和回归验证账单再付 500 遍。</p>
+      </section>
+
+      <section id="e2e-split">
+        <div class="sec-kicker">06 · <span lang="en">Serving Reality Check</span><span lang="zh">端到端现实检验</span></div>
+        <h2>
+          <span lang="en">Why Single-Kernel Wins Stall Before Serving: The FlyDSL vs AITER Tree Split</span>
+          <span lang="zh">为什么单核涨 20–90%， 线上吞吐不会自动起飞？</span>
+        </h2>
+
+        <p lang="en">To verify whether compiler upgrades alone translate into high-concurrency serving gains, we ran a controlled 3-arm fresh-server <code>c32 / c64</code> benchmark on 8× MI355X (TP8, 1.3 TB MoE model, greedy output verified byte-identical across all 3 arms). Swapping only the compiler from stock <code>flydsl 0.4.0</code> to our patched <code>FlyDSL 0.6.1 + LLVM #1723</code> (zero kernel edits) recompiled all 408 production kernels cleanly, lifted prefill-heavy <code>c64 4K/256</code> throughput by <b>+0.53%</b> (mean TPOT <code>-0.94%</code>, mean E2EL <code>-0.79%</code>), and stayed flat at <code>c64 2K/512</code> (<code>-0.15%</code>; toggling <code>AITER_USE_NT=0</code> lifted <code>c64 2K/512</code> to the best of all 3 arms at <code>+0.09%</code>, P99 TTFT <code>-1.25%</code>).</p>
+        <p lang="zh">为了验证单靠升级编译器能不能直接撬动高并发 serving， 我们在 8× MI355X 上对 1.3 TB MoE 模型做了严格的三臂重启对照（<code>c32 / c64</code>， 三臂贪心生成 100% 字节一致）。 把编译器从现网 <code>flydsl 0.4.0</code> 无缝替换为我们编译的 <code>FlyDSL 0.6.1 + LLVM #1723</code>（零业务代码改动）， 全部 408 个生产核一次编过， 在 Prefill 重载 <code>c64 4K/256</code> 录得 <b>+0.53%</b> 吞吐（Mean TPOT <code>-0.94%</code>， Mean E2EL <code>-0.79%</code>）， <code>c64 2K/512</code> 保持零退化（叠加 <code>AITER_USE_NT=0</code> 取得三臂最高吞吐， P99 TTFT <code>-1.25%</code>）。</p>
+
+        <p lang="en">Inspecting the 408 compiled cache entries exposed the real systems bottleneck: <b><a href="https://github.com/ROCm/FlyDSL"><code>ROCm/FlyDSL</code></a> and <a href="https://github.com/ROCm/aiter"><code>ROCm/aiter</code></a> maintain separate vendored kernel trees.</b> Fixing kernels only inside <code>ROCm/FlyDSL</code> never reaches SGLang serving until those exact fixes are ported into <code>aiter/ops/flydsl/kernels/</code>. Auditing <code>ROCm/aiter</code> <code>main</code> immediately caught three live gaps — and porting them back delivered instant MI355X wins:</p>
+        <p lang="zh">反查这 408 个缓存 <code>.pkl</code> 文件后， 我们看到了真正的系统级卡点： <b><a href="https://github.com/ROCm/FlyDSL"><code>ROCm/FlyDSL</code></a> 与 <a href="https://github.com/ROCm/aiter"><code>ROCm/aiter</code></a> 维护着两套割裂的算子源码树。</b> 只在 <code>ROCm/FlyDSL</code> 里提速， 如果不回流进 <code>aiter/ops/flydsl/kernels/</code>， 线上 SGLang 根本吃不到红利。 我们顺藤摸瓜逐行审计了 <code>ROCm/aiter</code> <code>main</code>， 立刻抓出 3 个现网缺口并回灌提了 PR：</p>
+
+        <div class="table-wrap narrow">
+          <table>
+            <thead>
+              <tr>
+                <th><span lang="en">ROCm/aiter PR</span><span lang="zh">ROCm/aiter PR</span></th>
+                <th><span lang="en">Live Bug / Gap Caught in AITER main</span><span lang="zh">在 AITER main 抓到的现网缺陷</span></th>
+                <th><span lang="en">Verified MI355X Result</span><span lang="zh">MI355X 单卡清场实测</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="hl">
+                <td><a href="https://github.com/ROCm/aiter/pull/10547"><code>#10547</code></a><br/><code>preshuffle_gemm.py</code></td>
+                <td><span lang="en">4 positional <code>rocdl.s_waitcnt(num_b_loads)</code> bitfield bugs + <code>276 VGPR</code> (1w/SIMD) + unrolled K-loop + scalar 16b epilogue</span><span lang="zh">4 处位置参数 <code>s_waitcnt(num_b_loads)</code> 位域 bug + <code>276 VGPR</code>（1w/SIMD）+ 全展开 K-loop + 标量 16b 写回</span></td>
+                <td><b>+10.71%</b> (<code>8192³</code>: 2,397 → 2,654 TF)<br/><b>+9.63%</b> (<code>4096×7168×2048</code>)<br/>VGPR <code>276 → 248</code> · 57/57 pytest</td>
+              </tr>
+              <tr class="hl">
+                <td><a href="https://github.com/ROCm/aiter/pull/10546"><code>#10546</code></a><br/><code>gemm_a8w8_8wave.py</code></td>
+                <td><span lang="en">Full K-loop unroll emitting <code>14,423 insts</code> and <code>510 s_nop</code> at <code>K=16384</code> (blowing 32 KB L1I) + scalar BF16 stores</span><span lang="zh"><code>K=16384</code> 全展开膨胀至 <code>14,423</code> 条指令与 <code>510 s_nop</code>（打爆 32 KB L1I）+ 标量写回</span></td>
+                <td><b>+7.76%</b> (<code>16384×1024×7168</code>)<br/><b>+3.41%</b> (<code>4096×2304×16384</code>)<br/>ISA <code>14,423 → 2,397</code> (-83.4%)</td>
+              </tr>
+              <tr>
+                <td><a href="https://github.com/ROCm/aiter/pull/10548"><code>#10548</code></a><br/><code>mixed_moe_gemm_2stage_common.py</code></td>
+                <td><span lang="en">Positional <code>rocdl.s_waitcnt(body_vmcnt_before_barrier)</code> with <code>count=32</code> emitted 5 corrupted <code>s_waitcnt vmcnt(0) expcnt(2)</code> stalls</span><span lang="zh">位置参数传 <code>count=32</code> 错误编码出 5 条 <code>s_waitcnt vmcnt(0) expcnt(2)</code> 全停顿指令</span></td>
+                <td><b>5 corrupted stalls → 0</b><br/>5/5 <code>test_flydsl_moe.py</code> PASS</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="flywheel">
+        <div class="sec-kicker">07 · <span lang="en">Synthesis</span><span lang="zh">终局架构</span></div>
+        <h2>
+          <span lang="en">The Two-Layer Flywheel: Assembly as Oracle, Compiler as Shipping Artifact</span>
+          <span lang="zh">终局不是“二选一”， 而是双层飞轮： 汇编做探针， 编译器做交付</span>
+        </h2>
+
+        <p lang="en">This resolves the apparent tension between the "pure assembly / SP3 ceiling" intuition and the "DSL + LLVM" engineering reality. They are not rival religions; they are <b>two different stages of one closed-loop flywheel</b>:</p>
+        <p lang="zh">到这里， “纯汇编 / SP3 天花板论”与“DSL + LLVM 工程派”之间看似尖锐的对立， 其实彻底统一成了一个闭环飞轮里的<b>两个不同阶段</b>：</p>
+
+        <figure class="plate wide">
+          <div class="plate-meta">
+            <span><b>Plate V</b> · <span lang="en">Closed-Loop Kernel &amp; Compiler Flywheel</span><span lang="zh">算子与编译器协同进化的双层飞轮</span></span>
+            <span>Operating Model</span>
+          </div>
+          <svg viewBox="0 0 880 206" role="img" aria-label="Closed-loop flywheel diagram: DSL structural exploration -> ASM Oracle probe -> Distill to LLVM/LLT -> Ship to AITER/SGLang">
+            <defs>
+              <marker id="arr-fw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#13233a"/>
+              </marker>
+            </defs>
+
+            <rect x="16" y="34" width="188" height="104" class="diag-node" stroke="#146c6a" stroke-width="1.8"/>
+            <text x="110" y="56" text-anchor="middle" class="diag-title" fill="#146c6a">STEP 1 · DSL + LLT</text>
+            <text x="110" y="75" text-anchor="middle" class="diag-sub">Structural search:</text>
+            <text x="110" y="91" text-anchor="middle" class="diag-sub">2×M/3×M tiling, swizzle,</text>
+            <text x="110" y="107" text-anchor="middle" class="diag-sub">cache policy, AGPR32</text>
+            <text x="110" y="126" text-anchor="middle" class="diag-val" fill="#146c6a">Captures 80–99% of win</text>
+
+            <line x1="204" y1="86" x2="238" y2="86" class="diag-edge" marker-end="url(#arr-fw)"/>
+
+            <rect x="240" y="34" width="194" height="104" class="diag-node" stroke="#b84426" stroke-width="1.8"/>
+            <text x="337" y="56" text-anchor="middle" class="diag-title" fill="#b84426">STEP 2 · ASM ORACLE</text>
+            <text x="337" y="75" text-anchor="middle" class="diag-sub">Guarded .s search only on</text>
+            <text x="337" y="91" text-anchor="middle" class="diag-sub">hero bottlenecks via</text>
+            <text x="337" y="107" text-anchor="middle" class="diag-sub">asm_guard.py + rocprofv3</text>
+            <text x="337" y="126" text-anchor="middle" class="diag-val" fill="#b84426">Exposes true LLVM gap</text>
+
+            <line x1="434" y1="86" x2="468" y2="86" class="diag-edge" marker-end="url(#arr-fw)"/>
+
+            <rect x="470" y="34" width="190" height="104" class="diag-node" stroke="#5a428f" stroke-width="1.8"/>
+            <text x="565" y="56" text-anchor="middle" class="diag-title" fill="#5a428f">STEP 3 · DISTILL UP</text>
+            <text x="565" y="75" text-anchor="middle" class="diag-sub">If gap &gt; 5%, promote cause:</text>
+            <text x="565" y="91" text-anchor="middle" class="diag-sub">• LLVM pass (PR #1723)</text>
+            <text x="565" y="107" text-anchor="middle" class="diag-sub">• New LLT primitive</text>
+            <text x="565" y="126" text-anchor="middle" class="diag-val" fill="#5a428f">1 fix × 1,000 kernels</text>
+
+            <line x1="660" y1="86" x2="694" y2="86" class="diag-edge" marker-end="url(#arr-fw)"/>
+
+            <rect x="696" y="34" width="168" height="104" class="diag-node" stroke="#13233a" stroke-width="1.8"/>
+            <text x="780" y="56" text-anchor="middle" class="diag-title">STEP 4 · SHIP</text>
+            <text x="780" y="75" text-anchor="middle" class="diag-sub">Converge into</text>
+            <text x="780" y="91" text-anchor="middle" class="diag-sub">ROCm/FlyDSL +</text>
+            <text x="780" y="107" text-anchor="middle" class="diag-sub">ROCm/aiter / SGLang</text>
+            <text x="780" y="126" text-anchor="middle" class="diag-val" fill="#146c6a">Next wave starts higher</text>
+
+            <path d="M 780 138 L 780 176 L 110 176 L 110 142" fill="none" stroke="#5a428f" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arr-fw)"/>
+            <text x="445" y="194" text-anchor="middle" class="diag-lbl" fill="#5a428f">Ship raw .s / SP3 directly ONLY when a single frozen hero shape keeps a &gt;5–10% gap that cannot wait for a compiler release</text>
+          </svg>
+          <p class="caption" lang="en">Plate V. Assembly is unbeatable as a ceiling probe and compiler-bug microscope; DSL + LLT + LLVM is unbeatable as the compounding production substrate.</p>
+          <p class="caption" lang="zh">图 V. 汇编是无可替代的“天花板探针与编译器缺陷显微镜”； DSL + LLT + LLVM 则是无可替代的“可复利生产底座”。</p>
+        </figure>
+
+        <div class="callout llvm">
+          <div class="callout-title">
+            <span lang="en">The Decision Rule We Ship With</span>
+            <span lang="zh">可落地的工程决策准则</span>
+          </div>
+          <p lang="en"><b>1. Start in FlyDSL LLT</b> to explore structural algorithms across tiles, dtypes, and chips.<br/><b>2. Point guarded <code>.s</code> search (<code>asm_guard.py</code>) only at tight-register hero bottlenecks</b> — never waste search GPUs on TDP-saturated GEMMs or HBM-bound kernels whose cache policy isn't fixed yet.<br/><b>3. Whenever raw <code>.s</code> beats FlyDSL by &gt;5%, treat the diff as a compiler bug report first, not a permanent binary artifact.</b> Fix LLVM once (<a href="https://github.com/ROCm/FlyDSL/pull/1723">#1723</a>) and let every future kernel inherit the gain automatically. The standalone <code>asm_guard.py</code> verifier and handoff notes are published in <a href="https://gist.github.com/jhinpan/f0a05db57c3d99fe6e7c08ec69e72a7f">this GitHub Gist</a>.</p>
+          <p lang="zh"><b>1. 结构探索永远从 FlyDSL LLT 起步</b>， 快速跨越不同 tile、 精度与硬件代际。<br/><b>2. 带安全网的 <code>.s</code> 搜索（<code>asm_guard.py</code>）只投向紧寄存器热点核</b>， 不把算力浪费在已经撞上 TDP / HBM 屋顶的算子上。<br/><b>3. 只要纯 <code>.s</code> 比 FlyDSL 快出 &gt;5%， 先把 diff 当成编译器 Bug 报告而不是永久维护的二进制</b>——修一次 LLVM（如 <a href="https://github.com/ROCm/FlyDSL/pull/1723">#1723</a>）， 让后续所有算子自动继承收益。 完整的 <code>asm_guard.py</code> 校验工具与实证记录已整理在 <a href="https://gist.github.com/jhinpan/f0a05db57c3d99fe6e7c08ec69e72a7f">这份 GitHub Gist</a> 中。</p>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="colophon">
+      <div><b><span lang="en">Primary Evidence:</span><span lang="zh">原始实证：</span></b> <a href="https://github.com/ROCm/FlyDSL/pulls?q=is%3Apr+author%3Ajhinpan">15 ROCm/FlyDSL PRs (#1695–#1723)</a> · <a href="https://github.com/ROCm/aiter/pulls?q=is%3Apr+author%3Ajhinpan">3 ROCm/aiter PRs (#10546–#10548)</a></div>
+      <div><b><span lang="en">Compiler Issues &amp; Guard:</span><span lang="zh">编译器单据与校验器：</span></b> <a href="https://github.com/ROCm/FlyDSL/issues/1712">FlyDSL #1712</a> · <a href="https://gist.github.com/jhinpan/f0a05db57c3d99fe6e7c08ec69e72a7f">asm_guard.py Gist</a></div>
+      <div><b><span lang="en">Typography:</span><span lang="zh">字体排版：</span></b> Syne · Source Serif 4 · Fira Code · Noto Serif SC</div>
+      <div><b><span lang="en">Compiled For:</span><span lang="zh">发布位置：</span></b> <a href="/sources/">jinnpan.com / The Library</a> · 2027-01-01</div>
+    </footer>
+  </div>
+</div>
+
+<script>
+(function() {
+  var KEY = 'jinnpan-source-lang', body = document.body, stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) {}
+  if (stored === 'en' || stored === 'zh') { body.setAttribute('data-lang', stored); }
+  else {
+    var nav = (navigator.language || 'en').toLowerCase();
+    body.setAttribute('data-lang', nav.indexOf('zh') === 0 ? 'zh' : 'en');
+  }
+  document.querySelectorAll('.lang-toggle button[data-set]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var v = btn.getAttribute('data-set');
+      body.setAttribute('data-lang', v);
+      try { localStorage.setItem(KEY, v); } catch (e) {}
+    });
+  });
+})();
+</script>
+</body>
+</html>

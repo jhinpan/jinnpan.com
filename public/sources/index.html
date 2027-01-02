@@ -406,7 +406,7 @@
           <line x1="30" y1="182" x2="290" y2="182" stroke="#22231f" stroke-width="3" />
           <rect x="40" y="152" width="16" height="30" fill="#315d92" /><rect x="60" y="148" width="15" height="34" fill="#315d92" /><rect x="79" y="154" width="17" height="28" fill="#315d92" /><rect x="100" y="150" width="14" height="32" fill="#315d92" /><rect x="118" y="156" width="16" height="26" fill="#315d92" /><rect x="138" y="150" width="15" height="32" fill="#315d92" /><rect x="157" y="153" width="16" height="29" fill="#315d92" /><rect x="177" y="149" width="15" height="33" fill="#315d92" />
           <line x1="30" y1="226" x2="290" y2="226" stroke="#22231f" stroke-width="3" />
-          <rect x="40" y="198" width="15" height="28" fill="#4e744c" /><rect x="59" y="194" width="17" height="32" fill="#4e744c" /><rect x="80" y="200" width="14" height="26" fill="#4e744c" /><rect x="98" y="196" width="16" height="30" fill="#4e744c" /><rect x="118" y="200" width="15" height="26" fill="#4e744c" /><rect x="137" y="196" width="16" height="30" fill="#4e744c" /><rect x="157" y="199" width="15" height="27" fill="#4e744c" /><rect x="176" y="195" width="16" height="31" fill="#4e744c" /><rect x="196" y="197" width="14" height="29" fill="#4e744c" />
+          <rect x="40" y="198" width="15" height="28" fill="#4e744c" /><rect x="59" y="194" width="17" height="32" fill="#4e744c" /><rect x="80" y="200" width="14" height="26" fill="#4e744c" /><rect x="98" y="196" width="16" height="30" fill="#4e744c" /><rect x="118" y="200" width="15" height="26" fill="#4e744c" /><rect x="137" y="196" width="16" height="30" fill="#4e744c" /><rect x="157" y="199" width="15" height="27" fill="#4e744c" /><rect x="176" y="195" width="16" height="31" fill="#4e744c" /><rect x="196" y="197" width="14" height="29" fill="#4e744c" /><rect x="214" y="194" width="14" height="32" fill="#4e744c" />
           <line x1="30" y1="274" x2="290" y2="274" stroke="#22231f" stroke-width="3" />
           <rect x="40" y="246" width="16" height="28" fill="#6d3f8c" /><rect x="60" y="242" width="15" height="32" fill="#6d3f8c" /><rect x="79" y="248" width="16" height="26" fill="#6d3f8c" /><rect x="99" y="244" width="15" height="30" fill="#6d3f8c" /><rect x="118" y="247" width="16" height="27" fill="#6d3f8c" /><rect x="138" y="243" width="15" height="31" fill="#6d3f8c" /><rect x="157" y="245" width="16" height="29" fill="#6d3f8c" /><rect x="177" y="243" width="15" height="31" fill="#6d3f8c" /><rect x="196" y="246" width="14" height="28" fill="#6d3f8c" />
         </g>
@@ -414,7 +414,7 @@
           <text x="214" y="74">CODE · 13</text>
           <text x="214" y="122">PAPER · 6</text>
           <text x="214" y="170">TUTORIAL · 8</text>
-          <text x="214" y="218">BLOG · 9</text>
+          <text x="234" y="218">BLOG · 10</text>
           <text x="214" y="266">EXPERIMENTS · 9</text>
         </g>
       </svg>
@@ -438,7 +438,7 @@
     <div class="stat" data-c="code"><span class="num">13</span><span class="label" lang="en">code readings</span><span class="label" lang="zh">篇代码精读</span></div>
     <div class="stat" data-c="paper"><span class="num">6</span><span class="label" lang="en">paper readings</span><span class="label" lang="zh">篇论文精读</span></div>
     <div class="stat" data-c="tutorial"><span class="num">8</span><span class="label" lang="en">tutorials</span><span class="label" lang="zh">篇系统教程</span></div>
-    <div class="stat" data-c="blog"><span class="num">9</span><span class="label" lang="en">blog posts</span><span class="label" lang="zh">篇原创博客</span></div>
+    <div class="stat" data-c="blog"><span class="num">10</span><span class="label" lang="en">blog posts</span><span class="label" lang="zh">篇原创博客</span></div>
     <div class="stat" data-c="experiments"><span class="num">9</span><span class="label" lang="en">experiments</span><span class="label" lang="zh">份实验记录</span></div>
   </section>
 
@@ -791,9 +791,19 @@
         <h2>Blog</h2>
         <div class="sub"><span lang="en">original writing — essays, benchmarks, framework comparisons, and project notes</span><span lang="zh"><span class="zh">博客</span> · 原创随笔、实测评测、框架对比与项目笔记</span></div>
       </div>
-      <div class="shelf-count"><span lang="en">9 posts</span><span lang="zh">9 篇文章</span></div>
+      <div class="shelf-count"><span lang="en">10 posts</span><span lang="zh">10 篇文章</span></div>
     </div>
     <div class="grid">
+      <article class="entry" data-kind="blog" data-search="flydsl llt llvm assembly sp3 mi355x gfx950 cdna4 moe flash attention dsa softmax pa_decode preshuffle gemm aiter asm_guard compiler agents 汇编 编译器 算子">
+        <div class="entry-top"><span class="entry-kind">Analysis</span><span>compilers · kernels · MI355X</span></div>
+        <div class="entry-body">
+          <h3><span lang="en">Why Compilers and DSLs Still Matter When Agents Can Write Assembly</span><span lang="zh">当 Agent 已经能写汇编， 为什么 DSL 与编译器依然不可或缺</span></h3>
+          <p lang="en">Across 11 MI355X production kernels and 5 roofline archetypes, FlyDSL LLT wins 4 of 5 while raw .s wins only register-walled fused attention — why search-space geometry, the 95/5 split, and LLVM amortization beat patching SP3 one shape at a time.</p>
+          <p lang="zh">MI355X 上 11 个生产算子 × 5 类 Roofline 范式的实证： 为什么 4 类由 FlyDSL LLT + 修编译器主导、 仅 1 类由纯 .s 反超， 以及把汇编当探针、 把修复沉淀进编译器的双层飞轮。</p>
+          <div class="tags"><span class="tag">FlyDSL</span><span class="tag">LLVM</span><span class="tag">MI355X</span><span class="tag">assembly</span></div>
+        </div>
+        <div class="links"><a class="link primary" href="./dsl-llvm-vs-asm-mi355x.html"><span lang="en">Read →</span><span lang="zh">阅读 →</span></a></div>
+      </article>
       <article class="entry" data-kind="blog" data-search="2026 year in review personal reflection madison bay area amd flydsl sglang kernels agents live events graduation 年终总结 麦迪逊 湾区">
         <div class="entry-top"><span class="entry-kind">Personal</span><span>2026 · year in review</span></div>
         <div class="entry-body">
